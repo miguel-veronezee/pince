@@ -1,0 +1,62 @@
+﻿:root { --bg: #fff; --surface: #fff; --ink: #000; --muted: #000; --border: #b8b8b8; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: #000; font: 18px/1.45 "Times New Roman", Times, serif; }
+main { max-width: 1180px; margin: auto; padding: 24px; }
+a, a:hover, a:visited, small, .muted { color: #000; }
+a { text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
+h1 { font-size: 32px; line-height: 1.2; margin: 28px 0 16px; }
+h2 { font-size: 23px; margin: 0 0 10px; }
+p { margin: 10px 0 18px; }
+.topbar { display: flex; align-items: center; gap: 22px; padding: 10px 0 18px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.brand { font-weight: bold; font-size: 25px; text-decoration: none; }
+.navlinks { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.navlinks a, .more summary { padding: 7px 9px; text-decoration: none; font-size: 17px; }
+.navlinks a:hover, .more summary:hover { background: #eee; text-decoration: underline; }
+.more { position: relative; }
+.more summary { cursor: pointer; }
+.more-menu { position: absolute; right: 0; top: 40px; z-index: 5; min-width: 210px; padding: 8px; background: white; border: 1px solid var(--border); }
+.more-menu a { display: block; }
+.hero { padding: 16px 0 20px; }
+.hero h1 { margin: 14px 0 20px; }
+.actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.button, button { display: inline-block; border: 1px solid #777; background: #eee; color: #000; border-radius: 0; padding: 9px 16px; font: inherit; cursor: pointer; text-decoration: none; }
+.button:hover, button:hover { background: #ddd; color: #000; }
+.button.secondary { background: #fff; }
+.button.secondary:hover { background: #eee; }
+.cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin: 12px 0 30px; }
+.card { display: block; padding: 22px; background: #fff; border: 1px solid var(--border); text-decoration: none; color: #000; }
+.card:hover { background: #f4f4f4; border-color: #000; }
+.card h2 { margin: 0; font-size: 22px; font-weight: normal; }
+form { margin: 18px 0; }
+label { display: inline-block; margin: 8px 16px 8px 0; vertical-align: top; }
+input, select, textarea { font: inherit; padding: 8px 10px; border: 1px solid #999; border-radius: 0; background: #fff; color: #000; max-width: 100%; }
+input[type=checkbox] { width: auto; accent-color: #000; }
+fieldset { border: 1px solid var(--border); padding: 16px; margin: 14px 0; }
+legend { font-weight: bold; padding: 0 7px; }
+section { margin: 26px 0; }
+table { width: 100%; border-collapse: collapse; background: white; margin: 16px 0; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 17px; }
+th { background: #eee; font-weight: bold; }
+tbody tr:hover { background: #f7f7f7; }
+.tabela { overflow: auto; }
+nav[aria-label], section nav { display: flex; gap: 12px; flex-wrap: wrap; margin: 18px 0; }
+.mensagem { padding: 12px 16px; border: 1px solid #777; background: #f4f4f4; color: #000; }
+.erro, .baixo { color: #000; font-weight: bold; }
+.erro { border-left: 3px solid #000; padding-left: 10px; }
+.linha { display: inline; margin: 0; }
+.linha button { font-size: 17px; padding: 6px 12px; }
+.ok { color: #000; }
+@media (max-width: 760px) {
+    main { padding: 16px; }
+    .topbar { gap: 12px; }
+    .cards { grid-template-columns: 1fr; }
+    .card { padding: 18px; }
+    .navlinks { gap: 0; }
+    .navlinks a, .more summary { padding: 7px; }
+    .more-menu { left: 0; right: auto; }
+    label { display: block; margin-right: 0; }
+    input:not([type=checkbox]), select, textarea { width: 100%; }
+    th, td { padding: 10px; }
+    .actions .button { width: 100%; text-align: center; }
+}

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body><main>
+    <nav th:replace="~{layout :: nav}"></nav>
+    <header class="hero">
+        <h1>Controle de estoque</h1>
+        <div class="actions">
+            <a class="button" th:href="@{/disponibilidade}">Ver estoque</a>
+            <a class="button secondary" th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'OPERADOR'}" th:href="@{/cadastros/produto/formulario}">Cadastrar produto</a>
+        </div>
+    </header>
+    <div class="cards">
+        <a class="card" th:href="@{/consultas}">
+            <h2>Produtos e quantidades</h2>
+        </a>
+        <a class="card" th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'OPERADOR'}" th:href="@{/estoque}">
+            <h2>Entradas e saídas</h2>
+        </a>
+        <a class="card" th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'OPERADOR'}" th:href="@{/cadastros/fornecedor}">
+            <h2>Fornecedores</h2>
+        </a>
+        <a class="card" th:if="${usuarioAtual.perfil == 'GESTOR'}" th:href="@{/pedidos}"><h2>Pedidos de compra</h2>
+        </a>
+        <a class="card" th:if="${usuarioAtual.perfil == 'GESTOR'}" th:href="@{/relatorios}"><h2>Relatórios</h2>
+        </a>
+    </div>
+</main></body></html>

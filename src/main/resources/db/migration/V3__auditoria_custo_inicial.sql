@@ -1,0 +1,2 @@
+CREATE TABLE auditoria_custo_inicial(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,id_lote integer NOT NULL UNIQUE REFERENCES lote(id),id_usuario integer NOT NULL REFERENCES usuario(id),custo numeric(14,6) NOT NULL CHECK(custo>=0),instante timestamptz NOT NULL DEFAULT current_timestamp);
+CREATE TRIGGER custo_inicial_imutavel BEFORE UPDATE OR DELETE ON auditoria_custo_inicial FOR EACH ROW EXECUTE FUNCTION proteger_historico();

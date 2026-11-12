@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"><head th:fragment="head"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PINCE</title><link rel="icon" href="data:,"><link rel="stylesheet" th:href="@{/css/pince.css}"></head><body>
+<nav class="topbar" th:fragment="nav" th:if="${usuarioAtual != null}">
+ <a class="brand" th:href="@{/}">PINCE</a>
+ <div class="navlinks">
+ <a th:href="@{/}">Início</a><a th:href="@{/consultas}">Consultas</a><a th:href="@{/disponibilidade}">Estoque</a>
+ <a th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'OPERADOR'}" th:href="@{/cadastros}">Cadastros</a>
+ <a th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'OPERADOR'}" th:href="@{/estoque}">Entrada / saída</a>
+ <a th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'GESTOR'}" th:href="@{/pedidos}">Pedidos</a>
+ <a th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'GESTOR'}" th:href="@{/relatorios}">Relatórios</a>
+ <details class="more"><summary>Mais opções</summary><div class="more-menu">
+ <a th:href="@{/historico}">Histórico</a>
+ <a th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'OPERADOR'}" th:href="@{/vinculos}">Fornecimento</a>
+ <a th:if="${usuarioAtual.perfil == 'ADMINISTRADOR'}" th:href="@{/custos-iniciais}">Custos pendentes</a>
+ <a th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' and !modoDemonstracao}" th:href="@{/usuarios}">Usuários</a>
+ <a th:if="${!modoDemonstracao}" th:href="@{/senha}">Minha senha</a>
+ <form th:if="${!modoDemonstracao}" class="linha" method="post" th:action="@{/logout}"><button>Sair</button></form>
+ </div></details></div>
+ <p class="mensagem" th:if="${mensagem != null}" th:text="${mensagem}"></p>
+</nav></body></html>

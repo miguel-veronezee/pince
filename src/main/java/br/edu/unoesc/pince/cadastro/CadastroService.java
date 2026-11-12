@@ -1,0 +1,59 @@
+package br.edu.unoesc.pince.cadastro;
+import java.util.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import br.edu.unoesc.pince.Pagina;
+import br.edu.unoesc.pince.dominio.*;
+import br.edu.unoesc.pince.seguranca.Acesso;
+
+@Service
+public class CadastroService {
+ private final CadastroRepository repo;private final Acesso acesso;
+ public CadastroService(CadastroRepository repo,Acesso acesso){this.repo=repo;this.acesso=acesso;}
+ public List<TipoCadastro> permitidos(){var u=acesso.atual();return Arrays.stream(TipoCadastro.values()).filter(t->u.perfil().equals("ADMINISTRADOR")||u.perfil().equals(t.getPerfil())).toList();}
+ @Transactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ) public Pagina<Map<String,Object>> listar(TipoCadastro tipo,long pagina){acesso.exigir(tipo.getPerfil());return repo.listar(tipo,pagina);}
+ public Map<String,Object> buscar(TipoCadastro tipo,String id){acesso.exigir(tipo.getPerfil());return repo.buscar(tipo,chave(tipo,id),false);}
+ public Map<String,List<Map<String,Object>>> opcoes(TipoCadastro tipo){
+  acesso.exigir(tipo.getPerfil());var opcoes=new LinkedHashMap<String,List<Map<String,Object>>>();
+  for(var campo:tipo.getCampos())if(campo.referencia()!=null)opcoes.put(campo.nome(),repo.opcoes(campo.referencia()));return opcoes;
+ }
+ @Transactional public void salvar(TipoCadastro tipo,String id,Map<String,String> formulario){
+  acesso.exigir(tipo.getPerfil());Object chave=id==null||id.isBlank()?null:chave(tipo,id);
+  if(chave!=null&&!tipo.isEditar())throw new RegraNegocioException("Este cadastro permite somente inclusão e consulta.");
+  var valores=new LinkedHashMap<String,Object>();
+  for(var campo:tipo.getCampos()){
+   String texto=formulario.get(campo.nome());Object valor=null;
+   if(texto==null||texto.isBlank()){if(campo.obrigatorio())throw new RegraNegocioException(campo.rotulo()+" é obrigatório.");}
+   else try{valor=switch(campo.tipo()){
+    case TEXTO->Validacao.texto(texto,campo.rotulo(),campo.limite());
+    case INTEIRO->Validacao.identificador(Integer.valueOf(texto),campo.rotulo());
+    case QUANTIDADE->Validacao.quantidade(new BigDecimal(texto),true);
+    case DATA->LocalDate.parse(texto);
+   };}catch(IllegalArgumentException|java.time.format.DateTimeParseException ex){throw new RegraNegocioException(campo.rotulo()+" possui formato inválido.");}
+   if(campo.referencia()!=null && !repo.existe(campo.referencia(),valor))throw new RegraNegocioException(campo.rotulo()+" não encontrado.");
+   valores.put(campo.nome(),valor);
+  }
+  if(tipo==TipoCadastro.ESTADO){String uf=valores.get("sigla").toString().toUpperCase(Locale.ROOT);if(!uf.matches("[A-Z]{2}"))throw new RegraNegocioException("UF deve ter duas letras.");valores.put("sigla",uf);}
+  if(tipo==TipoCadastro.CEP && !valores.get("codigo_cep").toString().matches("[0-9]{8}"))throw new RegraNegocioException("CEP deve ter oito dígitos.");
+  if(tipo==TipoCadastro.EMAIL && !valores.get("email").toString().matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"))throw new RegraNegocioException("E-mail inválido.");
+  if(tipo==TipoCadastro.FORNECEDOR){String cnpj=valores.get("cnpj").toString().toUpperCase(Locale.ROOT);validarCnpj(cnpj);valores.put("cnpj",cnpj);}
+  if(tipo==TipoCadastro.LOTE)Validacao.periodo((LocalDate)valores.get("data_fabricacao"),(LocalDate)valores.get("data_de_vencimento"));
+  if(chave!=null){
+   var anterior=repo.buscar(tipo,chave,true);
+   if(tipo==TipoCadastro.PRODUTO && !Objects.equals(anterior.get("id_unidade_medida"),valores.get("id_unidade_medida")) && repo.temMovimentosProduto((Integer)chave))
+    throw new RegraNegocioException("Não é permitido trocar a unidade de um produto com movimentações.");
+   if(tipo==TipoCadastro.LOTE && !Objects.equals(anterior.get("id_produto"),valores.get("id_produto"))
+     )
+    throw new RegraNegocioException("Não é permitido trocar o produto de um lote já cadastrado. Crie outro lote.");
+  }
+  repo.salvar(tipo,chave,valores);
+ }
+ @Transactional public void excluir(TipoCadastro tipo,String id){acesso.exigir(tipo.getPerfil());if(!tipo.isExcluir())throw new RegraNegocioException("Exclusão não permitida.");repo.excluir(tipo,chave(tipo,id));}
+ private Object chave(TipoCadastro tipo,String id){if(tipo==TipoCadastro.CEP)return id;try{return Validacao.identificador(Integer.valueOf(id),"Código");}catch(NumberFormatException ex){throw new RegraNegocioException("Código inválido.");}}
+ public static void validarCnpj(String cnpj){
+  if(!cnpj.matches("[A-Z0-9]{12}[0-9]{2}")||cnpj.matches("(.)\\1{13}"))throw new RegraNegocioException("CNPJ inválido. Use 14 caracteres sem pontuação.");
+  for(int pos=12;pos<14;pos++){int soma=0,peso=2;for(int i=pos-1;i>=0;i--){soma+=(cnpj.charAt(i)-48)*peso;if(++peso>9)peso=2;}int dig=soma%11<2?0:11-soma%11;if(dig!=cnpj.charAt(pos)-48)throw new RegraNegocioException("Dígitos verificadores do CNPJ inválidos.");}
+ }
+}
