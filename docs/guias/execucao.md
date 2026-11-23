@@ -1,16 +1,29 @@
 # Execução e testes
 
-## Acesso direto para demonstração
+## Acesso com login e demonstração opcional
 
-Ao executar sem perfil explícito, o projeto usa `demonstracao`: abre diretamente em <http://localhost:8080>, sem login, com acesso a cadastros, compras, relatórios e estoque. O usuário técnico `demonstracao.local` identifica as operações no histórico. As alterações são gravadas no banco configurado; não é uma simulação descartável. A aplicação fica limitada a `127.0.0.1`.
+Ao executar sem perfil explícito, o projeto usa `seguro` e exige login em <http://localhost:8080>. Configure o primeiro administrador conforme a seção abaixo, se necessário. Em **Mais opções → Configurações**, cada conta pode salvar preferências e o administrador pode alterar a identificação da organização. As preferências já persistem; sua aplicação visual será concluída na etapa 4 do guia de mudanças. A aplicação fica limitada a `127.0.0.1`.
 
-As telas de usuários e troca de senha ficam desativadas nesse modo. A autenticação original foi preservada. Para reativá-la, execute com `--spring.profiles.active=seguro` (argumento do programa no Eclipse ou após o nome do JAR). Configure o primeiro administrador conforme a seção abaixo, se necessário. Os testes normais usam o perfil `test` e continuam verificando login e permissões.
+Para demonstração local sem login, execute explicitamente com `--spring.profiles.active=demonstracao` (argumento do programa no Eclipse ou após o nome do JAR). Nesse modo, `demonstracao.local` identifica as operações; usuários e troca de senha ficam desativados. As alterações continuam gravadas no banco; não é uma simulação descartável. Não publique esse perfil. Os testes normais usam `test` e verificam login e permissões. Ao trocar a senha, a sessão é encerrada imediatamente.
 
 Para testar: abra **Cadastros → Produtos**, preencha categoria, unidade e localização; cadastre um lote e use **Entrada / saída** para alterar a quantidade. Consulte o resultado em **Disponibilidade** ou **Consultas**. Há cadastro de fornecedores; cadastro de clientes ainda não faz parte do sistema.
 
 Use Java 21, PostgreSQL e Maven Wrapper (ou Maven instalado). No Eclipse, importe esta raiz em **File → Import → Maven → Existing Maven Projects**, com JDK 21.
 
 ## Configuração
+
+### Contas locais configuradas
+
+Na base local `pince`, os dois acessos ativos são:
+
+| Login | Perfil | Permissões |
+|---|---|---|
+| `adm` | Administrador | Todas as funções, incluindo usuários, compras, relatórios e configurações globais. Senha existente preservada. |
+| `funcionario` | Funcionário (`OPERADOR`) | Consultas, histórico, movimentação de estoque, produtos, fornecedores, preferências pessoais e troca da própria senha. |
+
+O funcionário não pode administrar usuários, alterar organização, gerir pedidos, acessar relatórios gerenciais, definir custos iniciais nem manter cadastros administrativos como categorias e setores. As restrições são verificadas no servidor, inclusive em envios POST diretos. A senha inicial foi entregue na conversa e não deve ser versionada; altere-a em **Minha senha** após entrar.
+
+As outras contas estão inativas, preservando suas referências em movimentações e auditorias. Para demonstração sem login, use uma base separada: a conta `demonstracao.local` está desativada na base de trabalho. A configuração de duas contas é local; uma instalação nova continua usando o provisionamento por variáveis de ambiente. Não há senha padrão embutida no código.
 
 Crie uma base vazia `pince`. O padrão é `localhost:5432`, usuário `postgres`. Configure `PINCE_DB_SENHA`; para outra conexão, use `SPRING_DATASOURCE_URL` e `SPRING_DATASOURCE_USERNAME`. Também é possível usar `application-local.properties`, ignorado pelo Git:
 

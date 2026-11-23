@@ -64,7 +64,7 @@ O [dicionário PDF histórico](docs/historico/banco-de-dados/data_dicionary_pinc
 
 ## 3. Resultados e validação
 
-Os resultados da última execução disponível registram **25 testes aprovados**, incluindo domínio, integração com PostgreSQL, permissões, idempotência, compras e retiradas concorrentes. O JAR foi gerado na revisão anterior. Esta etapa de organização documental não repetiu os testes.
+Na execução de 23/11/2026, **40 testes foram aprovados**, incluindo domínio, integração com PostgreSQL, permissões de administrador e funcionário, idempotência, compras, retiradas concorrentes, configurações por usuário e encerramento de sessão após troca de senha. O JAR foi gerado com sucesso. A migração V4 acrescenta preferências pessoais e identificação da organização; a aplicação visual dos temas ainda está pendente.
 
 A [matriz de conferência](docs/entrega/conferencia-requisitos.md) avalia cada item do enunciado. As principais pendências são privilégios SQL, backup/restauração comprovada, uso das views nos relatórios, revisão de índices, JavaDoc, legibilidade, capturas, dicionário e evidências reais de planejamento e publicação no GitHub.
 
@@ -78,7 +78,7 @@ O enunciado utilizado foi fornecido pelo usuário nesta revisão. O modelo UNOES
 
 ## Executar e navegar no projeto
 
-**Demonstração local:** a execução padrão abre o sistema sem tela de login em <http://localhost:8080>. Cadastros, consultas e movimentações continuam persistindo dados. As funções de autenticação estão preservadas para reativar pelo perfil `seguro`; veja o guia abaixo.
+**Acesso local:** a execução padrão usa o perfil `seguro` e exige login em <http://localhost:8080>. A página **Mais opções → Configurações** permite salvar preferências da conta e, para administradores, o nome da organização. Para usar o modo local sem login, selecione explicitamente `--spring.profiles.active=demonstracao`; esse perfil não deve ser publicado.
 
 Use JDK 21 e PostgreSQL. A preparação do banco, variáveis de conexão, primeiro administrador, execução e testes estão no [guia de execução](docs/guias/execucao.md).
 

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body><main>
+  <nav th:replace="~{layout :: nav}"></nav>
+  <h1>Configurações</h1>
+  <section class="painel">
+    <h2>Sua aparência</h2>
+    <p>As preferências são salvas na sua conta.</p>
+    <form method="post" th:action="@{/configuracoes/preferencias}">
+      <label for="tema">Tema</label>
+      <select id="tema" name="tema">
+        <option value="claro" th:selected="${preferencias.tema == 'claro'}">Claro</option>
+        <option value="escuro" th:selected="${preferencias.tema == 'escuro'}">Escuro</option>
+      </select>
+      <label for="densidade">Densidade das tabelas</label>
+      <select id="densidade" name="densidade">
+        <option value="confortavel" th:selected="${preferencias.densidade == 'confortavel'}">Confortável</option>
+        <option value="compacta" th:selected="${preferencias.densidade == 'compacta'}">Compacta</option>
+      </select>
+      <button type="submit">Salvar aparência</button>
+    </form>
+  </section>
+  <section class="painel" th:if="${usuarioAtual.perfil == 'ADMINISTRADOR'}">
+    <h2>Organização</h2>
+    <form method="post" th:action="@{/configuracoes/organizacao}">
+      <label for="nome">Nome exibido no sistema</label>
+      <input id="nome" name="nome" maxlength="80" required th:value="${nomeOrganizacao}">
+      <button type="submit">Salvar organização</button>
+    </form>
+  </section>
+  <section class="painel" th:if="${!modoDemonstracao}">
+    <h2>Conta e acesso</h2>
+    <div class="actions">
+      <a class="button secondary" th:href="@{/senha}">Trocar minha senha</a>
+      <a class="button secondary" th:if="${usuarioAtual.perfil == 'ADMINISTRADOR'}"
+         th:href="@{/usuarios}">Gerenciar usuários</a>
+    </div>
+  </section>
+</main></body>
+</html>

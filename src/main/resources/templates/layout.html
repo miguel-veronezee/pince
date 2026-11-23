@@ -9,6 +9,7 @@
  <a th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'GESTOR'}" th:href="@{/relatorios}">Relatórios</a>
  <details class="more"><summary>Mais opções</summary><div class="more-menu">
  <a th:href="@{/historico}">Histórico</a>
+ <a th:href="@{/configuracoes}">Configurações</a>
  <a th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'OPERADOR'}" th:href="@{/vinculos}">Fornecimento</a>
  <a th:if="${usuarioAtual.perfil == 'ADMINISTRADOR'}" th:href="@{/custos-iniciais}">Custos pendentes</a>
  <a th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' and !modoDemonstracao}" th:href="@{/usuarios}">Usuários</a>
