@@ -2,7 +2,7 @@
 
 ## Acesso com login e demonstração opcional
 
-Ao executar sem perfil explícito, o projeto usa `seguro` e exige login em <http://localhost:8080>. Configure o primeiro administrador conforme a seção abaixo, se necessário. Em **Mais opções → Configurações**, cada conta pode salvar preferências e o administrador pode alterar a identificação da organização. As preferências já persistem; sua aplicação visual será concluída na etapa 4 do guia de mudanças. A aplicação fica limitada a `127.0.0.1`.
+Ao executar sem perfil explícito, o projeto usa `seguro` e exige login em <http://localhost:8080>. Configure o primeiro administrador conforme a seção abaixo, se necessário. Em **Mais opções → Configurações**, cada conta pode salvar preferências e o administrador pode alterar a identificação da organização. Tema e densidade são aplicados nas páginas; o nome da organização aparece no cabeçalho. A aplicação fica limitada a `127.0.0.1`.
 
 Para demonstração local sem login, execute explicitamente com `--spring.profiles.active=demonstracao` (argumento do programa no Eclipse ou após o nome do JAR). Nesse modo, `demonstracao.local` identifica as operações; usuários e troca de senha ficam desativados. As alterações continuam gravadas no banco; não é uma simulação descartável. Não publique esse perfil. Os testes normais usam `test` e verificam login e permissões. Ao trocar a senha, a sessão é encerrada imediatamente.
 
@@ -39,7 +39,7 @@ Execute `.\mvnw.cmd spring-boot:run`. A interface fica em <http://localhost:8080
 
 ## Banco
 
-Flyway aplica V1-V3 de `src/main/resources/db/migration` na inicialização; Hibernate não cria tabelas. Em uma base existente, faça backup e valide uma cópia antes de iniciar: o baseline versão 1 pressupõe estrutura compatível com V1. Não execute os scripts de `sql/` sobre a base da aplicação. Consulte a [evolução do banco](../banco-de-dados/evolucao-banco.md).
+Flyway aplica V1–V5 de `src/main/resources/db/migration` na inicialização; Hibernate não cria tabelas. Em uma base existente, faça backup e valide uma cópia antes de iniciar: o baseline versão 1 pressupõe estrutura compatível com V1. Não execute os scripts de `sql/` sobre a base da aplicação. Consulte a [evolução do banco](../banco-de-dados/evolucao-banco.md).
 
 ## Testes
 
@@ -53,3 +53,22 @@ Flyway aplica V1-V3 de `src/main/resources/db/migration` na inicialização; Hib
 O perfil test usa exclusivamente `pince_validacao_20261102` em localhost:5432, com as credenciais locais. Crie essa base descartável antes de executar; Flyway prepara uma base vazia. O teste de concorrência confirma gravações e mantém sua massa nessa base; os demais testes de fluxo usam rollback. Não direcione os testes para a base de trabalho.
 
 A suíte cobre regras de negócio, autenticação, permissões, idempotência, compras, consultas e concorrência; não substitui homologação, teste de carga e restauração de backup.
+
+## Conexões separadas
+
+A instalação local usa `pince_app` para operações e `postgres` somente para Flyway.
+O arquivo `application-local.properties`, ignorado pelo Git, contém as credenciais.
+Não apague esse arquivo ao atualizar. As contas de tela `adm` e `funcionario` são
+independentes dessas contas SQL.
+
+Para uma instalação nova, aplique as migrações com o proprietário e execute
+`sql/08_acessos.sql` na base dedicada. Defina as senhas fora do Git e configure
+`spring.datasource.username/password` para runtime e
+`spring.flyway.url/user/password` para o migrador.
+
+O perfil `test` fixa tanto datasource quanto Flyway em `pince_validacao_20261102`.
+Os grants também devem ser aplicados nessa base para executar a suíte com runtime
+restrito. Nesta revisão, todos os testes passaram usando essa separação.
+
+Consulte [backup/restore](../banco-de-dados/backup-restore.md) e
+[publicação](publicacao.md) para a operação e o futuro deploy.

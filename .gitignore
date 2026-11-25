@@ -40,3 +40,11 @@ src/main/resources/application-local.properties
 # Evidências locais dos testes de navegador
 /output/playwright/
 /.playwright-cli/
+
+# Artefatos locais e guias pessoais
+/output/
+/01_MUDANCAS_NO_SISTEMA.md
+/02_REQUISITOS_PENDENTES.md
+/03_PUBLICAR_PINCE_NA_CLOUD.md
+*.dump
+*.backup

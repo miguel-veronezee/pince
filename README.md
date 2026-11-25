@@ -56,17 +56,17 @@ Os relatórios cobrem estoque mínimo, saídas por período, produtos por fornec
 - [Scripts SELECT acadêmicos](sql/05_consultas.sql).
 - [Consultas usadas pela aplicação](src/main/java/br/edu/unoesc/pince/relatorio/).
 
-As consultas Java usam junções, mas ainda não utilizam as views criadas em V2. Falta consolidar os scripts atuais com essas views para atender integralmente ao requisito de Banco de Dados II.
+As quatro consultas Java usam as views criadas em V2 e preservam filtros e totais. Os [SELECTs atuais](sql/07_relatorios_atuais.sql) estão consolidados; a migração V5 complementa os índices e verifica os índices legados reutilizados.
 
 ### 2.6. Dicionário de dados
 
-O [dicionário PDF histórico](docs/historico/banco-de-dados/data_dicionary_pince.pdf) foi preservado. A atualização completa para o esquema V1-V3 ainda está pendente; o diagrama e os comentários SQL não substituem esse dicionário.
+O [dicionário PDF histórico](docs/historico/banco-de-dados/data_dicionary_pince.pdf) foi preservado. A atualização completa para o esquema V1–V5 ainda está pendente; o diagrama e os comentários SQL não substituem esse dicionário.
 
 ## 3. Resultados e validação
 
-Na execução de 23/11/2026, **40 testes foram aprovados**, incluindo domínio, integração com PostgreSQL, permissões de administrador e funcionário, idempotência, compras, retiradas concorrentes, configurações por usuário e encerramento de sessão após troca de senha. O JAR foi gerado com sucesso. A migração V4 acrescenta preferências pessoais e identificação da organização; a aplicação visual dos temas ainda está pendente.
+Na execução de 25/11/2026, **44 testes foram aprovados** usando a conta SQL restrita `pince_app`, com Flyway conectado pelo migrador. A suíte cobre domínio, autenticação, permissões, compras, concorrência, configurações, equivalência dos relatórios/CSVs e bloqueio de produção com demonstração. O JAR e a imagem Docker foram gerados. Temas e densidade são aplicados nas telas. Consulte a [validação atual](docs/entrega/validacao-final.md).
 
-A [matriz de conferência](docs/entrega/conferencia-requisitos.md) avalia cada item do enunciado. As principais pendências são privilégios SQL, backup/restauração comprovada, uso das views nos relatórios, revisão de índices, JavaDoc, legibilidade, capturas, dicionário e evidências reais de planejamento e publicação no GitHub.
+A [matriz de conferência](docs/entrega/conferencia-requisitos.md) avalia cada item do enunciado. Privilégios SQL, views, índices e backup/restauração local foram implementados e verificados. Permanecem pendentes a publicação cloud (adiada pelo usuário), uma segunda cópia externa dos backups, JavaDoc completo, revisão de legibilidade, capturas acadêmicas, dicionário e evidências de planejamento.
 
 ## 4. Conclusões
 
@@ -89,3 +89,11 @@ Use JDK 21 e PostgreSQL. A preparação do banco, variáveis de conexão, primei
 | [sql/](sql/) | Scripts acadêmicos de referência |
 
 O projeto Maven fica nesta raiz. Importe o pom.xml no Eclipse; não é necessária uma pasta programacao/.
+
+## Operação e publicação
+
+- [Acessos SQL e evidências](docs/banco-de-dados/evidencias-acessos.md).
+- [Backup diário e restauração](docs/banco-de-dados/backup-restore.md).
+- [Preparação para publicação cloud](docs/guias/publicacao.md).
+
+A aplicação local continua em <http://localhost:8080>. A imagem de produção foi validada localmente; ainda não há URL pública.

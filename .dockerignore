@@ -1,0 +1,17 @@
+.git
+target
+.idea
+.vscode
+.local-backups
+output
+application-local.properties
+**/application-local.properties
+**/.env
+**/.env.*
+**/*.dump
+**/*.backup
+
+.playwright-cli
+01_MUDANCAS_NO_SISTEMA.md
+02_REQUISITOS_PENDENTES.md
+03_PUBLICAR_PINCE_NA_CLOUD.md
