@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:attr="data-tema=${preferencias.tema},data-densidade=${preferencias.densidade}">
 <head th:replace="~{layout :: head}"></head>
 <body><main>
     <nav th:replace="~{layout :: nav}"></nav>
@@ -20,9 +20,9 @@
         <a class="card" th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'OPERADOR'}" th:href="@{/cadastros/fornecedor}">
             <h2>Fornecedores</h2>
         </a>
-        <a class="card" th:if="${usuarioAtual.perfil == 'GESTOR'}" th:href="@{/pedidos}"><h2>Pedidos de compra</h2>
+        <a class="card" th:if="${usuarioAtual.perfil == 'GESTOR' or usuarioAtual.perfil == 'ADMINISTRADOR'}" th:href="@{/pedidos}"><h2>Pedidos de compra</h2>
         </a>
-        <a class="card" th:if="${usuarioAtual.perfil == 'GESTOR'}" th:href="@{/relatorios}"><h2>Relatórios</h2>
+        <a class="card" th:if="${usuarioAtual.perfil == 'GESTOR' or usuarioAtual.perfil == 'ADMINISTRADOR'}" th:href="@{/relatorios}"><h2>Relatórios</h2>
         </a>
     </div>
 </main></body></html>

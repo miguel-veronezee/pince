@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:attr="data-tema=${preferencias.tema},data-densidade=${preferencias.densidade}">
 <head th:replace="~{layout :: head}"></head>
 <body>
 <main><nav th:replace="~{layout :: nav}"></nav>
@@ -41,30 +41,30 @@
                 <p th:text="${pagina.totalRegistros + ' registro(s) encontrado(s). Página ' + pagina.numero + ' de ' + pagina.totalPaginas()}"></p>
                 <p th:if="${#lists.isEmpty(pagina.registros)}">Nenhum registro encontrado. Confira os filtros ou os dados cadastrados.</p>
                 <div class="tabela" th:unless="${#lists.isEmpty(pagina.registros)}" tabindex="0" role="region" th:attr="aria-label=${secao.titulo}" th:switch="${secao.id}">
-                    <table th:case="'produtos'">
+                    <div class="tabela"><table th:case="'produtos'">
                         <thead><tr><th scope="col">Código</th><th scope="col">Produto</th><th scope="col">Categoria</th><th scope="col">Saldo</th><th scope="col">Mínimo</th><th scope="col">Unidade</th><th scope="col">Situação</th></tr></thead>
                         <tbody><tr th:each="p : ${pagina.registros}">
                             <td th:text="${p.id}"></td><td th:text="${p.nome}"></td><td th:text="${p.categoria ?: '-'}"></td>
                             <td th:text="${p.saldo}"></td><td th:text="${p.minimo}"></td><td th:text="${p.unidade ?: '-'}"></td>
                             <td th:classappend="${p.estoqueBaixo() ? 'baixo' : ''}" th:text="${p.estoqueBaixo() ? 'Abaixo do mínimo' : 'Regular'}"></td>
                         </tr></tbody>
-                    </table>
-                    <table th:case="'fornecedores'">
+                    </table></div>
+                    <div class="tabela"><table th:case="'fornecedores'">
                         <thead><tr><th scope="col">Código</th><th scope="col">Nome</th><th scope="col">CNPJ</th></tr></thead>
                         <tbody><tr th:each="f : ${pagina.registros}"><td th:text="${f.id}"></td><td th:text="${f.nome}"></td><td th:text="${f.cnpj}"></td></tr></tbody>
-                    </table>
-                    <table th:case="'movimentacoes'">
+                    </table></div>
+                    <div class="tabela"><table th:case="'movimentacoes'">
                         <thead><tr><th scope="col">Código</th><th scope="col">Data e hora</th><th scope="col">Produto</th><th scope="col">Tipo</th><th scope="col">Quantidade</th><th scope="col">Valor unitário (R$)</th><th scope="col">Setor</th></tr></thead>
                         <tbody><tr th:each="m : ${pagina.registros}">
                             <td th:text="${m.id}"></td><td th:text="${#temporals.format(m.data, 'dd/MM/yyyy HH:mm:ss')}"></td>
                             <td th:text="${m.produto ?: '-'}"></td><td th:text="${m.descricaoTipo()}"></td><td th:text="${m.quantidade}"></td>
                             <td th:text="${#numbers.formatDecimal(m.valorUnitario, 1, 'POINT', 2, 'COMMA')}"></td><td th:text="${m.setor ?: '-'}"></td>
                         </tr></tbody>
-                    </table>
-                    <table th:case="'categorias'">
+                    </table></div>
+                    <div class="tabela"><table th:case="'categorias'">
                         <thead><tr><th scope="col">Código</th><th scope="col">Nome</th><th scope="col">Descrição</th></tr></thead>
                         <tbody><tr th:each="c : ${pagina.registros}"><td th:text="${c.id}"></td><td th:text="${c.nome}"></td><td th:text="${c.descricao ?: '-'}"></td></tr></tbody>
-                    </table>
+                    </table></div>
                 </div>
                 <nav th:attr="aria-label=${'Paginação de ' + secao.titulo}">
                     <a th:if="${secao.anterior != null}" th:href="${secao.anterior}">Anterior</a>

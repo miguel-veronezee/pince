@@ -85,7 +85,9 @@ class ConfiguracaoIntegrationTest {
         mvc.perform(post("/logout").session(sessao).with(csrf())).andExpect(status().is3xxRedirection());
         mvc.perform(get("/configuracoes").session(entrar(login, SENHA)))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("preferencias", new Preferencias("escuro", "compacta")));
+                .andExpect(model().attribute("preferencias", new Preferencias("escuro", "compacta")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("data-tema=\"escuro\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("data-densidade=\"compacta\"")));
         mvc.perform(get("/configuracoes").session(entrar(login + "_outro", SENHA)))
                 .andExpect(model().attribute("preferencias", new Preferencias("claro", "confortavel")));
     }

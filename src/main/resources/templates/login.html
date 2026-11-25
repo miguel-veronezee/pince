@@ -1,4 +1,33 @@
-<!DOCTYPE html><html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{layout :: head}"></head><body><main><nav th:replace="~{layout :: nav}"></nav><h1>PINCE - entrar</h1>
-<p th:if="${param.error}" class="erro">Login ou senha inválidos, ou conta inativa.</p><p th:if="${param.logout}">Sessão encerrada.</p><p th:if="${param.expired}">A conta ou senha mudou. Entre novamente.</p><p th:if="${param.alterada}">Senha alterada. Entre com a nova senha.</p>
-<form method="post" th:action="@{/login}"><label>Login <input name="username" autocomplete="username"></label><label>Senha <input type="password" name="password" autocomplete="current-password"></label><button>Entrar</button></form>
-</main></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-tema=${preferencias.tema},data-densidade=${preferencias.densidade}">
+<head th:replace="~{layout :: head}"></head>
+<body class="login-page">
+<main class="login-shell">
+  <aside class="login-intro">
+    <strong>PINCE</strong>
+    <h1>Seu estoque, organizado.</h1>
+    <p>Acompanhe materiais, movimentações e compras em um só lugar.</p>
+    <p>Plataforma Integrada de Controle de Estoque</p>
+  </aside>
+  <section class="login-form" aria-labelledby="titulo-login">
+    <h2 id="titulo-login">Acesse sua conta</h2>
+    <p class="muted">Entre com o usuário fornecido pelo administrador.</p>
+    <p th:if="${param.error}" class="erro" role="alert">Usuário ou senha inválidos, ou conta inativa.</p>
+    <p th:if="${param.logout}" class="mensagem" role="status">Sessão encerrada.</p>
+    <p th:if="${param.expired}" class="mensagem" role="status">Sua sessão expirou ou a conta mudou. Entre novamente.</p>
+    <p th:if="${param.alterada}" class="mensagem" role="status">Senha alterada. Entre com a nova senha.</p>
+    <form method="post" th:action="@{/login}">
+      <label for="username">Usuário</label>
+      <input id="username" name="username" autocomplete="username"
+             maxlength="60" required autofocus>
+      <label for="password">Senha</label>
+      <input id="password" name="password" type="password"
+             autocomplete="current-password" required>
+      <button type="submit">Entrar no sistema</button>
+    </form>
+    <p class="muted">Sem acesso? Solicite ajuda ao administrador da equipe.</p>
+  </section>
+</main>
+</body>
+</html>

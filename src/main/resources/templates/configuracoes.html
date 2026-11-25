@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:attr="data-tema=${preferencias.tema},data-densidade=${preferencias.densidade}">
 <head th:replace="~{layout :: head}"></head>
 <body><main>
   <nav th:replace="~{layout :: nav}"></nav>
