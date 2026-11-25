@@ -14,7 +14,7 @@ public final class RelatorioProdutosFornecedores extends Relatorio {
                 SELECT p.id,p.nome,c.nome,f.nome,
                 (SELECT string_agg(t.numero, ', ' ORDER BY t.id) FROM public.telefone_fornecedor t WHERE t.id_fornecedor=f.id),
                 pf.preco_unitario_aquisicao FROM public.produto p JOIN public.categoria c ON c.id=p.id_categoria
-                JOIN public.produto_fornecedor pf ON pf.id_produto=p.id JOIN public.fornecedor f ON f.id=pf.id_fornecedor WHERE 1=1
+                JOIN public.vw_produtos_fornecedores pf ON pf.id=p.id JOIN public.fornecedor f ON f.id=pf.id_fornecedor WHERE 1=1
                 """;
         List<Object> args = new ArrayList<>();
         if (filtro.produto()!=null) { sql += " AND p.id=?"; args.add(filtro.produto()); }

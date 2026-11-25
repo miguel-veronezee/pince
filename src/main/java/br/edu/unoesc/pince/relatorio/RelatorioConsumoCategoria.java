@@ -15,7 +15,7 @@ public final class RelatorioConsumoCategoria extends Relatorio {
                 SELECT c.nome,um.sigla,count(DISTINCT p.id),count(m.id),round(sum(m.quantidade*m.valor_unitario_movimentado),2),sum(m.quantidade)
                 FROM public.categoria c JOIN public.produto p ON p.id_categoria=c.id
                 JOIN public.unidade_medida um ON um.id=p.id_unidade_medida
-                JOIN public.lote l ON l.id_produto=p.id JOIN public.movimentacao m ON m.id_lote=l.id WHERE m.tipo='S'
+                JOIN public.lote l ON l.id_produto=p.id JOIN public.vw_saidas m ON m.id_lote=l.id WHERE m.tipo='S'
                 """;
         List<Object> args = new ArrayList<>();
         if (filtro.inicio()!=null) { sql += " AND m.data_movimentacao>=?"; args.add(Timestamp.valueOf(filtro.inicio().atStartOfDay())); }

@@ -13,7 +13,7 @@ public final class RelatorioEstoqueMinimo extends Relatorio {
         String sql = """
                 SELECT p.id, p.nome, c.nome,
                 concat(l.galpao, ' / ', l.corredor, ' / ', l.prateleira, ' / ', l.posicao), p.estoque_atual, p.estoque_minimo
-                FROM public.produto p JOIN public.categoria c ON c.id=p.id_categoria
+                FROM public.vw_estoque_minimo v JOIN public.produto p ON p.id=v.id JOIN public.categoria c ON c.id=p.id_categoria
                 JOIN public.localizacao l ON l.id=p.id_localizacao WHERE p.estoque_atual < p.estoque_minimo
                 """;
         List<Object> args = new ArrayList<>();

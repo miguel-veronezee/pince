@@ -102,4 +102,72 @@ class FluxosIntegrationTest {
   SecurityContextHolder.clearContext();var resultado=mvc.perform(post("/login").with(csrf()).param("username",login).param("password",senha)).andExpect(status().is3xxRedirection()).andReturn();
   var sessao=(MockHttpSession)resultado.getRequest().getSession(false);jdbc.update("UPDATE usuario SET ativo=false WHERE id=?",usuario);
   mvc.perform(get("/usuarios").session(sessao)).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?expired"));
- }}
+ }
+@Test
+void consultasDeRelatorioPassamPelasViews() {
+    var filtro = new br.edu.unoesc.pince.relatorio.FiltroRelatorio(null, null, produto, null);
+    var views = Map.of(
+            "estoque-minimo", "public.vw_estoque_minimo",
+            "saidas", "public.vw_saidas",
+            "fornecimento", "public.vw_produtos_fornecedores",
+            "consumo", "public.vw_saidas");
+    for (var entrada : views.entrySet()) {
+        var consulta = relatorios.encontrar(entrada.getKey()).preparar(filtro);
+        assertTrue(consulta.sql().contains(entrada.getValue()), entrada.getKey());
+        assertTrue(consulta.parametros().contains(produto));
+    }
+}
+
+@Test
+void viewsPreservamTotaisEFiltrosDeSaidaEConsumo() {
+    estoque.movimentar("E", lote, setor, BigDecimal.TEN,
+            new BigDecimal("2.50"), UUID.randomUUID());
+    estoque.movimentar("S", lote, setor, new BigDecimal("3"), null, UUID.randomUUID());
+    var filtro = new br.edu.unoesc.pince.relatorio.FiltroRelatorio(null, null, produto, setor);
+    var saidas = relatorios.gerar("saidas", filtro, 1);
+    assertEquals(1L, saidas.totalRegistros());
+    assertEquals(0, new BigDecimal("7.50")
+            .compareTo(new BigDecimal(saidas.registros().getFirst().get(7))));
+    var consumo = relatorios.gerar("consumo", filtro, 1);
+    assertEquals(1L, consumo.totalRegistros());
+    assertEquals(0, new BigDecimal("3")
+            .compareTo(new BigDecimal(consumo.registros().getFirst().get(5))));
+    assertEquals(0, new BigDecimal("7.50")
+            .compareTo(new BigDecimal(consumo.registros().getFirst().get(4))));
+
+    var foraDoPeriodo = new br.edu.unoesc.pince.relatorio.FiltroRelatorio(
+            java.time.LocalDate.of(2000, 1, 1), java.time.LocalDate.of(2000, 1, 2), produto, setor);
+    var outroSetor = new br.edu.unoesc.pince.relatorio.FiltroRelatorio(
+            null, null, produto, Integer.MAX_VALUE);
+    for (String codigo : List.of("saidas", "consumo")) {
+        assertEquals(0L, relatorios.gerar(codigo, foraDoPeriodo, 1).totalRegistros());
+        assertEquals(0L, relatorios.gerar(codigo, outroSetor, 1).totalRegistros());
+    }
+    // Compara as consultas anteriores com as views usando a mesma massa e filtros.
+    var dia = jdbc.queryForObject("SELECT data_movimentacao::date FROM movimentacao WHERE id_lote=? AND tipo='S'", java.sql.Date.class, lote).toLocalDate();
+    var noDia = new br.edu.unoesc.pince.relatorio.FiltroRelatorio(dia, dia, produto, setor);
+    for (String codigo : List.of("estoque-minimo", "fornecimento", "saidas", "consumo")) {
+        for (var selecionado : List.of(filtro, noDia, foraDoPeriodo, outroSetor)) {
+            var consulta = relatorios.encontrar(codigo).preparar(selecionado);
+            String anterior = consulta.sql()
+                    .replace("public.vw_estoque_minimo v JOIN public.produto p ON p.id=v.id", "public.produto p")
+                    .replace("public.vw_saidas", "public.movimentacao")
+                    .replace("public.vw_produtos_fornecedores pf ON pf.id=p.id", "public.produto_fornecedor pf ON pf.id_produto=p.id");
+            var esperadas = jdbc.query(anterior, (rs, n) -> {
+                List<String> linha = new ArrayList<>();
+                for (int i = 1; i <= rs.getMetaData().getColumnCount(); i++) {
+                    linha.add(rs.getString(i) == null ? "" : rs.getString(i));
+                }
+                return linha;
+            }, consulta.parametros().toArray());
+            assertEquals(esperadas, relatorios.gerar(codigo, selecionado, 1).registros(), codigo);
+            StringBuilder csv = new StringBuilder("\uFEFF");
+            csv.append(br.edu.unoesc.pince.relatorio.RelatorioService.linhaCsv(relatorios.encontrar(codigo).getColunas()));
+            for (var linha : esperadas) csv.append(br.edu.unoesc.pince.relatorio.RelatorioService.linhaCsv(linha));
+            assertEquals(csv.toString(), new String(relatorios.exportar(codigo, selecionado), java.nio.charset.StandardCharsets.UTF_8));
+        }
+    }
+
+}
+
+}
