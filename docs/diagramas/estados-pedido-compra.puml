@@ -1,28 +1,34 @@
 @startuml estados-pedido-compra
 !include _estilo.iuml
-title PINCE — Estados: PedidoCompra
-hide empty description
-[*] --> ABERTO : criar(fornecedor, primeiro item)
-ABERTO : entry / auditoria (trigger)
-ABERTO : itens editáveis
-ABERTO --> PENDENTE : confirmar() [possui itens]
-ABERTO --> CANCELADO : cancelar()
-PENDENTE --> CANCELADO : cancelar() [nenhum item recebido]
-PENDENTE --> PARCIAL : receber() [algum item incompleto]
-PENDENTE --> RECEBIDO : receber() [todos os itens completos]
-PENDENTE --> PENDENTE : atualizarRecebimento() [nada recebido]
-PARCIAL --> PARCIAL : receber() [ainda há pendência]
-PARCIAL --> RECEBIDO : receber() [todos os itens completos]
+title PINCE — Estados do Pedido de compra
+state "Aberto" as ABERTO
+ABERTO : itens podem ser editados
+ABERTO : ao entrar: registra na auditoria
+state "Pendente" as PENDENTE
+PENDENTE : aguardando entrega
+state "Parcial" as PARCIAL
+PARCIAL : parte dos itens recebida
+state "Recebido" as RECEBIDO
+state "Cancelado" as CANCELADO
+[*] --> ABERTO : criar pedido com o primeiro item
+ABERTO --> PENDENTE : confirmar [tem itens]
+ABERTO --> CANCELADO : cancelar
+PENDENTE --> CANCELADO : cancelar [nada recebido]
+PENDENTE --> PARCIAL : receber [ainda falta item]
+PENDENTE --> RECEBIDO : receber [tudo completo]
+PENDENTE --> PENDENTE : atualizar [nada recebido]
+PARCIAL --> PARCIAL : receber [ainda falta item]
+PARCIAL --> RECEBIDO : receber [tudo completo]
 RECEBIDO --> [*]
 CANCELADO --> [*]
 note right of PARCIAL
-  Cada recebimento grava a entrada de estoque,
-  a quantidade recebida e o status na mesma
-  transação. PARCIAL → PARCIAL não gera nova
-  auditoria de status.
+  Cada recebimento dá entrada no estoque
+  e atualiza o status ao mesmo tempo.
+  Continuar em Parcial não gera
+  novo registro na auditoria.
 end note
 note left of CANCELADO
-  Pedidos legados (anteriores à migração)
-  são somente consulta.
+  Pedidos antigos (antes da
+  migração) são só consulta.
 end note
 @enduml

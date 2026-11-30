@@ -1,0 +1,43 @@
+@startuml sequencia-receber-pedido
+!include _estilo.iuml
+title PINCE — Sequência: UC19 Receber pedido de compra
+autonumber
+actor "Gestor /\nAdministrador" as G
+participant "CompraController" as C
+participant "CompraService" as S
+participant "Acesso" as A
+participant "PedidoCompra" as P
+database "PostgreSQL" as B
+
+G -> C : POST /pedidos/{id}/receber\n(item, lote, setor, quantidade, chave)
+activate C
+C -> S : receber(id, item, lote, setor, quantidade, chave)
+activate S
+note over S, B : @Transactional — entrada de estoque e status gravados juntos
+S -> A : exigir("GESTOR")
+A --> S : UsuarioAtual
+S -> B : set_config('pince.usuario_id') (autor da auditoria)
+S -> B : pg_advisory_xact_lock(chave)
+S -> B : SELECT pedido FOR UPDATE
+S -> B : SELECT item do pedido
+S -> B : chave já usada?
+B --> S : repetida = false
+alt pedido legado, status fora de PENDENTE/PARCIAL,\nquantidade acima do pendente ou lote de outro produto
+  S --> C : RegraNegocioException (rollback)
+  C --> G : mensagem de erro
+else válido
+  S -> B : CALL registrar_entrada(lote, usuario, setor,\nquantidade, preço do item, chave, item)
+  B -> B : atualizar saldos, custo médio,\nquantidade_recebida e inserir movimento
+  S -> B : SELECT itens do pedido
+  create P
+  S -> P : new PedidoCompra(status, itens)
+  S -> P : atualizarRecebimento()
+  P --> S : status PARCIAL ou RECEBIDO
+  S -> B : UPDATE pedido SET status
+  B -> B : trigger pedido_auditoria\nregistra mudança de status
+  S --> C : ok
+  deactivate S
+  C --> G : redirect /pedidos/{id} com confirmação
+end
+deactivate C
+@enduml

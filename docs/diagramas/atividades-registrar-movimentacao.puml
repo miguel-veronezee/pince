@@ -1,73 +1,74 @@
 @startuml atividades-registrar-movimentacao
 !include _estilo.iuml
-title PINCE — Atividades: UC08/UC09 Registrar movimentação de estoque
+title PINCE — Atividades: Registrar movimentação de estoque (UC08 e UC09)
 |Operador|
 start
-:Abrir tela de estoque;
-|Sistema (Java)|
-:Verificar perfil OPERADOR;
-:Gerar chave UUID da operação;
-:Exibir lotes e setores;
+:Abrir a tela de estoque;
+|Sistema|
+:Verificar se é operador;
+:Gerar código único da operação;
+:Mostrar lotes e setores;
 |Operador|
-:Informar tipo, lote, setor, quantidade
-e valor unitário (somente entrada);
-:Enviar formulário;
-|Sistema (Java)|
-if (Perfil e campos válidos?) then (não)
-  :Exibir mensagem de erro;
+:Informar entrada ou saída, lote, setor,
+quantidade e valor (só na entrada);
+:Enviar;
+|Sistema|
+if (Permissão e campos válidos?) then (não)
+  :Mostrar erro;
   stop
 endif
-if (Chave já registrada?) then (não)
-  :Carregar saldo, custo e
-  vencimento do lote;
-  if (Custo inicial definido?) then (não)
-    :Exibir erro: administrador
+if (Operação já enviada antes?) then (não)
+  :Buscar saldo, custo e
+  validade do lote;
+  if (Lote tem custo inicial?) then (não)
+    :Mostrar erro: o administrador
     precisa definir o custo;
     stop
   endif
-  if (Tipo?) then (saída)
-    :SaldoEstoque.retirar(quantidade);
-    if (Saldo suficiente e lote no prazo?) then (não)
-      :Exibir erro de saldo
+  if (É entrada ou saída?) then (saída)
+    :Retirar do saldo;
+    if (Tem saldo e o lote
+    está na validade?) then (não)
+      :Mostrar erro de saldo
       ou lote vencido;
       stop
     endif
   else (entrada)
-    :SaldoEstoque.adicionar(quantidade);
+    :Somar ao saldo;
   endif
 endif
-:Chamar procedure
-registrar_entrada / registrar_saida;
+:Enviar para o banco de dados;
 |Banco de dados|
-:Bloquear chave da operação;
-if (Chave já registrada?) then (sim)
+:Travar a operação;
+if (Operação já registrada?) then (sim)
   if (Mesmos dados?) then (não)
-    :Rollback;
-    |Sistema (Java)|
-    :Exibir erro: chave
-    reutilizada com outros dados;
+    :Desfazer tudo;
+    |Sistema|
+    :Mostrar erro: código já
+    usado com outros dados;
     stop
   endif
   |Banco de dados|
-  :Manter movimento existente
-  (reenvio não duplica);
+  :Manter o registro existente
+  (não duplica);
 else (não)
-  :Bloquear produto e lote;
-  :Revalidar saldo, custo e vencimento;
+  :Travar produto e lote;
+  :Conferir de novo saldo,
+  custo e validade;
   fork
     :Atualizar saldo do lote;
   fork again
     :Atualizar estoque do produto;
   fork again
-    :Inserir movimentação
-    (responsável, setor, valor, data);
+    :Registrar a movimentação
+    (quem, setor, valor e data);
   end fork
 endif
 |Banco de dados|
-:Commit;
-|Sistema (Java)|
-:Obter ID da movimentação;
+:Confirmar a gravação;
+|Sistema|
+:Buscar número da movimentação;
 |Operador|
-:Ver confirmação no histórico;
+:Ver a confirmação no histórico;
 stop
 @enduml

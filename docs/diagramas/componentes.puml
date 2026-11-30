@@ -1,25 +1,25 @@
 @startuml componentes
 !include _estilo.iuml
-title PINCE — Arquitetura (componentes)
+title PINCE — Arquitetura
 actor "Usuário" as U
 node "Navegador" as Nav
-node "Aplicação Spring Boot (Java 21)" {
-  component "Spring Security\n(SegurancaConfig)" as Sec
-  component "Controllers MVC\n(web.*)" as Ctrl
-  component "Templates Thymeleaf" as Thy
-  component "Services transacionais\n(Estoque, Compra, Relatorio,\nCadastro, Usuario, Configuracao)" as Svc
-  component "Acesso\n(conta ativa e perfil)" as Acc
-  component "Domínio\n(SaldoEstoque, PedidoCompra,\nValidacao)" as Dom
-  component "JdbcTemplate e\nrepositories" as Jdbc
-  component "Flyway\n(V1–V5)" as Fly
+node "Aplicação PINCE (Spring Boot)" {
+  component "Login e permissões\n(Spring Security)" as Sec
+  component "Telas e rotas\n(Controllers)" as Ctrl
+  component "Páginas HTML\n(Thymeleaf)" as Thy
+  component "Serviços\n(Estoque, Compras, Relatórios,\nCadastros, Usuários, Configurações)" as Svc
+  component "Controle de acesso\n(perfil do usuário)" as Acc
+  component "Regras de negócio\n(Saldo, Pedido, Validações)" as Dom
+  component "Acesso ao banco\n(JDBC)" as Jdbc
+  component "Criação do banco\n(Flyway)" as Fly
 }
 database "PostgreSQL" {
   component "Tabelas e views" as Tab
-  component "Procedures\nregistrar_entrada / registrar_saida" as Proc
-  component "Triggers\n(histórico imutável, auditoria)" as Trg
+  component "Procedures de\nentrada e saída" as Proc
+  component "Triggers de\nhistórico e auditoria" as Trg
 }
 U --> Nav
-Nav --> Sec : HTTP
+Nav --> Sec : acessa
 Sec --> Ctrl
 Ctrl --> Thy
 Ctrl --> Svc
@@ -27,9 +27,9 @@ Svc --> Acc
 Svc --> Dom
 Svc --> Jdbc
 Acc --> Jdbc
-Jdbc --> Tab : SQL
-Jdbc --> Proc : CALL
+Jdbc --> Tab : consultas
+Jdbc --> Proc : executa
 Proc --> Tab
 Trg --> Tab
-Fly --> Tab : migrações
+Fly --> Tab : cria e atualiza
 @enduml

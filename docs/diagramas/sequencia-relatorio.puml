@@ -1,51 +1,51 @@
 @startuml sequencia-relatorio
 !include _estilo.iuml
-title PINCE — Sequência: UC11 Consultar relatórios / UC15 Exportar
+title PINCE — Sequência: Consultar e exportar relatório (UC11 e UC15)
 autonumber
-actor "Gestor /\nAdministrador" as G
-participant "RelatorioController" as C
-participant "FiltroRelatorio" as F
-participant "RelatorioService" as S
-participant "<<abstract>>\nRelatorio" as R
-database "PostgreSQL" as B
+actor "Gestor" as G
+participant "Tela de relatórios\n(RelatorioController)" as C
+participant "Filtros\n(FiltroRelatorio)" as F
+participant "Serviço de relatórios\n(RelatorioService)" as S
+participant "Relatório escolhido\n(Relatorio)" as R
+database "Banco de dados" as B
 
-G -> C : GET /relatorios (código, período,\nproduto, setor, página)
+G -> C : Escolhe relatório, período,\nproduto, setor e página
 activate C
 create F
-C -> F : new FiltroRelatorio(inicio, fim, produto, setor)
-note right of F : valida período e identificadores
-C -> S : gerar(codigo, filtro, pagina)
+C -> F : Montar os filtros
+note right of F : Confere se as datas\ne os códigos são válidos
+C -> S : Gerar relatório
 activate S
-note over S, B : @Transactional(readOnly, REPEATABLE_READ)
-S -> S : encontrar(codigo) — exige GESTOR
-S -> R : preparar(filtro)
-note right of R : polimorfismo: EstoqueMinimo, SaidasPeriodo,\nProdutosFornecedores ou ConsumoCategoria
-R --> S : ConsultaRelatorio (SQL + parâmetros)
-S -> B : SELECT count(*) FROM (consulta)
-B --> S : total
-S -> B : consulta LIMIT 20 OFFSET n
-B --> S : linhas
-S --> C : Pagina<List<String>>
+note over S, B : Somente leitura: os dados não mudam\ndurante a consulta.
+S -> S : Encontrar o relatório\n(exige perfil de gestor)
+S -> R : Preparar a consulta com os filtros
+note right of R : Cada tipo de relatório monta\na sua própria consulta\n(polimorfismo)
+R --> S : Consulta pronta
+S -> B : Contar quantos registros existem
+B --> S : Total
+S -> B : Buscar a página atual (20 linhas)
+B --> S : Linhas
+S --> C : Página do relatório
 deactivate S
-C --> G : tabela paginada
+C --> G : Mostra a tabela com navegação
 deactivate C
 
-opt UC15 — Exportar CSV
-  G -> C : GET /relatorios/csv (mesmos filtros)
+opt Exportar para CSV (UC15)
+  G -> C : Clica em "Exportar CSV"
   activate C
-  C -> S : exportar(codigo, filtro)
+  C -> S : Exportar relatório
   activate S
-  S -> R : preparar(filtro)
-  R --> S : ConsultaRelatorio
-  S -> B : consulta LIMIT 10001
-  B --> S : linhas
-  alt mais de 10.000 linhas
-    S --> C : RegraNegocioException
-    C --> G : pedir para restringir filtros
-  else
-    S -> S : ResultadoRelatorio → CSV (UTF-8, ;)
-    S --> C : bytes
-    C --> G : download relatorio.csv
+  S -> R : Preparar a consulta com os filtros
+  R --> S : Consulta pronta
+  S -> B : Buscar até 10.001 linhas
+  B --> S : Linhas
+  alt Mais de 10.000 linhas
+    S --> C : Limite excedido
+    C --> G : Pede para restringir os filtros
+  else Dentro do limite
+    S -> S : Montar o arquivo CSV
+    S --> C : Arquivo
+    C --> G : Download de relatorio.csv
   end
   deactivate S
   deactivate C

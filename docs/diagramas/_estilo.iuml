@@ -23,3 +23,6 @@ skinparam PackageBorderColor #8aa4bd
 skinparam SequenceGroupBorderColor #8aa4bd
 skinparam SwimlaneBorderColor #8aa4bd
 skinparam dpi 220
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+hide footbox

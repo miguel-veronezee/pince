@@ -1,43 +1,43 @@
 @startuml sequencia-receber-pedido
 !include _estilo.iuml
-title PINCE — Sequência: UC19 Receber pedido de compra
+title PINCE — Sequência: Receber pedido de compra (UC19)
 autonumber
-actor "Gestor /\nAdministrador" as G
-participant "CompraController" as C
-participant "CompraService" as S
-participant "Acesso" as A
-participant "PedidoCompra" as P
-database "PostgreSQL" as B
+actor "Gestor" as G
+participant "Tela do pedido\n(CompraController)" as C
+participant "Serviço de compras\n(CompraService)" as S
+participant "Controle de acesso\n(Acesso)" as A
+participant "Pedido de compra\n(PedidoCompra)" as P
+database "Banco de dados" as B
 
-G -> C : POST /pedidos/{id}/receber\n(item, lote, setor, quantidade, chave)
+G -> C : Envia o recebimento\n(item, lote, setor e quantidade)
 activate C
-C -> S : receber(id, item, lote, setor, quantidade, chave)
+C -> S : Receber item do pedido
 activate S
-note over S, B : @Transactional — entrada de estoque e status gravados juntos
-S -> A : exigir("GESTOR")
-A --> S : UsuarioAtual
-S -> B : set_config('pince.usuario_id') (autor da auditoria)
-S -> B : pg_advisory_xact_lock(chave)
-S -> B : SELECT pedido FOR UPDATE
-S -> B : SELECT item do pedido
-S -> B : chave já usada?
-B --> S : repetida = false
-alt pedido legado, status fora de PENDENTE/PARCIAL,\nquantidade acima do pendente ou lote de outro produto
-  S --> C : RegraNegocioException (rollback)
-  C --> G : mensagem de erro
-else válido
-  S -> B : CALL registrar_entrada(lote, usuario, setor,\nquantidade, preço do item, chave, item)
-  B -> B : atualizar saldos, custo médio,\nquantidade_recebida e inserir movimento
-  S -> B : SELECT itens do pedido
+note over S, B : Entrada no estoque e novo status\nsão gravados juntos (uma transação).
+S -> A : Verificar se é gestor
+A --> S : Usuário autorizado
+S -> B : Registrar quem fez a alteração\n(para a auditoria)
+S -> B : Travar a operação\n(evita lançamento duplicado)
+S -> B : Travar o pedido
+S -> B : Buscar o item do pedido
+S -> B : Verificar se este recebimento já foi enviado
+B --> S : É um recebimento novo
+alt Pedido antigo, já fechado, quantidade acima do\nque falta ou lote de outro produto
+  S --> C : Recusa o recebimento
+  C --> G : Mostra mensagem de erro
+else Recebimento válido
+  S -> B : Dar entrada no estoque
+  B -> B : Atualizar saldos, custo médio,\nquantidade recebida e movimentação
+  S -> B : Buscar todos os itens do pedido
   create P
-  S -> P : new PedidoCompra(status, itens)
-  S -> P : atualizarRecebimento()
-  P --> S : status PARCIAL ou RECEBIDO
-  S -> B : UPDATE pedido SET status
-  B -> B : trigger pedido_auditoria\nregistra mudança de status
-  S --> C : ok
+  S -> P : Montar o pedido com seus itens
+  S -> P : Atualizar recebimento
+  P --> S : Novo status (Parcial ou Recebido)
+  S -> B : Salvar o novo status
+  B -> B : Gravar a mudança na auditoria
+  S --> C : Recebimento concluído
   deactivate S
-  C --> G : redirect /pedidos/{id} com confirmação
+  C --> G : Mostra o pedido atualizado
 end
 deactivate C
 @enduml

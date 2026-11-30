@@ -1,0 +1,176 @@
+@startuml classes
+!include _estilo.iuml
+title PINCE — Diagrama de classes (domínio, relatórios e serviços)
+skinparam classAttributeIconSize 0
+set namespaceSeparator none
+
+package "dominio" {
+  class SaldoEstoque <<final>> {
+    - quantidade : BigDecimal
+    + SaldoEstoque(quantidade : BigDecimal)
+    + getQuantidade() : BigDecimal
+    + adicionar(entrada : BigDecimal) : void
+    + retirar(saida : BigDecimal) : void
+    + abaixoDoMinimo(minimo : BigDecimal) : boolean
+  }
+  class PedidoCompra <<final>> {
+    - status : Status
+    - itens : List<Item>
+    + PedidoCompra(status : Status, itens : List<Item>)
+    + getStatus() : Status
+    + total() : BigDecimal
+    + confirmar() : void
+    + cancelar() : void
+    + atualizarRecebimento() : void
+  }
+  class "PedidoCompra.Item" as Item <<record>> {
+    + produto : int
+    + quantidade : BigDecimal
+    + preco : BigDecimal
+    + recebida : BigDecimal
+    + subtotal() : BigDecimal
+  }
+  enum "PedidoCompra.Status" as Status {
+    ABERTO
+    PENDENTE
+    PARCIAL
+    RECEBIDO
+    CANCELADO
+  }
+  class Validacao <<utility>> {
+    + {static} texto(valor, campo, limite) : String
+    + {static} identificador(id, campo) : int
+    + {static} quantidade(valor, permiteZero) : BigDecimal
+    + {static} dinheiro(valor) : BigDecimal
+    + {static} periodo(inicio, fim) : void
+  }
+  class RegraNegocioException {
+    + RegraNegocioException(mensagem : String)
+  }
+  class RuntimeException
+  RuntimeException <|-- RegraNegocioException
+}
+
+package "relatorio" {
+  abstract class Relatorio {
+    - codigo : String
+    - titulo : String
+    - colunas : List<String>
+    # Relatorio(codigo, titulo, colunas)
+    + getCodigo() : String
+    + getTitulo() : String
+    + getColunas() : List<String>
+    + {abstract} preparar(filtro : FiltroRelatorio) : ConsultaRelatorio
+  }
+  class "Relatorio.ConsultaRelatorio" as ConsultaRelatorio <<record>> {
+    + sql : String
+    + parametros : List<Object>
+  }
+  class RelatorioEstoqueMinimo <<final>> {
+    + preparar(filtro) : ConsultaRelatorio
+  }
+  class RelatorioSaidasPeriodo <<final>> {
+    + preparar(filtro) : ConsultaRelatorio
+  }
+  class RelatorioProdutosFornecedores <<final>> {
+    + preparar(filtro) : ConsultaRelatorio
+  }
+  class RelatorioConsumoCategoria <<final>> {
+    + preparar(filtro) : ConsultaRelatorio
+  }
+  class FiltroRelatorio <<record>> {
+    + inicio : LocalDate
+    + fim : LocalDate
+    + produto : Integer
+    + setor : Integer
+  }
+  class ResultadoRelatorio <<record>> {
+    + titulo : String
+    + colunas : List<String>
+    + linhas : List<List<String>>
+  }
+  class RelatorioService <<Service>> {
+    - relatorios : List<Relatorio>
+    + tipos() : List<Relatorio>
+    + encontrar(codigo : String) : Relatorio
+    + gerar(codigo, filtro, numero) : Pagina<List<String>>
+    + exportar(codigo, filtro) : byte[]
+  }
+}
+
+package "seguranca" {
+  class Acesso <<Service>> {
+    + atual() : UsuarioAtual
+    + exigir(perfis : String...) : UsuarioAtual
+  }
+  class "Acesso.UsuarioAtual" as UsuarioAtual <<record>> {
+    + id : int
+    + nome : String
+    + login : String
+    + perfil : String
+  }
+}
+
+package "estoque / compra" {
+  class EstoqueService <<Service>> {
+    + movimentar(tipo, lote, setor, quantidade, valor, chave : UUID) : long
+    + definirCusto(lote, custo) : void
+    + consultar(lote, produto, setor, tipo, inicio, fim, pagina) : Pagina
+    + disponibilidade(busca, semEstoque, pagina) : Pagina
+  }
+  class CompraService <<Service>> {
+    + criar(fornecedor, produto, quantidade, preco) : int
+    + salvarItem(pedido, item, produto, quantidade, preco) : void
+    + excluirItem(pedido, item) : void
+    + transicionar(id, acao) : void
+    + receber(id, item, lote, setor, quantidade, chave) : void
+    + listar(pagina) : Pagina
+    + auditoria(id) : List
+  }
+}
+
+class Pagina<T> <<record>> {
+  + registros : List<T>
+  + numero : long
+  + tamanho : int
+  + totalRegistros : long
+  + totalPaginas() : long
+  + temAnterior() : boolean
+  + temProxima() : boolean
+}
+
+package "web" {
+  class OperacaoController <<Controller>>
+  class CompraController <<Controller>>
+  class RelatorioController <<Controller>>
+}
+
+PedidoCompra "1" *-- "0..*" Item : itens
+PedidoCompra --> Status : status
+Relatorio <|-- RelatorioEstoqueMinimo
+Relatorio <|-- RelatorioSaidasPeriodo
+Relatorio <|-- RelatorioProdutosFornecedores
+Relatorio <|-- RelatorioConsumoCategoria
+RelatorioService o-- "4" Relatorio : relatorios
+RelatorioService ..> FiltroRelatorio
+RelatorioService ..> ResultadoRelatorio : exporta
+RelatorioService ..> Pagina : gera
+Relatorio ..> ConsultaRelatorio : cria
+Acesso ..> UsuarioAtual : retorna
+RelatorioService --> Acesso
+EstoqueService --> Acesso
+CompraService --> Acesso
+EstoqueService ..> SaldoEstoque : usa
+CompraService ..> PedidoCompra : usa
+EstoqueService ..> Pagina
+CompraService ..> Pagina
+SaldoEstoque ..> Validacao
+PedidoCompra ..> Validacao
+FiltroRelatorio ..> Validacao
+SaldoEstoque ..> RegraNegocioException : lança
+PedidoCompra ..> RegraNegocioException : lança
+OperacaoController --> EstoqueService
+CompraController --> CompraService
+CompraController --> EstoqueService
+RelatorioController --> RelatorioService
+@enduml

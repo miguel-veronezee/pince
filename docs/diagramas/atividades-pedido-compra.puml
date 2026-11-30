@@ -1,55 +1,56 @@
 @startuml atividades-pedido-compra
 !include _estilo.iuml
-title PINCE — Atividades: UC10/UC19 Gerenciar e receber pedido de compra
+title PINCE — Atividades: Gerenciar e receber pedido de compra (UC10 e UC19)
 |Gestor|
 start
 :Escolher fornecedor e primeiro item
-(produto, quantidade, preço);
+(produto, quantidade e preço);
 |Sistema|
-if (Produto vinculado ao fornecedor\ne valores válidos?) then (não)
-  :Exibir mensagem de erro;
+if (Produto é desse fornecedor
+e os valores são válidos?) then (não)
+  :Mostrar erro;
   stop
 endif
 :Criar pedido ABERTO com o item;
-:Trigger registra auditoria;
+:Registrar na auditoria;
 |Gestor|
-while (Editar itens?) is (sim)
+while (Quer editar os itens?) is (sim)
   :Incluir, alterar ou excluir item;
   |Sistema|
-  :Validar item e manter ao menos um;
+  :Validar o item
+  (pedido precisa ter ao menos um);
   |Gestor|
 endwhile (não)
-|Gestor|
-:Solicitar confirmação ou cancelamento;
+:Confirmar ou cancelar o pedido;
 |Sistema|
-if (Ação solicitada?) then (confirmar)
-  :Status PENDENTE;
-  :Trigger registra auditoria;
+if (Escolha do gestor?) then (confirmar)
+  :Mudar para PENDENTE;
+  :Registrar na auditoria;
 else (cancelar)
-  :Status CANCELADO;
-  :Trigger registra auditoria;
+  :Mudar para CANCELADO;
+  :Registrar na auditoria;
   stop
 endif
 |Gestor|
 while (Pedido PENDENTE ou PARCIAL?) is (sim)
-  :Informar item, lote, setor e
-  quantidade recebida;
+  :Informar item, lote, setor
+  e quantidade recebida;
   |Sistema|
-  if (Quantidade dentro do pendente\ne lote do produto?) then (sim)
-    :Registrar entrada de estoque
-    (procedure registrar_entrada);
-    :Somar quantidade recebida do item;
-    :PedidoCompra.atualizarRecebimento();
+  if (Quantidade cabe no que falta
+  e o lote é do produto?) then (sim)
+    :Dar entrada no estoque;
+    :Somar a quantidade recebida do item;
+    :Atualizar recebimento do pedido;
     if (Todos os itens completos?) then (sim)
-      :Status RECEBIDO;
+      :Mudar para RECEBIDO;
     else (não)
-      :Status PARCIAL;
+      :Mudar para PARCIAL;
     endif
   else (não)
-    :Rollback e mensagem de erro;
+    :Desfazer e mostrar erro;
   endif
   |Gestor|
 endwhile (não)
-:Consultar auditoria do pedido;
+:Consultar a auditoria do pedido;
 stop
 @enduml

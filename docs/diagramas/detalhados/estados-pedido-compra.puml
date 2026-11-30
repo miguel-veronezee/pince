@@ -1,0 +1,28 @@
+@startuml estados-pedido-compra
+!include _estilo.iuml
+title PINCE — Estados: PedidoCompra
+hide empty description
+[*] --> ABERTO : criar(fornecedor, primeiro item)
+ABERTO : entry / auditoria (trigger)
+ABERTO : itens editáveis
+ABERTO --> PENDENTE : confirmar() [possui itens]
+ABERTO --> CANCELADO : cancelar()
+PENDENTE --> CANCELADO : cancelar() [nenhum item recebido]
+PENDENTE --> PARCIAL : receber() [algum item incompleto]
+PENDENTE --> RECEBIDO : receber() [todos os itens completos]
+PENDENTE --> PENDENTE : atualizarRecebimento() [nada recebido]
+PARCIAL --> PARCIAL : receber() [ainda há pendência]
+PARCIAL --> RECEBIDO : receber() [todos os itens completos]
+RECEBIDO --> [*]
+CANCELADO --> [*]
+note right of PARCIAL
+  Cada recebimento grava a entrada de estoque,
+  a quantidade recebida e o status na mesma
+  transação. PARCIAL → PARCIAL não gera nova
+  auditoria de status.
+end note
+note left of CANCELADO
+  Pedidos legados (anteriores à migração)
+  são somente consulta.
+end note
+@enduml
