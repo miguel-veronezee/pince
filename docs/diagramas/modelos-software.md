@@ -55,8 +55,8 @@ Com PlantUML e Graphviz instalados, na pasta `docs/diagramas`:
 
 ```
 plantuml -tsvg *.puml
-plantuml -tpng -o png *.puml
+plantuml -DPLANTUML_LIMIT_SIZE=20000 -tpng -o png *.puml
 node gerar-casos-de-uso.cjs
 ```
 
-`_estilo.iuml` guarda as cores comuns e é incluído por todos os diagramas. Também é possível colar o conteúdo de um `.puml` em https://www.plantuml.com/plantuml (substituindo a linha `!include _estilo.iuml` pelo conteúdo do arquivo).
+`_estilo.iuml` guarda as cores comuns, o fundo branco e a resolução (dpi 220) e é incluído por todos os diagramas. Também é possível colar o conteúdo de um `.puml` em https://www.plantuml.com/plantuml (substituindo a linha `!include _estilo.iuml` pelo conteúdo do arquivo).

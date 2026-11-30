@@ -22,3 +22,4 @@ skinparam DatabaseBackgroundColor #edf5fc
 skinparam PackageBorderColor #8aa4bd
 skinparam SequenceGroupBorderColor #8aa4bd
 skinparam SwimlaneBorderColor #8aa4bd
+skinparam dpi 220
