@@ -2,7 +2,7 @@
 
 # PINCE: complementação de requisitos
 
-**Versão 0.2: 15/10/2026.** O [README](../../README.md) contém o catálogo RF/RNF. Esta especificação acrescenta critérios verificáveis sem renumerar a base existente. Os comportamentos de aplicação são planejados; alterações no DDL não significam funcionalidade Java implementada.
+**Versão 0.2: 15/10/2026.** O [catálogo](requisitos.md) reúne os RF/RNF. Esta especificação acrescenta critérios verificáveis sem renumerar a base existente. Os critérios de aceite abaixo são preservados do planejamento. A situação atual deve ser consultada na [conferência da entrega](../entrega/conferencia-requisitos.md).
 
 ## Requisitos funcionais adicionados
 
@@ -18,7 +18,7 @@
 | RF38 | Mudança de status gera registro com autor, instante e antes/depois; gestor consulta o histórico | UC10, UC16 | Média |
 | RF39 | Transição incompatível com o ciclo de vida validado é recusada sem mudar o pedido | UC10 | Média |
 
-RF37 é a proposta de recurso adicional para Programação II; confirmar aceitação acadêmica. RF38 exigirá estrutura de auditoria posteriormente. Os campos obrigatórios de movimentação seguem o banco: lote, usuário, setor, quantidade, tipo, valor e data/hora. Setor de entrada, valoração de saída e saldo inicial ainda precisam de definição.
+RF37 é a proposta de recurso adicional para Programação II; confirmar aceitação acadêmica. RF38 foi implementado com auditoria em V2. Os campos obrigatórios de movimentação seguem o banco: lote, usuário, setor, quantidade, tipo, valor e data/hora. Entradas exigem setor; saídas usam o custo médio do lote; lotes legados sem custo precisam de definição auditada pelo administrador.
 
 ## Requisitos não funcionais adicionados
 
@@ -36,7 +36,7 @@ RF37 é a proposta de recurso adicional para Programação II; confirmar aceita�
 
 RNF anteriores que descrevem comportamentos funcionais, como RNF01, RNF03 e RNF11, permanecem por rastreabilidade, refinados em RF31, RF18 e RF36. Não são entregas duplicadas.
 
-RNF05 precisa de meta de resposta e volume de dados acordados. RNF22 precisa de frequência, retenção e metas de recuperação. São pendências explícitas, não critérios aprovados. Framework, interface e algoritmo de hash permanecem a definir.
+RNF05 precisa de meta de resposta e volume de dados acordados. RNF22 precisa de frequência, retenção e metas de recuperação. São pendências explícitas, não critérios aprovados. A implementação utiliza Spring Boot, Thymeleaf e BCrypt com custo 12.
 
 ## Requisitos técnicos e de entrega
 
@@ -65,4 +65,4 @@ Recurso adicional de Programação II: RF37. Triggers e procedures devem ter res
 
 ## Evolução
 
-Priorizar acesso, consulta e UC09, apoiados pelos cadastros existentes. Depois entrada, compras, relatórios e exportação. Refinar modelos em cada ciclo e registrar mudanças com RF/RNF/RT afetados, motivo e novo aceite. O banco está avançado, mas views, triggers, procedures, acesso e recuperação ainda são entregas pendentes.
+Priorizar acesso, consulta e UC09, apoiados pelos cadastros existentes. Depois entrada, compras, relatórios e exportação. Refinar modelos em cada ciclo e registrar mudanças com RF/RNF/RT afetados, motivo e novo aceite. Views, triggers, procedures e controle de acesso estão implementados. A conferência atual distingue evidências de recuperação local e pendências operacionais externas.

@@ -1,0 +1,149 @@
+package br.edu.unoesc.pince.consulta;
+
+import br.edu.unoesc.pince.Pagina;
+import br.edu.unoesc.pince.consulta.ResultadosConsulta.*;
+import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import javax.sql.DataSource;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+
+@Repository
+@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+public class ConsultaRepository {
+  private final JdbcTemplate jdbc;
+
+  public ConsultaRepository(DataSource dataSource) {
+    jdbc = new JdbcTemplate(dataSource);
+    jdbc.setQueryTimeout(5);
+  }
+
+  public String nomeBanco() {
+    return jdbc.queryForObject("SELECT current_database()", String.class);
+  }
+
+  public Pagina<Produto> produtos(String busca, boolean estoqueBaixo, long numero, int tamanho) {
+    String from =
+        """
+        FROM public.produto p
+        LEFT JOIN public.categoria c ON c.id = p.id_categoria
+        LEFT JOIN public.unidade_medida u ON u.id = p.id_unidade_medida
+        WHERE (p.nome ILIKE ? ESCAPE '!' OR p.codigo_barras ILIKE ? ESCAPE '!')
+        """;
+    if (estoqueBaixo) from += " AND p.estoque_atual < p.estoque_minimo";
+    return paginar(
+        "p.id, p.nome, c.nome AS categoria, p.estoque_atual, p.estoque_minimo, u.sigla",
+        from,
+        "p.id",
+        List.of(termo(busca), termo(busca)),
+        numero,
+        tamanho,
+        (rs, n) ->
+            new Produto(
+                rs.getInt("id"),
+                rs.getString("nome"),
+                rs.getString("categoria"),
+                rs.getBigDecimal("estoque_atual"),
+                rs.getBigDecimal("estoque_minimo"),
+                rs.getString("sigla")));
+  }
+
+  public Pagina<Fornecedor> fornecedores(String busca, long numero, int tamanho) {
+    return paginar(
+        "id, nome, cnpj",
+        "FROM public.fornecedor WHERE nome ILIKE ? ESCAPE '!' OR cnpj ILIKE ? ESCAPE '!'",
+        "id",
+        List.of(termo(busca), termo(busca)),
+        numero,
+        tamanho,
+        (rs, n) -> new Fornecedor(rs.getInt("id"), rs.getString("nome"), rs.getString("cnpj")));
+  }
+
+  public Pagina<Movimentacao> movimentacoes(
+      String tipo, LocalDate inicio, LocalDate fim, long numero, int tamanho) {
+    String from =
+        """
+        FROM public.movimentacao m
+        LEFT JOIN public.lote l ON l.id = m.id_lote
+        LEFT JOIN public.produto p ON p.id = l.id_produto
+        LEFT JOIN public.setor s ON s.id = m.id_setor WHERE 1 = 1
+        """;
+    List<Object> parametros = new ArrayList<>();
+    if (!tipo.isEmpty()) {
+      from += " AND m.tipo = ?";
+      parametros.add(tipo);
+    }
+    if (inicio != null) {
+      from += " AND m.data_movimentacao >= ?";
+      parametros.add(Timestamp.valueOf(inicio.atStartOfDay()));
+    }
+    if (fim != null) {
+      from += " AND m.data_movimentacao < ?";
+      parametros.add(Timestamp.valueOf(fim.plusDays(1).atStartOfDay()));
+    }
+    return paginar(
+        "m.id, m.data_movimentacao, p.nome AS produto, m.tipo, m.quantidade,"
+            + " m.valor_unitario_movimentado, s.nome AS setor",
+        from,
+        "m.data_movimentacao DESC, m.id DESC",
+        parametros,
+        numero,
+        tamanho,
+        (rs, n) ->
+            new Movimentacao(
+                rs.getInt("id"),
+                rs.getTimestamp("data_movimentacao").toLocalDateTime(),
+                rs.getString("produto"),
+                rs.getString("tipo"),
+                rs.getBigDecimal("quantidade"),
+                rs.getBigDecimal("valor_unitario_movimentado"),
+                rs.getString("setor")));
+  }
+
+  public Pagina<Categoria> categorias(long numero, int tamanho) {
+    return paginar(
+        "id, nome, descricao",
+        "FROM public.categoria",
+        "id",
+        List.of(),
+        numero,
+        tamanho,
+        (rs, n) -> new Categoria(rs.getInt("id"), rs.getString("nome"), rs.getString("descricao")));
+  }
+
+  // COUNT e SELECT compartilham exatamente o mesmo FROM, filtros e parâmetros.
+  // A transação de leitura mantém as duas consultas na mesma visão dos dados.
+  private <T> Pagina<T> paginar(
+      String campos,
+      String from,
+      String ordem,
+      List<?> parametros,
+      long solicitada,
+      int tamanho,
+      RowMapper<T> mapper) {
+    if (tamanho < 1 || tamanho > 100)
+      throw new br.edu.unoesc.pince.dominio.RegraNegocioException(
+          "Tamanho da página deve estar entre 1 e 100.");
+    long total = jdbc.queryForObject("SELECT COUNT(*) " + from, Long.class, parametros.toArray());
+    long ultima = Math.max(1, total / tamanho + (total % tamanho == 0 ? 0 : 1));
+    long atual = Math.min(Math.max(1, solicitada), ultima);
+    List<Object> argumentos = new ArrayList<>(parametros);
+    argumentos.add(tamanho);
+    argumentos.add((atual - 1) * tamanho);
+    List<T> registros =
+        jdbc.query(
+            "SELECT " + campos + " " + from + " ORDER BY " + ordem + " LIMIT ? OFFSET ?",
+            mapper,
+            argumentos.toArray());
+    return new Pagina<>(registros, atual, tamanho, total);
+  }
+
+  private String termo(String texto) {
+    return "%" + texto.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+  }
+}

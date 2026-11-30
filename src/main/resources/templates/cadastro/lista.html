@@ -1,0 +1,66 @@
+<!doctype html>
+<html
+  lang="pt-BR"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-tema=${preferencias.tema},data-densidade=${preferencias.densidade}"
+>
+  <head th:replace="~{fragmentos/layout :: head('Lista de cadastros')}"></head>
+  <body>
+    <main>
+      <nav th:replace="~{fragmentos/layout :: nav}"></nav>
+      <h1 th:text="${tipo.titulo}"></h1>
+      <a th:href="@{/cadastros/{nome}/formulario(nome=${tipo.tabela})}"
+        >Novo registro</a
+      >
+      <p
+        th:text="${pagina.totalRegistros+' registros - página '+pagina.numero+' de '+pagina.totalPaginas()}"
+      ></p>
+      <div class="tabela">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th th:each="c:${tipo.campos}" th:text="${c.rotulo}"></th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="r:${pagina.registros}">
+              <td th:text="${r[tipo.chave]}"></td>
+              <td th:each="c:${tipo.campos}" th:text="${r[c.nome] ?: '-'}"></td>
+              <td>
+                <a
+                  th:if="${tipo.editar}"
+                  th:href="@{/cadastros/{nome}/formulario(nome=${tipo.tabela},id=${r[tipo.chave]})}"
+                  >Editar</a
+                >
+                <form
+                  th:if="${tipo.excluir}"
+                  method="post"
+                  th:action="@{/cadastros/{nome}/excluir(nome=${tipo.tabela})}"
+                >
+                  <input
+                    type="hidden"
+                    name="id"
+                    th:value="${r[tipo.chave]}"
+                  /><button>Excluir registro sem vínculos</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p th:if="${#lists.isEmpty(pagina.registros)}">Nenhum registro.</p>
+      <a
+        th:if="${pagina.temAnterior()}"
+        th:href="@{/cadastros/{nome}(nome=${tipo.tabela},pagina=${pagina.numero-1})}"
+        >Anterior</a
+      >
+      <a
+        th:if="${pagina.temProxima()}"
+        th:href="@{/cadastros/{nome}(nome=${tipo.tabela},pagina=${pagina.numero+1})}"
+        >Próxima</a
+      >
+    </main>
+  </body>
+</html>

@@ -46,7 +46,7 @@ O [diagrama relacional atual](docs/banco-de-dados/diagrama.md) descreve produtos
 - [Casos de uso e fonte PlantUML](docs/diagramas/modelos-software.md).
 - [Sequência, atividades, estados e classes](docs/diagramas/implementacao.md).
 
-O fluxo de atividades ainda requer revisão para notação UML de atividades; a conferência registra essa limitação.
+Os diagramas foram conferidos em 30/11/2026. As atividades usam PlantUML com raias; as gravações de estoque foram corrigidas para representar a execução sequencial na mesma transação.
 
 ### 2.5. SELECTs e relatórios
 
@@ -60,13 +60,15 @@ As quatro consultas Java usam as views criadas em V2 e preservam filtros e totai
 
 ### 2.6. Dicionário de dados
 
-O [dicionário PDF histórico](docs/historico/banco-de-dados/data_dicionary_pince.pdf) foi preservado. A atualização completa para o esquema V1–V5 ainda está pendente; o diagrama e os comentários SQL não substituem esse dicionário.
+O [dicionário atual V1–V5](docs/banco-de-dados/dicionario-atual.md) contém tipos, nulabilidade, padrões, chaves, constraints, índices e descrições. O [PDF histórico](docs/historico/banco-de-dados/data_dicionary_pince.pdf) foi preservado.
 
 ## 3. Resultados e validação
 
+Em **30/11/2026**, a [revisão de estrutura, diagramas e segurança](docs/entrega/revisao-estrutura-seguranca.md) passou **52 testes** com `mvn clean verify`. HTML e Java foram reorganizados e os diagramas corrigidos; a consulta das contas locais identificou também um terceiro administrador ativo.
+
 Na execução de 25/11/2026, **44 testes foram aprovados** usando a conta SQL restrita `pince_app`, com Flyway conectado pelo migrador. A suíte cobre domínio, autenticação, permissões, compras, concorrência, configurações, equivalência dos relatórios/CSVs e bloqueio de produção com demonstração. O JAR e a imagem Docker foram gerados. Temas e densidade são aplicados nas telas. Consulte a [validação atual](docs/entrega/validacao-final.md).
 
-A [matriz de conferência](docs/entrega/conferencia-requisitos.md) avalia cada item do enunciado. Privilégios SQL, views, índices e backup/restauração local foram implementados e verificados. Permanecem pendentes a publicação cloud (adiada pelo usuário), uma segunda cópia externa dos backups, JavaDoc completo, revisão de legibilidade, capturas acadêmicas, dicionário e evidências de planejamento.
+A [matriz de conferência](docs/entrega/conferencia-requisitos.md) avalia cada item do enunciado. Privilégios SQL, views, índices e backup/restauração local foram implementados e verificados. Permanecem pendentes a publicação cloud (adiada pelo usuário), uma segunda cópia externa dos backups, JavaDoc completo, capturas acadêmicas e evidências de planejamento.
 
 ## 4. Conclusões
 
@@ -79,6 +81,8 @@ O enunciado utilizado foi fornecido pelo usuário nesta revisão. O modelo UNOES
 ## Executar e navegar no projeto
 
 **Acesso local:** a execução padrão usa o perfil `seguro` e exige login em <http://localhost:8080>. A página **Mais opções → Configurações** permite salvar preferências da conta e, para administradores, o nome da organização. Para usar o modo local sem login, selecione explicitamente `--spring.profiles.active=demonstracao`; esse perfil não deve ser publicado.
+
+Consulte o [mapa da estrutura](docs/guias/estrutura-projeto.md) e o [catálogo de telas por rota](docs/sistema/telas.md) para localizar arquivos e funcionalidades.
 
 Use JDK 21 e PostgreSQL. A preparação do banco, variáveis de conexão, primeiro administrador, execução e testes estão no [guia de execução](docs/guias/execucao.md).
 

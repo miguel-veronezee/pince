@@ -55,19 +55,16 @@ else (não)
   :Travar produto e lote;
   :Conferir de novo saldo,
   custo e validade;
-  fork
-    :Atualizar saldo do lote;
-  fork again
-    :Atualizar estoque do produto;
-  fork again
-    :Registrar a movimentação
-    (quem, setor, valor e data);
-  end fork
+  :Atualizar saldo do lote;
+  :Atualizar estoque do produto;
+  :Registrar a movimentação
+  (quem, setor, valor e data);
 endif
 |Banco de dados|
-:Confirmar a gravação;
+:Retornar da procedure;
 |Sistema|
 :Buscar número da movimentação;
+:Concluir o serviço e confirmar a transação;
 |Operador|
 :Ver a confirmação no histórico;
 stop

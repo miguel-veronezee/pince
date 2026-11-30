@@ -1,0 +1,150 @@
+<!doctype html>
+<html
+  lang="pt-BR"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-tema=${preferencias.tema},data-densidade=${preferencias.densidade}"
+>
+  <head th:replace="~{fragmentos/layout :: head('Detalhes do pedido')}"></head>
+  <body>
+    <main>
+      <nav th:replace="~{fragmentos/layout :: nav}"></nav>
+      <h1 th:text="${'Pedido '+pedido.id}"></h1>
+      <p th:text="${pedido.fornecedor+' - '+pedido.status}"></p>
+      <p th:if="${pedido.legado}">
+        Pedido antigo disponível somente para consulta.
+      </p>
+      <div class="tabela">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Produto</th>
+              <th>Quantidade</th>
+              <th>Recebida</th>
+              <th>Preço</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="i:${itens}">
+              <td th:text="${i.id}"></td>
+              <td th:text="${i.produto}"></td>
+              <td th:text="${i.quantidade}"></td>
+              <td th:text="${i.quantidade_recebida}"></td>
+              <td th:text="${i.preco_unitario}"></td>
+              <td th:text="${i.subtotal}"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div th:if="${!pedido.legado and pedido.status=='ABERTO'}">
+        <form method="post" th:action="@{/pedidos/{id}/itens(id=${pedido.id})}">
+          <fieldset>
+            <legend>Adicionar ou editar item</legend>
+            <label
+              >ID do item (vazio para adicionar) <input name="item" /></label
+            ><label
+              >Produto
+              <select name="produto">
+                <option
+                  th:each="p:${produtos}"
+                  th:value="${p.id}"
+                  th:text="${p.nome}"
+                ></option></select></label
+            ><label>Quantidade <input name="quantidade" /></label
+            ><label>Preço <input name="preco" /></label
+            ><button>Salvar item</button>
+          </fieldset>
+        </form>
+        <form
+          method="post"
+          th:action="@{/pedidos/{id}/itens/excluir(id=${pedido.id})}"
+        >
+          <label
+            >Item
+            <select name="item">
+              <option
+                th:each="i:${itens}"
+                th:value="${i.id}"
+                th:text="${i.id+' - '+i.produto}"
+              ></option></select></label
+          ><button>Excluir item</button>
+        </form>
+        <form
+          method="post"
+          th:action="@{/pedidos/{id}/status(id=${pedido.id})}"
+        >
+          <input type="hidden" name="acao" value="confirmar" /><button>
+            Confirmar pedido
+          </button>
+        </form>
+      </div>
+      <form
+        th:if="${!pedido.legado and (pedido.status=='ABERTO' or pedido.status=='PENDENTE')}"
+        method="post"
+        th:action="@{/pedidos/{id}/status(id=${pedido.id})}"
+      >
+        <input type="hidden" name="acao" value="cancelar" /><button>
+          Cancelar pedido sem recebimento
+        </button>
+      </form>
+      <form
+        th:if="${!pedido.legado and (pedido.status=='PENDENTE' or pedido.status=='PARCIAL')}"
+        method="post"
+        th:action="@{/pedidos/{id}/receber(id=${pedido.id})}"
+      >
+        <fieldset>
+          <legend>Receber item e lançar entrada</legend>
+          <input type="hidden" name="chave" th:value="${chave}" /><label
+            >Item
+            <select name="item">
+              <option
+                th:each="i:${itens}"
+                th:value="${i.id}"
+                th:text="${i.id+' - '+i.produto}"
+              ></option></select></label
+          ><label
+            >Lote
+            <select name="lote">
+              <option
+                th:each="l:${lotes}"
+                th:value="${l.id}"
+                th:text="${l.nome}"
+              ></option></select></label
+          ><label
+            >Setor recebedor
+            <select name="setor">
+              <option
+                th:each="s:${setores}"
+                th:value="${s.id}"
+                th:text="${s.nome}"
+              ></option></select></label
+          ><label>Quantidade recebida <input name="quantidade" /></label
+          ><button>Confirmar recebimento</button>
+        </fieldset>
+      </form>
+      <h2>Auditoria de status</h2>
+      <div class="tabela">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Responsável</th>
+              <th>Antes</th>
+              <th>Depois</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="a:${auditoria}">
+              <td th:text="${a.instante}"></td>
+              <td th:text="${a.responsavel}"></td>
+              <td th:text="${a.estado_anterior ?: 'Criação'}"></td>
+              <td th:text="${a.estado_novo}"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <a th:href="@{/pedidos}">Voltar aos pedidos</a>
+    </main>
+  </body>
+</html>

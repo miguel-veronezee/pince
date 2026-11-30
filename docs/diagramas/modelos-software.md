@@ -2,16 +2,16 @@
 
 Diagramas UML do PINCE em linguagem fácil de ler: todos os passos, participantes e fluxos do sistema, descritos em português claro no lugar de SQL e assinaturas de métodos. Entre parênteses aparece o nome real da classe. Cada um tem a fonte editável (`.puml`), a imagem `.svg` e um PNG em alta resolução em [png/](png/).
 
-As versões técnicas, com SQL, parâmetros e nomes de procedures, estão em [detalhados/](detalhados/) e explicadas em [diagramas da implementação](implementacao.md).
+A relação entre os modelos e as regras reais está em [diagramas da implementação](implementacao.md). Não há uma segunda pasta de versões técnicas.
 
-| Tipo UML (ES I) | Diagrama | Versão técnica |
-|---|---|---|
-| 1. Casos de uso | [casos-de-uso.svg](casos-de-uso.svg) | [detalhados/casos-de-uso.svg](detalhados/casos-de-uso.svg) |
-| 2. Sequência | [Registrar saída](sequencia-registrar-saida.svg), [Receber pedido](sequencia-receber-pedido.svg), [Relatório](sequencia-relatorio.svg) | `detalhados/sequencia-*.svg` |
-| 3. Atividades | [Movimentação de estoque](atividades-registrar-movimentacao.svg), [Pedido de compra](atividades-pedido-compra.svg) | `detalhados/atividades-*.svg` |
-| 4. Estados | [Pedido de compra](estados-pedido-compra.svg) | [detalhados/estados-pedido-compra.svg](detalhados/estados-pedido-compra.svg) |
-| 5. Classes | [classes.svg](classes.svg) | [detalhados/classes.svg](detalhados/classes.svg) |
-| Complementar | [Arquitetura](componentes.svg) | [detalhados/componentes.svg](detalhados/componentes.svg) |
+| Tipo UML (ES I) | Fontes e imagens |
+|---|---|
+| Casos de uso | [Fonte](casos-de-uso.puml), [SVG](casos-de-uso.svg) |
+| Sequência | [Saída](sequencia-registrar-saida.puml), [Recebimento](sequencia-receber-pedido.puml), [Relatório](sequencia-relatorio.puml) |
+| Atividades | [Movimentação](atividades-registrar-movimentacao.puml), [Compra](atividades-pedido-compra.puml) |
+| Estados | [Pedido](estados-pedido-compra.puml) |
+| Classes | [Fonte](classes.puml), [SVG](classes.svg) |
+| Arquitetura | [Fonte](componentes.puml), [SVG](componentes.svg) |
 
 ## 1. Casos de uso
 
@@ -49,7 +49,7 @@ Operador e Gestor herdam os casos de Usuário; Administrador herda os de Operado
 
 ## Como regenerar
 
-Com PlantUML e Graphviz instalados, em `docs/diagramas` (e o mesmo dentro de `detalhados`):
+Com PlantUML e Graphviz instalados, em `docs/diagramas`:
 
 ```
 plantuml -tsvg *.puml

@@ -7,8 +7,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 @org.springframework.test.context.ActiveProfiles("test")
 class PinceApplicationTests {
 
-	@Test
-	void contextLoads() {
-	}
-
+  @Test
+  void contextLoads() {}
 }

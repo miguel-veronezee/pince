@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head th:fragment="head(titulo)">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="${titulo + ' | ' + (nomeOrganizacao ?: 'PINCE')}">
+      PINCE
+    </title>
+    <link rel="icon" th:href="@{/favicon.svg}" />
+    <link rel="stylesheet" th:href="@{/css/pince.css}" />
+    <script defer th:src="@{/js/interface.js}"></script>
+  </head>
+  <body>
+    <div th:fragment="nav" th:if="${usuarioAtual != null}" class="app-header">
+      <header class="masthead">
+        <a class="brand" th:href="@{/}" aria-label="PINCE: início">
+          <span class="brand-mark"
+            ><svg class="icon" aria-hidden="true">
+              <use th:href="@{/img/icones.svg#pinca}" /></svg
+          ></span>
+          <span
+            ><strong>PINCE<span class="brand-dot">.</span></strong
+            ><small>Controle de estoque</small></span
+          >
+        </a>
+        <div class="account">
+          <span class="account-avatar"
+            ><svg class="icon" aria-hidden="true">
+              <use th:href="@{/img/icones.svg#user}" /></svg></span
+          ><span
+            ><strong th:text="${usuarioAtual.nome}">Minha conta</strong
+            ><small
+              th:text="${usuarioAtual.perfil == 'ADMINISTRADOR' ? 'Administrador' : (usuarioAtual.perfil == 'OPERADOR' ? 'Operador' : 'Gestor')}"
+              >Perfil</small
+            ></span
+          >
+        </div>
+      </header>
+      <nav aria-label="Navegação principal" class="topbar">
+        <div class="navlinks">
+          <a th:href="@{/}"
+            ><svg class="icon" aria-hidden="true">
+              <use th:href="@{/img/icones.svg#home}" /></svg
+            >Início</a
+          >
+          <a th:href="@{/consultas}"
+            ><svg class="icon" aria-hidden="true">
+              <use th:href="@{/img/icones.svg#search}" /></svg
+            >Consultas</a
+          >
+          <a th:href="@{/disponibilidade}"
+            ><svg class="icon" aria-hidden="true">
+              <use th:href="@{/img/icones.svg#box}" /></svg
+            >Estoque</a
+          >
+          <a
+            th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'OPERADOR'}"
+            th:href="@{/cadastros}"
+            ><svg class="icon" aria-hidden="true">
+              <use th:href="@{/img/icones.svg#users}" /></svg
+            >Cadastros</a
+          >
+          <a
+            th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'OPERADOR'}"
+            th:href="@{/estoque}"
+            ><svg class="icon" aria-hidden="true">
+              <use th:href="@{/img/icones.svg#arrows}" /></svg
+            >Entrada / saída</a
+          >
+          <a
+            th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'GESTOR'}"
+            th:href="@{/pedidos}"
+            ><svg class="icon" aria-hidden="true">
+              <use th:href="@{/img/icones.svg#cart}" /></svg
+            >Pedidos</a
+          >
+          <a
+            th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'GESTOR'}"
+            th:href="@{/relatorios}"
+            ><svg class="icon" aria-hidden="true">
+              <use th:href="@{/img/icones.svg#chart}" /></svg
+            >Relatórios</a
+          >
+        </div>
+        <details class="more">
+          <summary>
+            <svg class="icon" aria-hidden="true">
+              <use th:href="@{/img/icones.svg#settings}" /></svg
+            >Mais opções <span aria-hidden="true">⌄</span>
+          </summary>
+          <div class="more-menu">
+            <p class="menu-caption" th:text="${nomeOrganizacao}">
+              Almoxarifado
+            </p>
+            <a th:href="@{/historico}">Histórico</a>
+            <a th:href="@{/configuracoes}">Configurações</a>
+            <a
+              th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'OPERADOR'}"
+              th:href="@{/vinculos}"
+              >Produtos e fornecedores</a
+            >
+            <a
+              th:if="${usuarioAtual.perfil == 'ADMINISTRADOR'}"
+              th:href="@{/custos-iniciais}"
+              >Custos pendentes</a
+            >
+            <a
+              th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' and !modoDemonstracao}"
+              th:href="@{/usuarios}"
+              >Usuários</a
+            >
+            <a th:if="${!modoDemonstracao}" th:href="@{/senha}">Minha senha</a>
+            <form
+              th:if="${!modoDemonstracao}"
+              class="linha"
+              method="post"
+              th:action="@{/logout}"
+            >
+              <button class="logout">Sair da conta</button>
+            </form>
+          </div>
+        </details>
+      </nav>
+      <p
+        class="mensagem"
+        role="status"
+        th:if="${mensagem != null}"
+        th:text="${mensagem}"
+      ></p>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html
+  lang="pt-BR"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-tema=${preferencias.tema},data-densidade=${preferencias.densidade}"
+>
+  <head
+    th:replace="~{fragmentos/layout :: head('Produtos e fornecedores')}"
+  ></head>
+  <body>
+    <main>
+      <nav th:replace="~{fragmentos/layout :: nav}"></nav>
+      <header class="page-heading">
+        <span class="heading-icon"
+          ><svg class="icon" aria-hidden="true">
+            <use th:href="@{/img/icones.svg#box}" /></svg
+        ></span>
+        <div>
+          <h1>Produtos e fornecedores</h1>
+          <p>
+            Organize seus parceiros e acompanhe o fornecimento de cada produto.
+          </p>
+        </div>
+      </header>
+      <form class="editor-panel" method="post" th:action="@{/vinculos}">
+        <div class="panel-top">
+          <h2>Vincular um fornecedor</h2>
+          <small>Todos os campos são obrigatórios</small>
+        </div>
+        <div class="form-grid">
+          <label for="produto"
+            >Produto<select id="produto" name="produto" required>
+              <option value="">Selecione o produto</option>
+              <option
+                th:each="p:${produtos}"
+                th:value="${p.id}"
+                th:text="${p.nome}"
+              ></option></select
+          ></label>
+          <label for="fornecedor"
+            >Fornecedor<select id="fornecedor" name="fornecedor" required>
+              <option value="">Selecione o fornecedor</option>
+              <option
+                th:each="f:${fornecedores}"
+                th:value="${f.id}"
+                th:text="${f.nome}"
+              ></option></select
+          ></label>
+          <label for="preco"
+            >Preço unitário (R$)<input
+              id="preco"
+              name="preco"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="0,00"
+              required
+          /></label>
+          <label for="referencia"
+            >Referência do fornecedor<input
+              id="referencia"
+              name="referencia"
+              maxlength="50"
+              placeholder="Ex.: REF-001"
+              required
+          /></label>
+        </div>
+        <div class="form-actions">
+          <button class="gold">
+            <svg class="icon" aria-hidden="true">
+              <use th:href="@{/img/icones.svg#link}" /></svg
+            >Criar / atualizar vínculo
+          </button>
+          <p>Um vínculo existente terá o preço e a referência atualizados.</p>
+        </div>
+      </form>
+      <section
+        class="summary-grid"
+        aria-label="Resumo dos vínculos cadastrados"
+      >
+        <div class="summary-card">
+          <svg class="icon" aria-hidden="true">
+            <use th:href="@{/img/icones.svg#box}" />
+          </svg>
+          <div>
+            <span>Produtos vinculados</span
+            ><strong th:text="${totalProdutosVinculados}">0</strong>
+          </div>
+        </div>
+        <div class="summary-card warning">
+          <svg class="icon" aria-hidden="true">
+            <use th:href="@{/img/icones.svg#alert}" />
+          </svg>
+          <div>
+            <span>Abaixo do mínimo</span
+            ><strong th:text="${totalProdutosAbaixoMinimo}">0</strong>
+          </div>
+        </div>
+        <div class="summary-card">
+          <svg class="icon" aria-hidden="true">
+            <use th:href="@{/img/icones.svg#link}" />
+          </svg>
+          <div>
+            <span>Vínculos cadastrados</span
+            ><strong th:text="${#lists.size(vinculos)}">0</strong>
+          </div>
+        </div>
+        <div class="summary-card">
+          <svg class="icon" aria-hidden="true">
+            <use th:href="@{/img/icones.svg#users}" />
+          </svg>
+          <div>
+            <span>Fornecedores vinculados</span
+            ><strong th:text="${totalFornecedoresVinculados}">0</strong>
+          </div>
+        </div>
+      </section>
+      <section class="table-panel" aria-labelledby="titulo-vinculos">
+        <div class="table-toolbar">
+          <div>
+            <h2 id="titulo-vinculos">Vínculos de fornecimento</h2>
+            <p>Preços, referências e posição atual do estoque.</p>
+          </div>
+          <label class="table-search"
+            ><svg class="icon" aria-hidden="true">
+              <use th:href="@{/img/icones.svg#search}" /></svg
+            ><input
+              type="search"
+              data-busca-vinculos
+              aria-label="Buscar nos vínculos"
+              placeholder="Buscar produto, fornecedor ou referência"
+          /></label>
+        </div>
+        <div
+          class="tabela"
+          role="region"
+          aria-label="Lista de vínculos"
+          tabindex="0"
+        >
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Produto</th>
+                <th scope="col">Fornecedor</th>
+                <th scope="col" class="number">Preço (R$)</th>
+                <th scope="col">Referência</th>
+                <th scope="col" class="number">Saldo do produto</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="v:${vinculos}" data-vinculo>
+                <td th:text="${v.produto}"></td>
+                <td th:text="${v.fornecedor}"></td>
+                <td
+                  class="number"
+                  th:text="${#numbers.formatDecimal(v.preco_unitario_aquisicao,1,'POINT',2,'COMMA')}"
+                ></td>
+                <td
+                  class="reference"
+                  th:text="${v.codigo_referencia_fornecedor}"
+                ></td>
+                <td
+                  class="number"
+                  th:text="${#numbers.formatDecimal(v.estoque_atual,1,'POINT',3,'COMMA')}"
+                ></td>
+                <td>
+                  <span
+                    class="badge"
+                    th:classappend="${v.estoque_atual == 0 ? 'empty' : (v.estoque_atual &lt; v.estoque_minimo ? 'low' : '')}"
+                    th:text="${v.estoque_atual == 0 ? 'Sem estoque' : (v.estoque_atual &lt; v.estoque_minimo ? 'Estoque baixo' : 'Em estoque')}"
+                  ></span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p
+          class="empty-state"
+          data-sem-resultado
+          th:hidden="${!#lists.isEmpty(vinculos)}"
+        >
+          Nenhum vínculo encontrado. Cadastre um vínculo ou ajuste sua busca.
+        </p>
+        <p class="table-footer" role="status">
+          Vínculos exibidos:
+          <span data-total-visivel th:text="${#lists.size(vinculos)}">0</span>
+          · O saldo é do produto, compartilhado entre seus fornecedores.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

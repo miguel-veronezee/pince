@@ -2,6 +2,8 @@
 
 A apresentação da entrega fica no [README principal](../README.md). Os documentos de apoio estão organizados por finalidade.
 
+Para localizar código e HTML, comece pelo [mapa do projeto](guias/estrutura-projeto.md) e pelo [catálogo de telas](sistema/telas.md). A revisão de 30/11/2026 está em [estrutura, diagramas e segurança](entrega/revisao-estrutura-seguranca.md); os metadados V1–V5 estão no [dicionário atual](banco-de-dados/dicionario-atual.md).
+
 | Pasta | Conteúdo |
 |---|---|
 | [entrega](entrega/conferencia-requisitos.md) | Conferência item a item do enunciado e prioridades para conclusão |

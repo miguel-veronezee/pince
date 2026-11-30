@@ -1,0 +1,19 @@
+<!doctype html>
+<html
+  lang="pt-BR"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-tema=${preferencias?.tema ?: 'claro'},data-densidade=${preferencias?.densidade ?: 'confortavel'}"
+>
+  <head
+    th:replace="~{fragmentos/layout :: head('Operação não concluída')}"
+  ></head>
+  <body>
+    <main>
+      <nav th:replace="~{fragmentos/layout :: nav}"></nav>
+      <h1>Operação não concluída</h1>
+      <p class="erro" th:text="${erro}"></p>
+      <p>Corrija os dados e tente novamente.</p>
+      <a th:href="@{/consultas}">Voltar às consultas</a>
+    </main>
+  </body>
+</html>

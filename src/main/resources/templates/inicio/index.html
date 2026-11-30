@@ -1,0 +1,82 @@
+<!doctype html>
+<html
+  lang="pt-BR"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-tema=${preferencias.tema},data-densidade=${preferencias.densidade}"
+>
+  <head th:replace="~{fragmentos/layout :: head('Início')}"></head>
+  <body>
+    <main>
+      <nav th:replace="~{fragmentos/layout :: nav}"></nav>
+      <header class="hero">
+        <p class="eyebrow" th:text="${nomeOrganizacao}">Seu almoxarifado</p>
+        <h1>Controle de estoque</h1>
+        <form method="get" th:action="@{/consultas}" role="search">
+          <label for="busca-produto"
+            >Buscar produto por nome ou código de barras</label
+          >
+          <input
+            id="busca-produto"
+            type="search"
+            name="produto"
+            maxlength="100"
+            placeholder="Nome ou código de barras"
+          />
+          <button type="submit">Buscar produto</button>
+        </form>
+        <div class="actions">
+          <a class="button" th:href="@{/disponibilidade}">Ver estoque</a>
+          <a
+            class="button secondary"
+            th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'OPERADOR'}"
+            th:href="@{/cadastros/produto/formulario}"
+            >Cadastrar produto</a
+          >
+        </div>
+      </header>
+      <div class="cards">
+        <a class="card" th:href="@{/consultas}">
+          <h2>Produtos e quantidades</h2>
+          <p>Encontre materiais e consulte os saldos disponíveis.</p>
+        </a>
+        <a
+          class="card"
+          th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'OPERADOR'}"
+          th:href="@{/estoque}"
+        >
+          <h2>Entradas e saídas</h2>
+          <p>Registre movimentações com origem e destino.</p>
+        </a>
+        <a
+          class="card"
+          th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'OPERADOR'}"
+          th:href="@{/cadastros/fornecedor}"
+        >
+          <h2>Fornecedores</h2>
+          <p>Mantenha os dados dos seus parceiros em dia.</p>
+        </a>
+        <a
+          class="card"
+          th:if="${usuarioAtual.perfil == 'GESTOR' or usuarioAtual.perfil == 'ADMINISTRADOR'}"
+          th:href="@{/pedidos}"
+          ><h2>Pedidos de compra</h2>
+          <p>Acompanhe pedidos e recebimentos de materiais.</p>
+        </a>
+        <a
+          class="card"
+          th:if="${usuarioAtual.perfil == 'GESTOR' or usuarioAtual.perfil == 'ADMINISTRADOR'}"
+          th:href="@{/relatorios}"
+          ><h2>Relatórios</h2>
+          <p>Consulte consumo, saídas e necessidades de reposição.</p>
+        </a>
+        <a
+          class="card"
+          th:if="${usuarioAtual.perfil == 'ADMINISTRADOR' or usuarioAtual.perfil == 'OPERADOR'}"
+          th:href="@{/vinculos}"
+          ><h2>Produtos e fornecedores</h2>
+          <p>Organize vínculos, preços e referências de compra.</p></a
+        >
+      </div>
+    </main>
+  </body>
+</html>

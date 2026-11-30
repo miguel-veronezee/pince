@@ -1,0 +1,65 @@
+<!doctype html>
+<html
+  lang="pt-BR"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-tema=${preferencias.tema},data-densidade=${preferencias.densidade}"
+>
+  <head th:replace="~{fragmentos/layout :: head('Disponibilidade')}"></head>
+  <body>
+    <main>
+      <nav th:replace="~{fragmentos/layout :: nav}"></nav>
+      <h1>Disponibilidade e localização</h1>
+      <form method="get" th:action="@{/disponibilidade}">
+        <label>Produto <input name="busca" th:value="${busca}" /></label
+        ><label
+          ><input
+            type="checkbox"
+            name="semEstoque"
+            value="true"
+            th:checked="${semEstoque}"
+          />Somente produtos sem estoque</label
+        ><button>Consultar</button>
+      </form>
+      <p
+        th:text="${pagina.totalRegistros+' registros - página '+pagina.numero+' de '+pagina.totalPaginas()}"
+      ></p>
+      <div class="tabela">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Produto</th>
+              <th>Saldo</th>
+              <th>Mínimo</th>
+              <th>Localização padrão</th>
+              <th>Lotes e localizações efetivas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="p:${pagina.registros}">
+              <td th:text="${p.id}"></td>
+              <td th:text="${p.nome}"></td>
+              <td th:text="${p.estoque_atual}"></td>
+              <td th:text="${p.estoque_minimo}"></td>
+              <td th:text="${p.localizacao}"></td>
+              <td th:text="${p.lotes ?: 'Sem lotes'}"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p th:if="${#lists.isEmpty(pagina.registros)}">
+        Nenhum produto encontrado.
+      </p>
+      <a
+        th:if="${pagina.temAnterior()}"
+        th:href="@{/disponibilidade(busca=${busca},semEstoque=${semEstoque},pagina=${pagina.numero-1})}"
+        >Anterior</a
+      >
+      <a
+        th:if="${pagina.temProxima()}"
+        th:href="@{/disponibilidade(busca=${busca},semEstoque=${semEstoque},pagina=${pagina.numero+1})}"
+        >Próxima</a
+      >
+    </main>
+  </body>
+</html>

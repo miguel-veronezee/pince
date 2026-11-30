@@ -16,14 +16,14 @@ package "Serviços" {
     + movimentar(tipo, lote, setor, quantidade, valor, chave)
     + definirCusto(lote, custo)
     + consultar(filtros, pagina)
-    + disponibilidade(busca, pagina)
+    + disponibilidade(busca, semEstoque, pagina)
   }
   class CompraService <<Service>> {
     + criar(fornecedor, produto, quantidade, preco)
-    + salvarItem(pedido, item)
+    + salvarItem(pedido, item, produto, quantidade, preco)
     + excluirItem(pedido, item)
     + transicionar(pedido, acao)
-    + receber(pedido, item, lote, setor, quantidade)
+    + receber(pedido, item, lote, setor, quantidade, chave)
     + listar(pagina)
     + auditoria(pedido)
   }
@@ -135,7 +135,7 @@ Acesso ..> UsuarioAtual : retorna
 
 EstoqueService ..> SaldoEstoque : usa
 CompraService ..> PedidoCompra : usa
-PedidoCompra "1" *-- "1..*" Item : contém
+PedidoCompra "1" *-- "0..*" Item : contém
 PedidoCompra --> Status
 SaldoEstoque ..> Validacao
 PedidoCompra ..> Validacao

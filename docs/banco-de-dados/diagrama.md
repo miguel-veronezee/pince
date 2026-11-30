@@ -1,6 +1,6 @@
 # Modelo relacional atual
 
-Baseado nas migrações V1-V3. Quantidades são numeric(14,3); custo médio é numeric(14,6). A movimentação pode não pertencer a item de compra. Cada lote possui no máximo uma definição auditada de custo inicial. A fotografia saldo_inicial_migracao não tem FK. VPP/PDF/HTML são históricos.
+Conferido com as migrações V1–V5 em 30/11/2026. Quantidades são numeric(14,3); custo médio é numeric(14,6). A movimentação pode não pertencer a item de compra. Cada lote possui no máximo uma definição auditada de custo inicial. A fotografia saldo_inicial_migracao não tem FK. V4 acrescenta preferências por usuário e configuração global; V5 acrescenta índices, sem novas entidades. VPP/PDF/HTML são históricos.
 
 ```mermaid
 erDiagram
@@ -40,6 +40,17 @@ erDiagram
     USUARIO ||--o{ AUDITORIA_PEDIDO : responsavel
     LOTE ||--o| AUDITORIA_CUSTO_INICIAL : custo_inicial
     USUARIO ||--o{ AUDITORIA_CUSTO_INICIAL : define
+    USUARIO ||--o| PREFERENCIA_USUARIO : personaliza
+
+    PREFERENCIA_USUARIO {
+        INT id_usuario PK,FK
+        VARCHAR tema
+        VARCHAR densidade
+    }
+    CONFIGURACAO_SISTEMA {
+        SMALLINT id PK
+        VARCHAR nome_organizacao
+    }
 
     AUDITORIA_PEDIDO {
         BIGINT id PK
@@ -314,5 +325,7 @@ O banco de dados encontra-se na Terceira Forma Normal (3FN), apresentando baixo 
 
 
 ## Saldos materializados
+
+`configuracao_sistema` é independente das contas e possui chave fixa `id = 1`. Cada conta possui zero ou uma linha em `preferencia_usuario`; na ausência dela, o serviço aplica os padrões. As relações do diagrama representam as FKs do banco; a regra de manter pelo menos um item em um pedido novo é aplicada pelo serviço de compras.
 
 Saldo de produto, saldo de lote, custo médio e quantidade recebida são agregados armazenados deliberadamente. As procedures mantêm sua consistência transacional; a normalização dos cadastros não significa ausência total de redundância no modelo operacional.

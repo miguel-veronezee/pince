@@ -1,6 +1,6 @@
 # Conferência dos requisitos da entrega
 
-Revisão inicial em **12/11/2026**, atualizada nos itens implementados em **25/11/2026**. Evidências atuais: [validação final](validacao-final.md). Esta conferência não atribui notas nem substitui a avaliação docente.
+Revisão inicial em **12/11/2026**, atualizada nesta revisão em **30/11/2026**. Evidências atuais: [validação final](validacao-final.md). Esta conferência não atribui notas nem substitui a avaliação docente.
 
 **Conclusão: a entrega ainda não atende integralmente ao enunciado.** Há implementação funcional e modelos, mas faltam evidências e requisitos de documentação, operação do banco e processo.
 
@@ -15,21 +15,21 @@ Legenda: **atendido** = evidência local identificada; **parcial** = existe part
 | Telas do sistema | Parcial | Há templates e [catálogo de telas](../sistema/telas.md), mas não foram localizadas capturas do sistema executando. |
 | Scripts de criação da base | Atendido | [Scripts acadêmicos](../../sql/) e [migrações da aplicação](../../src/main/resources/db/migration/), com finalidades distintas documentadas. |
 | Diagrama relacional | Atendido | [Modelo atual](../banco-de-dados/diagrama.md), incluindo recebimentos e auditoria. |
-| Diagramas UML | Parcial | Cinco tipos representados; atividades estão em fluxograma Mermaid, exigindo revisão da notação UML antes da entrega. Ver itens de Engenharia. |
+| Diagramas UML | Atendido | Cinco tipos em PlantUML conferidos com o código; SVG e PNG regenerados. Ver [revisão de estrutura e segurança](revisao-estrutura-seguranca.md). |
 | SELECTs dos relatórios | Atendido | [Consultas atuais](../../sql/07_relatorios_atuais.sql), views e equivalência de filtros/CSVs verificadas. |
-| Dicionário de dados | Parcial | [PDF histórico](../historico/banco-de-dados/data_dicionary_pince.pdf) e comentários SQL existem. Falta um dicionário atual completo de V1-V3, com tipos, nulabilidade, chaves, restrições e descrição das colunas. |
+| Dicionário de dados | Atendido | [Dicionário V1–V5](../banco-de-dados/dicionario-atual.md) com tipos, nulabilidade, padrões, chaves, restrições, índices e descrições; PDF histórico preservado. |
 | Modelo de negócio | Atendido | [Descrição consolidada](../projeto/modelo-negocio.md), elaborada a partir da implementação. |
 | Conclusões | Atendido | [Conclusões e limites](../projeto/conclusoes.md), sem alegações de ganhos medidos não demonstrados. |
-| Entrega no README com Markdown | Parcial | README reorganizado com seções e links; capturas, dicionário atualizado, referências acadêmicas e modelo UNOESC continuam pendentes. |
+| Entrega no README com Markdown | Parcial | README reorganizado com seções e links; capturas, referências acadêmicas e modelo UNOESC continuam pendentes. |
 
 ## Programação II
 
 | Item / peso | Situação | Evidência e pendência |
 |---|---|---|
-| 1. Implementação: 1,0 | Parcial | Cadastros, estoque, compras e relatórios existem. A suíte atual registra 44 testes sem falhas; falta homologação integral frente aos requisitos. |
+| 1. Implementação: 1,0 | Parcial | Cadastros, estoque, compras e relatórios existem. A suíte atual registra 52 testes sem falhas; falta homologação integral frente aos requisitos. |
 | 2. Encapsulamento, herança e polimorfismo: 1,0 | Atendido | SaldoEstoque e PedidoCompra encapsulam estado; Relatorio é abstrata, quatro classes a estendem e RelatorioService as utiliza pelo contrato comum. |
 | 3. JavaDoc: 1,0 | Parcial | Existem comentários JavaDoc em algumas classes; a maioria dos métodos públicos de serviços e controllers não documenta parâmetros, retorno, exceções ou contratos. Falta geração e revisão do JavaDoc. |
-| 4. Legibilidade e convenções Java: 1,0 | Parcial | Pacotes e nomes são organizados, mas vários serviços/controllers comprimem múltiplas instruções e métodos na mesma linha, com imports curinga. É necessária formatação consistente. |
+| 4. Legibilidade e convenções Java: 1,0 | Atendido | Java formatado; consultas no pacote consulta, controllers em web e HTML agrupados por funcionalidade. Convenções em .editorconfig; imports curinga preexistentes permanecem. |
 | 5. Persistência: 1,0 | Atendido | PostgreSQL, JdbcTemplate, transações e Flyway; testes de integração cobrem gravações e leituras. |
 | 6. Recursos adicionais: 1,0 | Atendido | Exportação CSV, idempotência por UUID, recebimento parcial e auditoria implementados. A aceitação do recurso como adicional cabe ao docente. |
 | 7. Versionamento GitHub: 1,0 | Parcial | Remoto atual miguel-veronezee/pince; branch melhoria/etapas-4-a-10 com mudanças revisadas. O histórico não substitui evidência de participação dos integrantes. |
@@ -43,7 +43,7 @@ Legenda: **atendido** = evidência local identificada; **parcial** = existe part
 |---|---|---|
 | 1. Casos de uso: 1,0 | Atendido | [Fonte PlantUML](../diagramas/casos-de-uso.puml), visualização SVG e requisitos. Conferir cobertura final dos RF com a equipe. |
 | 2. Sequência: 1,0 | Atendido | Sequências de saída e relatório nos [modelos atuais](../diagramas/implementacao.md). |
-| 3. Atividades: 1,0 | Parcial | Existe fluxo da movimentação, mas em notação de fluxograma; falta diagrama de atividades UML revisado, com nós e responsabilidades apropriados. |
+| 3. Atividades: 1,0 | Atendido | Fontes PlantUML de movimentação e compra com raias; fluxo sequencial corrigido conforme as procedures. |
 | 4. Estados: 1,0 | Atendido | Ciclo de PedidoCompra com estados e transições implementadas. |
 | 5. Classes: 1,0 | Atendido | Classes reais de domínio e hierarquia de relatórios; modelo é um recorte, não todas as classes da aplicação. |
 | 6. Metodologia de planejamento: 1,5 | Parcial | [Plano Kanban](../planejamento/planejamento-kanban.md) existe, mas declara ser proposta. Faltam cartões reais, responsáveis, datas, revisões e retrospectivas. |
@@ -73,8 +73,8 @@ Os pesos de Banco de Dados fornecidos somam **9,5**. Confirmar eventual item com
 1. Obter o modelo UNOESC e conferir o enunciado completo, referências e pesos.
 2. Definir segunda cópia externa dos backups e responsável substituto.
 3. Conectar a hospedagem e validar a URL HTTPS quando o deploy for retomado.
-4. Completar JavaDoc e formatar o código sem alterar o comportamento.
-5. Atualizar o dicionário, produzir capturas reais das telas e revisar a notação de atividades UML.
+4. Completar JavaDoc dos contratos públicos; a formatação foi aplicada nesta revisão.
+5. Produzir capturas reais das telas; dicionário atualizado e atividades UML revisadas.
 6. Registrar o processo realmente executado, consolidar commits e verificar a publicação no GitHub.
 7. Preparar apresentação e avaliações individuais com contribuições reais.
 

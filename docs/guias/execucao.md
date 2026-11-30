@@ -14,7 +14,7 @@ Use Java 21, PostgreSQL e Maven Wrapper (ou Maven instalado). No Eclipse, import
 
 ### Contas locais configuradas
 
-Na base local `pince`, os dois acessos ativos são:
+Na base local `pince`, os dois acessos principais documentados são:
 
 | Login | Perfil | Permissões |
 |---|---|---|
@@ -23,7 +23,9 @@ Na base local `pince`, os dois acessos ativos são:
 
 O funcionário não pode administrar usuários, alterar organização, gerir pedidos, acessar relatórios gerenciais, definir custos iniciais nem manter cadastros administrativos como categorias e setores. As restrições são verificadas no servidor, inclusive em envios POST diretos. A senha inicial foi entregue na conversa e não deve ser versionada; altere-a em **Minha senha** após entrar.
 
-As outras contas estão inativas, preservando suas referências em movimentações e auditorias. Para demonstração sem login, use uma base separada: a conta `demonstracao.local` está desativada na base de trabalho. A configuração de duas contas é local; uma instalação nova continua usando o provisionamento por variáveis de ambiente. Não há senha padrão embutida no código.
+Na conferência somente de leitura de **30/11/2026**, `adm` e `funcionario` estavam ativos e com hashes BCrypt de custo 12. Também foi encontrada a conta ativa `miguelzinho`, com perfil `ADMINISTRADOR` e o mesmo formato de hash. Portanto, existem **três contas ativas**, não apenas duas. Nenhuma conta ou senha foi alterada pela revisão. A necessidade desse acesso administrativo adicional deve ser conferida pelo responsável pela instalação.
+
+Para demonstração sem login, use uma base separada: a conta `demonstracao.local` está desativada na base de trabalho. Essa configuração de contas é local; uma instalação nova continua usando o provisionamento por variáveis de ambiente. Não há senha padrão embutida no código. Conferir o formato do hash não comprova a força ou o sigilo da senha escolhida.
 
 Crie uma base vazia `pince`. O padrão é `localhost:5432`, usuário `postgres`. Configure `PINCE_DB_SENHA`; para outra conexão, use `SPRING_DATASOURCE_URL` e `SPRING_DATASOURCE_USERNAME`. Também é possível usar `application-local.properties`, ignorado pelo Git:
 

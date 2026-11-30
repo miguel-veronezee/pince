@@ -28,11 +28,13 @@ B --> S : Dados do lote
 create SE
 S -> SE : Montar o saldo do lote
 S -> SE : Retirar a quantidade
-alt Saldo insuficiente, lote vencido ou sem custo inicial
+alt Saldo insuficiente
   SE --> S : Regra violada
   S --> C : Cancela a operação
   C --> O : Mostra mensagem de erro
 else Regras atendidas
+  S -> S : Conferir validade do lote\n(custo inicial conferido antes do saldo)
+  note right of S : Lote vencido ou sem custo inicial\né recusado pelo serviço, não por SaldoEstoque.
   S -> B : Gravar a saída
   activate B
   B -> B : Travar a operação\n(evita lançamento duplicado)

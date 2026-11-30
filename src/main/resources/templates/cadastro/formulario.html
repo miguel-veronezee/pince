@@ -1,0 +1,42 @@
+<!doctype html>
+<html
+  lang="pt-BR"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-tema=${preferencias.tema},data-densidade=${preferencias.densidade}"
+>
+  <head
+    th:replace="~{fragmentos/layout :: head('Formulário de cadastro')}"
+  ></head>
+  <body>
+    <main>
+      <nav th:replace="~{fragmentos/layout :: nav}"></nav>
+      <h1 th:text="${tipo.titulo}"></h1>
+      <form method="post" th:action="@{/cadastros/{nome}(nome=${tipo.tabela})}">
+        <input th:if="${id != null}" type="hidden" name="id" th:value="${id}" />
+        <div th:each="c:${tipo.campos}">
+          <label
+            ><span
+              th:text="${c.rotulo+(c.obrigatorio?' *':' (opcional)')}"
+            ></span>
+            <select th:if="${c.referencia != null}" th:name="${c.nome}">
+              <option value="">Selecione</option>
+              <option
+                th:each="o:${opcoes[c.nome]}"
+                th:value="${o.id}"
+                th:text="${o.id+' - '+o.nome}"
+                th:selected="${#strings.toString(o.id)==#strings.toString(valores[c.nome])}"
+              ></option>
+            </select>
+            <input
+              th:unless="${c.referencia != null}"
+              th:name="${c.nome}"
+              th:type="${c.tipo.name()=='DATA'?'date':'text'}"
+              th:value="${valores[c.nome]}"
+          /></label>
+        </div>
+        <button>Salvar</button>
+        <a th:href="@{/cadastros/{nome}(nome=${tipo.tabela})}">Cancelar</a>
+      </form>
+    </main>
+  </body>
+</html>
