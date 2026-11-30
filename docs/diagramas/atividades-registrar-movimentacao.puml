@@ -1,0 +1,73 @@
+@startuml atividades-registrar-movimentacao
+!include _estilo.iuml
+title PINCE — Atividades: UC08/UC09 Registrar movimentação de estoque
+|Operador|
+start
+:Abrir tela de estoque;
+|Sistema (Java)|
+:Verificar perfil OPERADOR;
+:Gerar chave UUID da operação;
+:Exibir lotes e setores;
+|Operador|
+:Informar tipo, lote, setor, quantidade
+e valor unitário (somente entrada);
+:Enviar formulário;
+|Sistema (Java)|
+if (Perfil e campos válidos?) then (não)
+  :Exibir mensagem de erro;
+  stop
+endif
+if (Chave já registrada?) then (não)
+  :Carregar saldo, custo e
+  vencimento do lote;
+  if (Custo inicial definido?) then (não)
+    :Exibir erro: administrador
+    precisa definir o custo;
+    stop
+  endif
+  if (Tipo?) then (saída)
+    :SaldoEstoque.retirar(quantidade);
+    if (Saldo suficiente e lote no prazo?) then (não)
+      :Exibir erro de saldo
+      ou lote vencido;
+      stop
+    endif
+  else (entrada)
+    :SaldoEstoque.adicionar(quantidade);
+  endif
+endif
+:Chamar procedure
+registrar_entrada / registrar_saida;
+|Banco de dados|
+:Bloquear chave da operação;
+if (Chave já registrada?) then (sim)
+  if (Mesmos dados?) then (não)
+    :Rollback;
+    |Sistema (Java)|
+    :Exibir erro: chave
+    reutilizada com outros dados;
+    stop
+  endif
+  |Banco de dados|
+  :Manter movimento existente
+  (reenvio não duplica);
+else (não)
+  :Bloquear produto e lote;
+  :Revalidar saldo, custo e vencimento;
+  fork
+    :Atualizar saldo do lote;
+  fork again
+    :Atualizar estoque do produto;
+  fork again
+    :Inserir movimentação
+    (responsável, setor, valor, data);
+  end fork
+endif
+|Banco de dados|
+:Commit;
+|Sistema (Java)|
+:Obter ID da movimentação;
+|Operador|
+:Ver confirmação no histórico;
+stop
+@enduml
