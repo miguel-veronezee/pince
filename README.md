@@ -86,6 +86,31 @@ Consulte o [mapa da estrutura](docs/guias/estrutura-projeto.md) e o [catálogo d
 
 Use JDK 21 e PostgreSQL. A preparação do banco, variáveis de conexão, primeiro administrador, execução e testes estão no [guia de execução](docs/guias/execucao.md).
 
+### Banco compartilhado no Supabase
+
+A equipe usa um único banco PostgreSQL no Supabase (região São Paulo), então não é preciso instalar PostgreSQL localmente. A aplicação continua rodando na máquina de cada integrante.
+
+1. Atualize o projeto com `git pull`.
+2. Crie o arquivo `application-local.properties` na raiz do projeto (mesma pasta do `pom.xml`) com o conteúdo abaixo. Peça o host, o usuário e a senha ao responsável pelo projeto no Supabase, por canal privado:
+
+   ```properties
+   spring.datasource.url=jdbc:postgresql://<HOST-DO-SESSION-POOLER>:5432/postgres?sslmode=require
+   spring.datasource.username=postgres.<ID-DO-PROJETO>
+   spring.datasource.password=<SENHA-DO-BANCO>
+   ```
+
+3. Execute `./mvnw spring-boot:run` (macOS/Linux) ou `.\mvnw.cmd spring-boot:run` (Windows) e acesse <http://localhost:8080>. No Eclipse, rode `PinceApplication` com o diretório de trabalho na raiz do projeto.
+4. Entre com a conta de tela fornecida pelo responsável. Não é necessário configurar `PINCE_ADMIN_LOGIN`/`PINCE_ADMIN_SENHA`: o administrador já existe no banco.
+
+Cuidados:
+
+- O `application-local.properties` é ignorado pelo Git. **Nunca versione a senha do banco** nem a envie em issues ou commits.
+- As tabelas são criadas e atualizadas pelo Flyway na inicialização. Não execute os scripts de `sql/` no Supabase.
+- Use a conexão **Session pooler** do painel (Connect → Direct), não a conexão direta, que exige IPv6.
+- A API de Dados do Supabase fica desativada: a aplicação acessa o banco somente via JDBC.
+- No plano Free, o projeto é pausado após 7 dias sem uso; reative-o pelo painel do Supabase.
+- Todos compartilham os mesmos dados. Os testes automatizados (`mvnw test`) não devem apontar para este banco; use a base local descrita no guia de execução.
+
 | Pasta | Finalidade |
 |---|---|
 | [docs/](docs/README.md) | Documentação organizada por finalidade |
