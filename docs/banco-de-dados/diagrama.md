@@ -1,6 +1,6 @@
 # Modelo relacional atual
 
-Conferido com as migrações V1–V5 em 30/11/2026. Quantidades são numeric(14,3); custo médio é numeric(14,6). A movimentação pode não pertencer a item de compra. Cada lote possui no máximo uma definição auditada de custo inicial. A fotografia saldo_inicial_migracao não tem FK. V4 acrescenta preferências por usuário e configuração global; V5 acrescenta índices, sem novas entidades. VPP/PDF/HTML são históricos.
+Conferido com as migrações V1–V6 em 01/12/2026. Quantidades são numeric(14,3); custo médio é numeric(14,6). A movimentação pode não pertencer a item de compra. Cada lote possui no máximo uma definição auditada de custo inicial. A fotografia saldo_inicial_migracao não tem FK. V4 acrescenta preferências por usuário e configuração global; V5 acrescenta índices e V6 acrescenta views de relatório, sem novas entidades. VPP/PDF/HTML são históricos.
 
 ```mermaid
 erDiagram

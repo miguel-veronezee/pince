@@ -31,11 +31,18 @@ O [catálogo de telas](docs/sistema/telas.md) relaciona as interfaces existentes
 ### 2.2. Scripts de criação da base de dados
 
 - [Criação do banco acadêmico](sql/01_create_database.sql), [tabelas](sql/02_create_tables.sql) e [índices](sql/03_indexes.sql).
-- [V1: estrutura inicial da aplicação](src/main/resources/db/migration/V1__estrutura_base.sql).
-- [V2: estoque, compras, views, procedures e auditoria](src/main/resources/db/migration/V2__operacoes_estoque_e_auditoria.sql).
-- [V3: auditoria de custo inicial](src/main/resources/db/migration/V3__auditoria_custo_inicial.sql).
+O esquema da aplicação é criado pelas migrações Flyway, aplicadas em ordem na inicialização:
 
-Os scripts acadêmicos são referências anteriores; o esquema atual da aplicação é controlado pelo Flyway. Consulte a [evolução do banco](docs/banco-de-dados/evolucao-banco.md) antes de usar bases existentes.
+| Migração | Conteúdo |
+|---|---|
+| [V1](src/main/resources/db/migration/V1__estrutura_base.sql) | Tabelas, chaves primárias e estrangeiras, `UNIQUE`, `CHECK` e comentários |
+| [V2](src/main/resources/db/migration/V2__operacoes_estoque_e_auditoria.sql) | Custo médio, recebimento por item, auditoria de pedidos, triggers, procedures e views |
+| [V3](src/main/resources/db/migration/V3__auditoria_custo_inicial.sql) | Auditoria imutável do custo inicial |
+| [V4](src/main/resources/db/migration/V4__configuracoes.sql) | Preferências por usuário e configuração global |
+| [V5](src/main/resources/db/migration/V5__indices_consultas.sql) | Índices das consultas de relatório |
+| [V6](src/main/resources/db/migration/V6__views_relatorios.sql) | Views de relatório com junções |
+
+Os scripts de [sql/](sql/) complementam as migrações: [acessos](sql/08_acessos.sql), [relatórios](sql/07_relatorios_atuais.sql) e [dados de demonstração](sql/06_dados_demonstracao.sql). Os arquivos [01](sql/01_create_database.sql)–[05](sql/05_consultas.sql) são a versão acadêmica inicial, preservada como histórico. Consulte a [evolução do banco](docs/banco-de-dados/evolucao-banco.md) antes de usar bases existentes.
 
 ### 2.3. Modelo relacional e normalização
 
@@ -56,13 +63,29 @@ Os relatórios cobrem estoque mínimo, saídas por período, produtos por fornec
 - [Scripts SELECT acadêmicos](sql/05_consultas.sql).
 - [Consultas usadas pela aplicação](src/main/java/br/edu/unoesc/pince/relatorio/).
 
-As quatro consultas Java usam as views criadas em V2 e preservam filtros e totais. Os [SELECTs atuais](sql/07_relatorios_atuais.sql) estão consolidados; a migração V5 complementa os índices e verifica os índices legados reutilizados.
+As quatro consultas Java usam as views criadas em V2 com junções e preservam filtros e totais. A migração V6 acrescenta cinco views de relatório que já contêm as junções; a conta `pince_leitor` consulta esses relatórios sem acesso às tabelas. Os [SELECTs atuais](sql/07_relatorios_atuais.sql) reúnem as duas formas; a migração V5 complementa os índices.
 
 ### 2.6. Dicionário de dados
 
 O [dicionário atual V1–V5](docs/banco-de-dados/dicionario-atual.md) contém tipos, nulabilidade, padrões, chaves, constraints, índices e descrições. O [PDF histórico](docs/historico/banco-de-dados/data_dicionary_pince.pdf) foi preservado.
 
+### 2.7. Banco de Dados II: onde está cada critério
+
+| Critério | Implementação | Documentação |
+|---|---|---|
+| 1. Modelo lógico e normalização | Diagrama ER e justificativa de 1FN, 2FN e 3FN | [Modelo relacional](docs/banco-de-dados/diagrama.md), [dicionário de dados](docs/banco-de-dados/dicionario-atual.md) |
+| 2. SQL dos relatórios com junções e views | 5 relatórios; 9 views (4 em V2, 5 em V6) | [SELECTs](sql/07_relatorios_atuais.sql), [relatórios](docs/relatorios/relatorios.md) |
+| 3. Criação da base, tabelas, índices, views e constraints | Migrações V1–V6: PK, FK, `UNIQUE`, `CHECK`, `NOT NULL`, índices simples, compostos e parciais | [Migrações](src/main/resources/db/migration/), [evolução](docs/banco-de-dados/evolucao-banco.md) |
+| 4. Usuários, grupos e privilégios | Grupos `pince_execucao` e `pince_relatorios`; usuários `pince_app` e `pince_leitor`; `REVOKE` de `PUBLIC`, `anon` e `authenticated` | [08_acessos.sql](sql/08_acessos.sql), [evidências](docs/banco-de-dados/evidencias-acessos.md) |
+| 5. Triggers | `movimento_imutavel`, `auditoria_imutavel` e `custo_inicial_imutavel` (integridade: histórico não pode ser alterado nem apagado); `pedido_auditoria` (auditoria de cada mudança de status) | [V2](src/main/resources/db/migration/V2__operacoes_estoque_e_auditoria.sql), [V3](src/main/resources/db/migration/V3__auditoria_custo_inicial.sql) |
+| 6. Stored procedures | `registrar_entrada` (recalcula custo médio e saldos) e `registrar_saida` (recusa saldo insuficiente e lote vencido); ambas idempotentes pela chave da operação | [V2](src/main/resources/db/migration/V2__operacoes_estoque_e_auditoria.sql), [evolução](docs/banco-de-dados/evolucao-banco.md) |
+| 7. Backup e restore | `pg_dump` diário do schema public, SHA256, retenção de 7 dias, RPO 24 h, RTO 1 h; restauração ensaiada em base isolada | [Política e evidências](docs/banco-de-dados/backup-restore.md), [scripts](scripts/) |
+
+Todos esses objetos estão aplicados no banco compartilhado do Supabase (PostgreSQL 17), conferidos em 01/12/2026.
+
 ## 3. Resultados e validação
+
+Em **01/12/2026**, a suíte completa passou com **53 testes** usando a conta restrita `pince_app` em uma base descartável do Supabase, com Flyway conectado pela conta proprietária. No mesmo dia, um backup do banco compartilhado foi restaurado em base isolada com contagens idênticas.
 
 Em **30/11/2026**, a [revisão de estrutura, diagramas e segurança](docs/entrega/revisao-estrutura-seguranca.md) passou **52 testes** com `mvn clean verify`. HTML e Java foram reorganizados e os diagramas corrigidos; a consulta das contas locais identificou também um terceiro administrador ativo.
 
@@ -91,12 +114,15 @@ Use JDK 21 e PostgreSQL. A preparação do banco, variáveis de conexão, primei
 A equipe usa um único banco PostgreSQL no Supabase (região São Paulo), então não é preciso instalar PostgreSQL localmente. A aplicação continua rodando na máquina de cada integrante.
 
 1. Atualize o projeto com `git pull`.
-2. Crie o arquivo `application-local.properties` na raiz do projeto (mesma pasta do `pom.xml`) com o conteúdo abaixo. Peça o host, o usuário e a senha ao responsável pelo projeto no Supabase, por canal privado:
+2. Crie o arquivo `application-local.properties` na raiz do projeto (mesma pasta do `pom.xml`) com o conteúdo abaixo. Peça o host, o ID do projeto e as senhas ao responsável pelo projeto no Supabase, por canal privado. A aplicação usa a conta restrita `pince_app`; a conta proprietária fica só com o Flyway:
 
    ```properties
    spring.datasource.url=jdbc:postgresql://<HOST-DO-SESSION-POOLER>:5432/postgres?sslmode=require
-   spring.datasource.username=postgres.<ID-DO-PROJETO>
-   spring.datasource.password=<SENHA-DO-BANCO>
+   spring.datasource.username=pince_app.<ID-DO-PROJETO>
+   spring.datasource.password=<SENHA-DO-PINCE_APP>
+   spring.flyway.url=jdbc:postgresql://<HOST-DO-SESSION-POOLER>:5432/postgres?sslmode=require
+   spring.flyway.user=postgres.<ID-DO-PROJETO>
+   spring.flyway.password=<SENHA-DO-BANCO>
    ```
 
 3. Execute `./mvnw spring-boot:run` (macOS/Linux) ou `.\mvnw.cmd spring-boot:run` (Windows) e acesse <http://localhost:8080>. No Eclipse, rode `PinceApplication` com o diretório de trabalho na raiz do projeto.
@@ -105,11 +131,12 @@ A equipe usa um único banco PostgreSQL no Supabase (região São Paulo), então
 Cuidados:
 
 - O `application-local.properties` é ignorado pelo Git. **Nunca versione a senha do banco** nem a envie em issues ou commits.
-- As tabelas são criadas e atualizadas pelo Flyway na inicialização. Não execute os scripts de `sql/` no Supabase.
+- As tabelas são criadas e atualizadas pelo Flyway na inicialização. Dos scripts de `sql/`, só `08_acessos.sql` (após nova migração que crie tabela ou view) e `06_dados_demonstracao.sql` foram aplicados no Supabase; não execute `01`–`05`, que recriariam o esquema acadêmico.
+- Faça backup com `scripts/backup-supabase.sh` antes de qualquer migração ou carga. Veja a [política de backup](docs/banco-de-dados/backup-restore.md).
 - Use a conexão **Session pooler** do painel (Connect → Direct), não a conexão direta, que exige IPv6.
 - A API de Dados do Supabase fica desativada: a aplicação acessa o banco somente via JDBC.
 - No plano Free, o projeto é pausado após 7 dias sem uso; reative-o pelo painel do Supabase.
-- Todos compartilham os mesmos dados. Os testes automatizados (`mvnw test`) não devem apontar para este banco; use a base local descrita no guia de execução.
+- Todos compartilham os mesmos dados. Os testes automatizados (`mvnw test`) nunca apontam para a base `postgres`: use a base local descrita no guia de execução ou a base descartável `pince_validacao_20261102` do mesmo projeto Supabase, informando as conexões por variáveis de ambiente (`SPRING_DATASOURCE_URL`, `SPRING_FLYWAY_URL` etc.).
 
 | Pasta | Finalidade |
 |---|---|

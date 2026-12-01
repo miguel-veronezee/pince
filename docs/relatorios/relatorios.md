@@ -28,3 +28,20 @@ telefone/fornecedor e fornecedor/produto. Para lote/produto, item/pedido e
 produto/categoria, confere a definição dos índices legados antes de reutilizá-los;
 se ausentes, cria-os. Uma definição divergente interrompe a migração.
 Não foram removidos índices antigos nem demonstrado ganho de desempenho com carga representativa.
+
+## Views de relatório com junções (V6)
+
+A migração V6 cria uma view por relatório, já com as junções e os nomes descritivos.
+O papel `pince_relatorios` (conta `pince_leitor`) consulta essas views sem nenhum
+privilégio sobre as tabelas. As consultas estão no fim de `sql/07_relatorios_atuais.sql`.
+
+| View | Relatório | Tabelas unidas |
+|---|---|---|
+| `vw_relatorio_estoque_minimo` | Estoque abaixo do mínimo | produto, categoria, unidade_medida, localizacao |
+| `vw_relatorio_saidas` | Saídas por período | movimentacao, lote, produto, categoria, unidade_medida, setor, usuario |
+| `vw_relatorio_produtos_fornecedores` | Produtos e fornecedores | produto, categoria, produto_fornecedor, fornecedor, telefone_fornecedor |
+| `vw_relatorio_consumo_categoria` | Consumo por categoria e unidade | agrega `vw_relatorio_saidas` |
+| `vw_relatorio_pedidos` | Acompanhamento de compras | pedido, fornecedor, itempedido |
+
+O teste `viewsDeRelatorioComJuncoesConferemComOsRelatorios` confere saldo, valores e
+vínculos dessas views com a mesma massa usada pelos relatórios da aplicação.

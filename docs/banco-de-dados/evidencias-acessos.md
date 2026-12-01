@@ -1,6 +1,45 @@
 # Acessos SQL verificados
 
-Verificação local em 25/11/2026, PostgreSQL 18.3, bases `pince` e
+## Modelo de acesso
+
+Provisionamento em [08_acessos.sql](../../sql/08_acessos.sql), transacional e reexecutável.
+
+| Papel | Tipo | Privilégios |
+|---|---|---|
+| `pince_execucao` | Grupo (NOLOGIN) | CRUD nos cadastros e pedidos; apenas `SELECT`/`INSERT` em movimentacao e auditorias (histórico imutável); `EXECUTE` nas procedures; leitura das views |
+| `pince_relatorios` | Grupo (NOLOGIN) | Somente `SELECT` nas views de relatório; nenhuma tabela |
+| `pince_app` | Usuário (LOGIN), membro de `pince_execucao` | Conta da aplicação em tempo de execução |
+| `pince_leitor` | Usuário (LOGIN), membro de `pince_relatorios` | Consultas manuais de relatório |
+| `postgres` | Proprietário | Somente Flyway (migrações), backup e restauração |
+
+Nenhum papel da aplicação é superusuário, cria bancos ou administra papéis.
+`PUBLIC` perde `CREATE` no schema e todos os privilégios em tabelas, sequências e rotinas.
+No Supabase, o script também remove os acessos padrão de `anon` e `authenticated`
+(papéis da API de Dados, que a aplicação não usa) e mantém o `CONNECT` de `PUBLIC`
+na base, porque os serviços internos do provedor conectam nela.
+
+## Verificação no Supabase em 01/12/2026
+
+PostgreSQL 17.12, base `postgres`, conexão pelo session pooler com usuário `<papel>.<id-do-projeto>`.
+
+| Conexão real | Consulta views | Lê usuario | Cria tabelas | Apaga movimentacao | Lê histórico Flyway | Executa procedures |
+|---|---|---|---|---|---|---|
+| pince_app | Sim | Sim, necessário para autenticação | Não | Não | Não | Sim |
+| pince_leitor | Sim | Não | Não | Não | Não | Não |
+
+`current_user` e `session_user` coincidiram com cada conta. `CREATE TABLE` (em transação
+desfeita), `DELETE` com condição falsa sobre movimentacao e, para o leitor, `SELECT` em
+usuario foram recusados com `permission denied`. Após o script, `anon` e `authenticated`
+ficaram com **0** concessões no schema public.
+
+A aplicação passou a conectar como `pince_app`; o Flyway usa a conta proprietária
+(`spring.flyway.*`). A suíte completa (**53 testes**) passou com o runtime restrito na base
+descartável `pince_validacao_20261102`, criada no mesmo cluster do Supabase e
+provisionada com o mesmo script de acessos.
+
+## Verificação local em 25/11/2026
+
+PostgreSQL 18.3, bases `pince` e
 `pince_validacao_20261102`. Provisionamento em [08_acessos.sql](../../sql/08_acessos.sql).
 
 | Conexão real | Consulta views | Lê usuario | Cria tabelas | Apaga movimentacao | Lê histórico Flyway |

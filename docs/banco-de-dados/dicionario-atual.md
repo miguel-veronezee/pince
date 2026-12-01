@@ -1,6 +1,6 @@
 # Dicionário de dados atual
 
-Extraído em 30/11/2026 dos catálogos PostgreSQL da base de validação com Flyway V1–V5. Não inclui dados de usuários nem credenciais. Tipos, nulabilidade, padrões, restrições e índices refletem o esquema aplicado. Descrições existentes vêm de COMMENT ON; as ausentes foram complementadas a partir das migrações e dos serviços. `—` na coluna de padrão indica ausência de DEFAULT; a geração IDENTITY está explicitada. A descrição de negócio complementar está no [modelo relacional](diagrama.md).
+Extraído em 30/11/2026 dos catálogos PostgreSQL da base de validação com Flyway V1–V5; a seção final descreve as views de V6 (01/12/2026). Não inclui dados de usuários nem credenciais. Tipos, nulabilidade, padrões, restrições e índices refletem o esquema aplicado. Descrições existentes vêm de COMMENT ON; as ausentes foram complementadas a partir das migrações e dos serviços. `—` na coluna de padrão indica ausência de DEFAULT; a geração IDENTITY está explicitada. A descrição de negócio complementar está no [modelo relacional](diagrama.md).
 
 ## auditoria_custo_inicial
 
@@ -670,3 +670,17 @@ Restrições:
 
 - `CREATE UNIQUE INDEX usuario_login_key ON public.usuario USING btree (login)`
 - `CREATE UNIQUE INDEX usuario_pkey ON public.usuario USING btree (id)`
+
+## Views
+
+| View | Migração | Finalidade | Principais colunas |
+|---|---|---|---|
+| `vw_estoque_minimo` | V2 | Produtos abaixo do mínimo, usada pela aplicação | id, nome, estoque_atual, estoque_minimo |
+| `vw_saidas` | V2 | Movimentações de saída, usada pela aplicação | colunas de movimentacao com tipo = 'S' |
+| `vw_produtos_fornecedores` | V2 | Vínculo produto × fornecedor, usada pela aplicação | id, nome, id_fornecedor, preco_unitario_aquisicao |
+| `vw_consumo_categoria` | V2 | Consumo agregado por categoria e unidade | id_categoria, id_unidade_medida, quantidade, valor |
+| `vw_relatorio_estoque_minimo` | V6 | Relatório 1 completo | id_produto, codigo_barras, produto, categoria, unidade, localizacao, estoque_atual, estoque_minimo, quantidade_faltante |
+| `vw_relatorio_saidas` | V6 | Relatório 2 completo | id_movimentacao, data_movimentacao, produto, categoria, unidade, numero_lote, setor, centro_custo, responsavel, quantidade, valor_unitario_movimentado, valor_total |
+| `vw_relatorio_produtos_fornecedores` | V6 | Relatório 3 completo | id_produto, produto, categoria, fornecedor, cnpj, telefones, codigo_referencia_fornecedor, preco_unitario_aquisicao |
+| `vw_relatorio_consumo_categoria` | V6 | Relatório 4 completo | categoria, unidade, produtos_com_saida, movimentos, quantidade, valor_total |
+| `vw_relatorio_pedidos` | V6 | Relatório 5: compras | id_pedido, data_pedido, status, fornecedor, itens, quantidade_pedida, quantidade_recebida, valor_total, percentual_recebido |

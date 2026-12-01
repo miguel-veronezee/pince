@@ -24,8 +24,15 @@ if (Test-Path -LiteralPath "$arquivoResolvido.sha256") {
 & "$Bin\createdb.exe" --no-password --host=$Servidor --port=$Porta --username=$Usuario $BancoDestino
 if ($LASTEXITCODE -ne 0) { throw 'Não foi possível criar uma base nova; nenhuma restauração executada.' }
 $relogio = [Diagnostics.Stopwatch]::StartNew()
-& "$Bin\pg_restore.exe" --no-password --host=$Servidor --port=$Porta --username=$Usuario --dbname=$BancoDestino --no-owner --no-acl --exit-on-error --single-transaction $arquivoResolvido
-if ($LASTEXITCODE -ne 0) { throw 'Restauração falhou. A base isolada foi preservada para diagnóstico.' }
+# A base nova já possui o schema public; dumps com --schema=public trazem CREATE SCHEMA public.
+$lista = [IO.Path]::GetTempFileName()
+& "$Bin\pg_restore.exe" --list $arquivoResolvido |
+    Where-Object { $_ -notmatch '^\d+; \d+ \d+ SCHEMA - public ' } |
+    Set-Content -LiteralPath $lista -Encoding ASCII
+& "$Bin\pg_restore.exe" --no-password --host=$Servidor --port=$Porta --username=$Usuario --dbname=$BancoDestino --no-owner --no-acl --exit-on-error --single-transaction "--use-list=$lista" $arquivoResolvido
+$codigoRestauracao = $LASTEXITCODE
+Remove-Item -LiteralPath $lista -ErrorAction SilentlyContinue
+if ($codigoRestauracao -ne 0) { throw 'Restauração falhou. A base isolada foi preservada para diagnóstico.' }
 $relogio.Stop()
 $env:PGOPTIONS = '-c client_min_messages=warning'
 & "$Bin\psql.exe" -X --no-password --host=$Servidor --port=$Porta --username=$Usuario --dbname=$BancoDestino -v ON_ERROR_STOP=1 -f (Join-Path $PSScriptRoot '../sql/08_acessos.sql')

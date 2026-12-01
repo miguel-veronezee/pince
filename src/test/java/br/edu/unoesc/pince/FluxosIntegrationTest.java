@@ -366,6 +366,38 @@ class FluxosIntegrationTest {
   }
 
   @Test
+  void viewsDeRelatorioComJuncoesConferemComOsRelatorios() {
+    String abaixoDoMinimo =
+        "SELECT count(*) FROM vw_relatorio_estoque_minimo WHERE id_produto=? AND quantidade_faltante=1";
+    assertEquals(1, jdbc.queryForObject(abaixoDoMinimo, Integer.class, produto));
+    estoque.movimentar("E", lote, setor, BigDecimal.TEN, new BigDecimal("2.50"), UUID.randomUUID());
+    estoque.movimentar("S", lote, setor, new BigDecimal("3"), null, UUID.randomUUID());
+    assertEquals(0, jdbc.queryForObject(abaixoDoMinimo, Integer.class, produto));
+    var saida =
+        jdbc.queryForMap(
+            "SELECT produto,setor,quantidade,valor_total FROM vw_relatorio_saidas WHERE id_produto=?",
+            produto);
+    assertEquals("Teste", saida.get("produto"));
+    assertEquals(0, new BigDecimal("3").compareTo((BigDecimal) saida.get("quantidade")));
+    assertEquals(0, new BigDecimal("7.50").compareTo((BigDecimal) saida.get("valor_total")));
+    var consumo =
+        jdbc.queryForMap(
+            "SELECT c.movimentos,c.quantidade,c.valor_total FROM vw_relatorio_consumo_categoria c"
+                + " JOIN produto p ON p.id_categoria=c.id_categoria WHERE p.id=?",
+            produto);
+    assertEquals(1L, ((Number) consumo.get("movimentos")).longValue());
+    assertEquals(0, new BigDecimal("7.50").compareTo((BigDecimal) consumo.get("valor_total")));
+    assertEquals(
+        1,
+        jdbc.queryForObject(
+            "SELECT count(*) FROM vw_relatorio_produtos_fornecedores"
+                + " WHERE id_produto=? AND id_fornecedor=?",
+            Integer.class,
+            produto,
+            fornecedor));
+  }
+
+  @Test
   void viewsPreservamTotaisEFiltrosDeSaidaEConsumo() {
     estoque.movimentar("E", lote, setor, BigDecimal.TEN, new BigDecimal("2.50"), UUID.randomUUID());
     estoque.movimentar("S", lote, setor, new BigDecimal("3"), null, UUID.randomUUID());

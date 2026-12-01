@@ -18,10 +18,14 @@ END $$;
 GRANT pince_execucao TO pince_app;
 GRANT pince_relatorios TO pince_leitor;
 
--- O banco atual é dedicado ao PINCE; o nome pode ser pince ou neondb.
+-- O banco atual é dedicado ao PINCE; o nome pode ser pince, neondb ou postgres (Supabase).
+-- No Supabase, os serviços internos (Auth, Storage) conectam na mesma base; por isso
+-- o CONNECT de PUBLIC é mantido lá e o isolamento é feito nos objetos do schema public.
 DO $$
 BEGIN
-  EXECUTE format('REVOKE CONNECT, TEMPORARY ON DATABASE %I FROM PUBLIC', current_database());
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'supabase_admin') THEN
+    EXECUTE format('REVOKE CONNECT, TEMPORARY ON DATABASE %I FROM PUBLIC', current_database());
+  END IF;
   EXECUTE format('GRANT CONNECT ON DATABASE %I TO pince_execucao, pince_relatorios', current_database());
 END $$;
 
@@ -51,6 +55,13 @@ GRANT SELECT ON public.vw_estoque_minimo, public.vw_saidas,
   public.vw_produtos_fornecedores, public.vw_consumo_categoria
 TO pince_execucao, pince_relatorios;
 
+-- Views de relatório com junções (V6): o leitor consulta relatórios completos
+-- sem nenhum privilégio sobre as tabelas.
+GRANT SELECT ON public.vw_relatorio_estoque_minimo, public.vw_relatorio_saidas,
+  public.vw_relatorio_produtos_fornecedores, public.vw_relatorio_consumo_categoria,
+  public.vw_relatorio_pedidos
+TO pince_execucao, pince_relatorios;
+
 GRANT EXECUTE ON PROCEDURE public.registrar_entrada(integer,integer,integer,numeric,numeric,uuid,integer)
 TO pince_execucao;
 GRANT EXECUTE ON PROCEDURE public.registrar_saida(integer,integer,integer,numeric,uuid)
@@ -60,4 +71,19 @@ TO pince_execucao;
 
 -- Executar como o mesmo proprietário que criará os objetos de futuras migrações.
 ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE EXECUTE ON ROUTINES FROM PUBLIC;
+
+-- Supabase: os papéis da API de Dados (anon e authenticated) recebem acesso a todo o
+-- schema public por padrão. A aplicação não usa a API; esses acessos são removidos.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon')
+     AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
+    REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon, authenticated;
+    REVOKE ALL ON ALL ROUTINES IN SCHEMA public FROM anon, authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON ROUTINES FROM anon, authenticated;
+  END IF;
+END $$;
 COMMIT;

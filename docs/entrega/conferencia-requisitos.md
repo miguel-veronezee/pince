@@ -57,13 +57,13 @@ Os pesos de Engenharia fornecidos somam **8,5**. Confirmar se há critério comp
 | Item / peso | Situação | Evidência e pendência |
 |---|---|---|
 | 1. Modelo relacional e normalização: 1,0 | Atendido | Modelo e explicação de dependências; saldos e custos armazenados são redundâncias deliberadas, mantidas transacionalmente. |
-| 2. Relatórios com junções e views: 1,0 | Atendido | Quatro relatórios usando views e JOINs; equivalência verificada em PostgreSQL. |
-| 3. Scripts, índices, views e constraints: 1,0 | Atendido | V1–V5, índices legados conferidos e cinco novos índices aplicados; sem alegação de ganho de desempenho não medido. |
-| 4. Usuários, grupos e privilégios: 1,0 | Atendido | [Evidências de acessos](../banco-de-dados/evidencias-acessos.md), runtime restrito e migrador separado. |
+| 2. Relatórios com junções e views: 1,0 | Atendido | Quatro relatórios Java com views e JOINs (equivalência testada) e cinco views de relatório com junções em V6, consultáveis pelo leitor. |
+| 3. Scripts, índices, views e constraints: 1,0 | Atendido | V1–V6 aplicadas no Supabase, índices legados conferidos e cinco novos índices aplicados; sem alegação de ganho de desempenho não medido. |
+| 4. Usuários, grupos e privilégios: 1,0 | Atendido | [Evidências de acessos](../banco-de-dados/evidencias-acessos.md): grupos e usuários aplicados no Supabase em 01/12/2026, runtime `pince_app` em uso, Flyway com conta proprietária, `anon`/`authenticated` sem acesso. |
 | 5. Dois ou mais triggers: 1,0 | Atendido | V2: movimento_imutavel, auditoria_imutavel e pedido_auditoria. V3: custo_inicial_imutavel. Total: quatro definições de trigger. |
 | 6. Duas stored procedures: 1,0 | Atendido | registrar_entrada e registrar_saida em V2, chamadas pelo Java. |
-| 7. Política e configuração de backup/restore: 1,0 | Parcial | [Backup agendado e restauração comprovada](../banco-de-dados/backup-restore.md). Segunda cópia externa adiada pelo usuário; substituto responsável ainda a definir. |
-| 8. README: 1,0 | Parcial | Estrutura de entrega organizada; conclusão depende dos artefatos ainda ausentes e do modelo da instituição. |
+| 7. Política e configuração de backup/restore: 1,0 | Atendido | [Política, scripts e ensaio no Supabase](../banco-de-dados/backup-restore.md) em 01/12/2026: backup do schema public com SHA256 e restauração isolada com contagens idênticas. Falta registrar a primeira segunda cópia externa e ativar o agendamento na máquina do responsável. |
+| 8. README: 1,0 | Atendido | README com mapa dos critérios de Banco de Dados II (seção 2.7), migrações V1–V6 e guia do Supabase. Formatação UNOESC depende do modelo da instituição. |
 | 9. Apresentação individual: 1,5 | Externo | Depende da apresentação. |
 
 Os pesos de Banco de Dados fornecidos somam **9,5**. Confirmar eventual item complementar com o docente.
