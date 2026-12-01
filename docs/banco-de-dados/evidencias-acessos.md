@@ -18,7 +18,16 @@ No Supabase, o script também remove os acessos padrão de `anon` e `authenticat
 (papéis da API de Dados, que a aplicação não usa) e mantém o `CONNECT` de `PUBLIC`
 na base, porque os serviços internos do provedor conectam nela.
 
-## Verificação no Supabase em 01/12/2026
+## Reavaliação local em 01/12/2026
+
+O script foi reaplicado na instância temporária PostgreSQL 18.3, porta 55439,
+base `pince_validacao_20261102`. Os 53 testes passaram com `pince_app` e conexão
+Flyway separada como `postgres`. Consultas `has_schema_privilege` e
+`has_table_privilege` confirmaram: runtime sem CREATE em public e sem DELETE
+em movimentacao; leitor sem SELECT em usuario e com SELECT em
+vw_relatorio_pedidos. O ambiente foi criado exclusivamente para esta revisão.
+
+## Registro anterior no Supabase em 01/12/2026
 
 PostgreSQL 17.12, base `postgres`, conexão pelo session pooler com usuário `<papel>.<id-do-projeto>`.
 

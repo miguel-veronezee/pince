@@ -1,83 +1,83 @@
 # Conferência dos requisitos da entrega
 
-Revisão inicial em **12/11/2026**, atualizada nesta revisão em **30/11/2026**. Evidências atuais: [validação final](validacao-final.md). Esta conferência não atribui notas nem substitui a avaliação docente.
+Reavaliação em **01/12/2026**, a partir do commit `40e6ee8` e das alterações locais desta revisão. Referências: enunciado fornecido pela equipe e [repositório de exemplo do professor](https://github.com/robersonjfa/bd2-exemplo-hotel).
 
-**Conclusão: a entrega ainda não atende integralmente ao enunciado.** Há implementação funcional e modelos, mas faltam evidências e requisitos de documentação, operação do banco e processo.
+**O projeto tem implementação funcional e os principais artefatos técnicos, mas ainda não comprova atendimento integral ao trabalho.** As pendências concentram-se em JavaDoc, evidências de planejamento, operação recorrente dos backups, formato acadêmico e atividades individuais.
 
-Legenda: **atendido** = evidência local identificada; **parcial** = existe parte da entrega; **pendente** = evidência exigida não localizada; **externo** = depende de avaliação, material ou atividade fora dos arquivos inspecionados. “Atendido” não garante nota integral.
+Nesta avaliação, **atendido** significa que há evidência verificável para o item; **parcial** indica algo implementado ou documentado que ainda precisa de complemento; **externo** depende da equipe, do docente ou de material não disponível. A matriz não atribui notas.
 
 ## Artigo e documentação
 
-| Exigência | Situação | Evidência e providência |
+| Exigência | Situação | Evidência ou complemento necessário |
 |---|---|---|
-| Modelo de artigo UNOESC e padrões ABNT | Externo | O modelo da trilha não foi fornecido. A organização em Markdown não comprova conformidade com o modelo, citações, referências e demais orientações. |
-| Descrever as atividades desenvolvidas | Parcial | O README apresenta implementação e resultados; falta relacionar atividades reais da equipe, autores, períodos e metodologia aplicada. |
-| Telas do sistema | Parcial | Há templates e [catálogo de telas](../sistema/telas.md), mas não foram localizadas capturas do sistema executando. |
-| Scripts de criação da base | Atendido | [Scripts acadêmicos](../../sql/) e [migrações da aplicação](../../src/main/resources/db/migration/), com finalidades distintas documentadas. |
-| Diagrama relacional | Atendido | [Modelo atual](../banco-de-dados/diagrama.md), incluindo recebimentos e auditoria. |
-| Diagramas UML | Atendido | Cinco tipos em PlantUML conferidos com o código; SVG e PNG regenerados. Ver [revisão de estrutura e segurança](revisao-estrutura-seguranca.md). |
-| SELECTs dos relatórios | Atendido | [Consultas atuais](../../sql/07_relatorios_atuais.sql), views e equivalência de filtros/CSVs verificadas. |
-| Dicionário de dados | Atendido | [Dicionário V1–V5](../banco-de-dados/dicionario-atual.md) com tipos, nulabilidade, padrões, chaves, restrições, índices e descrições; PDF histórico preservado. |
-| Modelo de negócio | Atendido | [Descrição consolidada](../projeto/modelo-negocio.md), elaborada a partir da implementação. |
-| Conclusões | Atendido | [Conclusões e limites](../projeto/conclusoes.md), sem alegações de ganhos medidos não demonstrados. |
-| Entrega no README com Markdown | Parcial | README reorganizado com seções e links; capturas, referências acadêmicas e modelo UNOESC continuam pendentes. |
+| Modelo UNOESC e orientações ABNT | Parcial | README organizado conforme o exemplo indicado, com resumo, desenvolvimento, resultados e conclusões. O exemplo não substitui a conferência do modelo de artigo da trilha e das referências bibliográficas da equipe. |
+| Atividades desenvolvidas | Parcial | O README explica o desenvolvimento técnico; faltam os registros reais de divisão de trabalho, períodos e decisões da equipe. |
+| Telas do sistema | Atendido | [Catálogo e capturas reais](../sistema/telas.md), produzidas com dados fictícios em ambiente local isolado. |
+| Scripts de criação | Atendido | [Criação da base](../../sql/01_create_database.sql) e [migrações V1–V6](../../src/main/resources/db/migration/), aplicadas em uma base nova nesta revisão. |
+| Modelo relacional | Atendido | [Diagrama completo](../banco-de-dados/diagrama.md), relações e justificativa de normalização. |
+| Diagramas UML | Atendido | [Cinco tipos exigidos](../diagramas/modelos-software.md), com fontes PlantUML e imagens. |
+| SELECTs dos relatórios | Atendido | [SQL atual](../../sql/07_relatorios_atuais.sql), com junções e views. |
+| Dicionário de dados | Atendido | [Campos, restrições, índices e views](../banco-de-dados/dicionario-atual.md), incluindo V6. |
+| Modelo de negócio | Atendido | [Perfis, fluxo e regras](../projeto/modelo-negocio.md). |
+| Conclusões | Atendido | README, seção 7, com resultados e limites observados. |
+| Entrega no README em Markdown | Atendido | Texto principal, tabelas, diagramas e links para os artefatos. A conformidade acadêmica formal permanece no primeiro item. |
 
 ## Programação II
 
-| Item / peso | Situação | Evidência e pendência |
-|---|---|---|
-| 1. Implementação: 1,0 | Parcial | Cadastros, estoque, compras e relatórios existem. A suíte atual registra 52 testes sem falhas; falta homologação integral frente aos requisitos. |
-| 2. Encapsulamento, herança e polimorfismo: 1,0 | Atendido | SaldoEstoque e PedidoCompra encapsulam estado; Relatorio é abstrata, quatro classes a estendem e RelatorioService as utiliza pelo contrato comum. |
-| 3. JavaDoc: 1,0 | Parcial | Existem comentários JavaDoc em algumas classes; a maioria dos métodos públicos de serviços e controllers não documenta parâmetros, retorno, exceções ou contratos. Falta geração e revisão do JavaDoc. |
-| 4. Legibilidade e convenções Java: 1,0 | Atendido | Java formatado; consultas no pacote consulta, controllers em web e HTML agrupados por funcionalidade. Convenções em .editorconfig; imports curinga preexistentes permanecem. |
-| 5. Persistência: 1,0 | Atendido | PostgreSQL, JdbcTemplate, transações e Flyway; testes de integração cobrem gravações e leituras. |
-| 6. Recursos adicionais: 1,0 | Atendido | Exportação CSV, idempotência por UUID, recebimento parcial e auditoria implementados. A aceitação do recurso como adicional cabe ao docente. |
-| 7. Versionamento GitHub: 1,0 | Parcial | Remoto atual miguel-veronezee/pince; branch melhoria/etapas-4-a-10 com mudanças revisadas. O histórico não substitui evidência de participação dos integrantes. |
-| 8. Apresentação oral individual: 1,0 | Externo | Depende de apresentação de cada integrante. |
-| 9. Autoavaliação: 1,0 | Externo | Não há evidência preenchida; depende de cada integrante e do formulário docente. |
-| 10. Avaliação dos colegas: 1,0 | Externo | Não há evidência preenchida; depende das avaliações reais. |
+| Item | Peso | Situação | Evidência ou complemento necessário |
+|---|---|---|---|
+| 1. Implementação | 1,0 | Atendido | Cadastros, estoque, compras e relatórios; 53 testes aprovados e JAR gerado. Isso não substitui a homologação de cada requisito com a equipe. |
+| 2. Encapsulamento, herança e polimorfismo | 1,0 | Atendido | SaldoEstoque e PedidoCompra preservam estado privado; quatro classes estendem Relatorio e são utilizadas pelo contrato comum em RelatorioService. |
+| 3. JavaDoc | 1,0 | Parcial | Documentação das regras de domínio e contratos centrais ampliada; HTML gerado por Maven. Ainda há avisos de comentários ausentes em outros serviços, controllers e tipos auxiliares. |
+| 4. Legibilidade e convenções Java | 1,0 | Atendido | Pacotes por responsabilidade, nomes de classes/métodos coerentes e formatação consistente. Há imports curinga e SQL nos serviços como oportunidades de manutenção. |
+| 5. Persistência | 1,0 | Atendido | PostgreSQL, JDBC, Flyway e transações. Fluxos de gravação e leitura exercitados em base temporária. |
+| 6. Funcionalidades adicionais | 1,0 | Atendido | CSV, preferências, recebimento parcial e idempotência. A aceitação acadêmica do recurso adicional cabe ao docente. |
+| 7. GitHub | 1,0 | Atendido | Histórico Git e remoto miguel-veronezee/pince conferidos; a base da revisão está em main. As alterações desta reavaliação ainda precisam ser publicadas. |
+| 8. Apresentação oral | 1,0 | Externo | Cada integrante deve demonstrar e explicar sua contribuição. |
+| 9. Autoavaliação | 1,0 | Externo | Preenchimento individual conforme orientação docente. |
+| 10. Avaliação dos colegas | 1,0 | Externo | Depende das avaliações reais da equipe. |
 
 ## Engenharia de Software I
 
-| Item / peso | Situação | Evidência e pendência |
-|---|---|---|
-| 1. Casos de uso: 1,0 | Atendido | [Fonte PlantUML](../diagramas/casos-de-uso.puml), visualização SVG e requisitos. Conferir cobertura final dos RF com a equipe. |
-| 2. Sequência: 1,0 | Atendido | Sequências de saída e relatório nos [modelos atuais](../diagramas/implementacao.md). |
-| 3. Atividades: 1,0 | Atendido | Fontes PlantUML de movimentação e compra com raias; fluxo sequencial corrigido conforme as procedures. |
-| 4. Estados: 1,0 | Atendido | Ciclo de PedidoCompra com estados e transições implementadas. |
-| 5. Classes: 1,0 | Atendido | Classes reais de domínio e hierarquia de relatórios; modelo é um recorte, não todas as classes da aplicação. |
-| 6. Metodologia de planejamento: 1,5 | Parcial | [Plano Kanban](../planejamento/planejamento-kanban.md) existe, mas declara ser proposta. Faltam cartões reais, responsáveis, datas, revisões e retrospectivas. |
-| 7. Git e GitHub: 1,0 | Parcial | Mesma pendência de histórico e publicação descrita em Programação II. |
-| 8. Apresentação individual: 1,0 | Externo | Depende de realização e avaliação docente. |
+| Item | Peso | Situação | Evidência ou complemento necessário |
+|---|---|---|---|
+| 1. Casos de uso | 1,0 | Atendido | Atores e funcionalidades no [diagrama](../diagramas/casos-de-uso.svg), relacionados aos requisitos. |
+| 2. Sequência | 1,0 | Atendido | Saída de estoque, recebimento de pedido e relatório. |
+| 3. Atividades | 1,0 | Atendido | Movimentação e compra, com responsabilidades e fluxo transacional sequencial. |
+| 4. Estados | 1,0 | Atendido | ABERTO, PENDENTE, PARCIAL, RECEBIDO e CANCELADO, coerentes com PedidoCompra. |
+| 5. Classes | 1,0 | Atendido | Recorte das classes reais de domínio, serviços e relatórios; não pretende listar toda a aplicação. |
+| 6. Metodologia de planejamento | 1,5 | Parcial | [Política Kanban](../planejamento/planejamento-kanban.md) disponível. Não há histórico de cartões, responsáveis, datas e revisões que comprove seu uso durante o projeto. |
+| 7. Git e GitHub | 1,0 | Atendido | Mesmo histórico e remoto indicados em Programação II. |
+| 8. Apresentação oral | 1,0 | Externo | Atividade individual a realizar e avaliar. |
 
-Os pesos de Engenharia fornecidos somam **8,5**. Confirmar se há critério complementar no enunciado completo; não redistribuir os pesos por conta própria.
+Os pesos fornecidos para ESI somam **8,5**. A matriz preserva o enunciado, sem acrescentar pontos ou critérios.
 
 ## Banco de Dados II
 
-| Item / peso | Situação | Evidência e pendência |
-|---|---|---|
-| 1. Modelo relacional e normalização: 1,0 | Atendido | Modelo e explicação de dependências; saldos e custos armazenados são redundâncias deliberadas, mantidas transacionalmente. |
-| 2. Relatórios com junções e views: 1,0 | Atendido | Quatro relatórios Java com views e JOINs (equivalência testada) e cinco views de relatório com junções em V6, consultáveis pelo leitor. |
-| 3. Scripts, índices, views e constraints: 1,0 | Atendido | V1–V6 aplicadas no Supabase, índices legados conferidos e cinco novos índices aplicados; sem alegação de ganho de desempenho não medido. |
-| 4. Usuários, grupos e privilégios: 1,0 | Atendido | [Evidências de acessos](../banco-de-dados/evidencias-acessos.md): grupos e usuários aplicados no Supabase em 01/12/2026, runtime `pince_app` em uso, Flyway com conta proprietária, `anon`/`authenticated` sem acesso. |
-| 5. Dois ou mais triggers: 1,0 | Atendido | V2: movimento_imutavel, auditoria_imutavel e pedido_auditoria. V3: custo_inicial_imutavel. Total: quatro definições de trigger. |
-| 6. Duas stored procedures: 1,0 | Atendido | registrar_entrada e registrar_saida em V2, chamadas pelo Java. |
-| 7. Política e configuração de backup/restore: 1,0 | Atendido | [Política, scripts e ensaio no Supabase](../banco-de-dados/backup-restore.md) em 01/12/2026: backup do schema public com SHA256 e restauração isolada com contagens idênticas. Falta registrar a primeira segunda cópia externa e ativar o agendamento na máquina do responsável. |
-| 8. README: 1,0 | Atendido | README com mapa dos critérios de Banco de Dados II (seção 2.7), migrações V1–V6 e guia do Supabase. Formatação UNOESC depende do modelo da instituição. |
-| 9. Apresentação individual: 1,5 | Externo | Depende da apresentação. |
+| Item | Peso | Situação | Evidência ou complemento necessário |
+|---|---|---|---|
+| 1. Modelo lógico e normalização | 1,0 | Atendido | Modelo e dicionário atuais; dependências descritas, com redundâncias de saldo explicitadas e mantidas transacionalmente. |
+| 2. SQL de relatórios, junções e views | 1,0 | Atendido | Quatro consultas de relatório na aplicação, cinco views completas em V6 e quatro views de apoio em V2. |
+| 3. Criação, índices, views e constraints | 1,0 | Atendido | Migrações V1–V6 reproduzidas em PostgreSQL vazio, com PK, FK, UNIQUE, CHECK e NOT NULL. |
+| 4. Usuários, grupos e privilégios | 1,0 | Atendido | [Script de acessos](../../sql/08_acessos.sql) aplicado na base temporária; 53 testes com pince_app e consultas de privilégios confirmadas. [Registros anteriores](../banco-de-dados/evidencias-acessos.md) documentam aplicação no banco compartilhado. |
+| 5. Dois ou mais triggers | 1,0 | Atendido | Quatro: movimento_imutavel, auditoria_imutavel, pedido_auditoria e custo_inicial_imutavel. |
+| 6. Duas stored procedures | 1,0 | Atendido | registrar_entrada e registrar_saida, chamadas pelo Java para regras de estoque. |
+| 7. Política e configuração de backup/restore | 1,0 | Parcial | Política, scripts e registros de restauração existem. Faltam comprovação do agendamento para o banco compartilhado, primeira cópia externa e responsáveis identificados. |
+| 8. README | 1,0 | Atendido | Organização revista segundo a referência indicada, com banco, relatórios, UML, código, execução e conclusões. |
+| 9. Apresentação oral | 1,5 | Externo | Explicação individual do modelo, consultas, regras e recuperação. |
 
-Os pesos de Banco de Dados fornecidos somam **9,5**. Confirmar eventual item complementar com o docente.
+Os pesos fornecidos para BDII somam **9,5**. Eventuais critérios adicionais devem ser confirmados com o docente.
 
-## Prioridades para concluir
+## O que falta para concluir a entrega
 
-1. Obter o modelo UNOESC e conferir o enunciado completo, referências e pesos.
-2. Definir segunda cópia externa dos backups e responsável substituto.
-3. Conectar a hospedagem e validar a URL HTTPS quando o deploy for retomado.
-4. Completar JavaDoc dos contratos públicos; a formatação foi aplicada nesta revisão.
-5. Produzir capturas reais das telas; dicionário atualizado e atividades UML revisadas.
-6. Registrar o processo realmente executado, consolidar commits e verificar a publicação no GitHub.
-7. Preparar apresentação e avaliações individuais com contribuições reais.
+1. Completar o JavaDoc dos contratos ainda sem documentação e revisar os avisos do gerador.
+2. Registrar o planejamento realmente utilizado: quadro, responsáveis, datas, decisões e evidências. Não reconstruir retrospectivamente um processo fictício.
+3. Comprovar a rotina de backup do ambiente compartilhado e a segunda cópia externa, identificando responsável e substituto.
+4. Conferir o artigo com o modelo da trilha e incluir as referências efetivamente utilizadas.
+5. Publicar as alterações revisadas no GitHub e preparar apresentação, autoavaliação e avaliação dos colegas.
 
-## Limites desta conferência
+Publicar a aplicação em nuvem e medir desempenho são evoluções úteis, mas não foram incluídas como exigências adicionais ao enunciado. As limitações de desempenho seguem registradas nos requisitos de qualidade do próprio projeto.
 
-A revisão inicial de 12/11 foi documental. Em 25/11 foram implementadas e validadas as etapas descritas na validação final. O modelo UNOESC segue indisponível; não se declara conformidade ABNT.
+## Alcance da revisão
+
+Foram lidos os contratos centrais Java, configurações, testes, scripts SQL, modelos e documentos. A suíte executou em uma instância temporária local; a revisão não repetiu os ensaios operacionais no Supabase nem validou as contas da equipe. Os registros anteriores de backup e privilégios foram preservados como registros históricos, sem apresentá-los como verificações novas. Consulte [validação](validacao-final.md).

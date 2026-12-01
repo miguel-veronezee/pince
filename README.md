@@ -1,155 +1,175 @@
-# PINCE: Plataforma Integrada de Controle de Estoque
+# PINCE — Plataforma Integrada de Controle de Estoque
 
-Trabalho integrado de Programação II, Engenharia de Software I e Banco de Dados II: Ciência da Computação, UNOESC.
-
-**Autores:** André Gabriel Sikorski Boeno, Ismael Stefanello Signor, Matheus Guaresi Furlan e Miguel Veroneze Rodrigues. [Identificação acadêmica](docs/projeto/contexto-academico.md).
-
-> Entrega em consolidação. A [conferência dos critérios](docs/entrega/conferencia-requisitos.md) identifica evidências e pendências. O modelo de artigo da trilha ainda precisa ser disponibilizado para conferir a formatação UNOESC/ABNT.
+Trabalho Final Integrado de Programação II, Engenharia de Software I e Banco de Dados II — Ciência da Computação, UNOESC São Miguel do Oeste.
 
 ## Resumo
 
-O PINCE é uma aplicação web para controlar materiais de almoxarifado. O sistema reúne cadastros, lotes, entradas e saídas, pedidos de compra, auditoria e relatórios. A implementação utiliza Java 21, Spring Boot, Thymeleaf e PostgreSQL, com migrações Flyway e testes automatizados. Esta entrega descreve as funcionalidades existentes e as limitações ainda identificadas.
+O PINCE é uma aplicação web para acompanhar os materiais de um almoxarifado. Reúne produtos, fornecedores, lotes, entradas, saídas e pedidos de compra em uma mesma base. Cada movimentação identifica o responsável e o setor envolvido. Relatórios ajudam a localizar materiais, acompanhar o consumo e identificar produtos que precisam de reposição.
 
-**Palavras-chave:** almoxarifado; controle de estoque; Java; PostgreSQL.
+O projeto utiliza Java 21, Spring Boot e PostgreSQL. As regras de estoque combinam validação em Java e operações transacionais no banco. Esta documentação apresenta o sistema implementado, os artefatos das três disciplinas e os pontos que ainda dependem da equipe para concluir a entrega.
+
+**Palavras-chave:** almoxarifado; controle de estoque; programação orientada a objetos; banco de dados relacional.
 
 ## 1. Introdução e modelo de negócio
 
-O controle de materiais exige conhecer saldo, localização, origem, destino e responsáveis pelas movimentações. O projeto organiza essas informações e permite acompanhar compras e consumo por setor e categoria.
+Um almoxarifado precisa saber o que tem disponível, onde cada material está e como o saldo mudou. O PINCE organiza esse fluxo desde o cadastro do produto até a compra e a distribuição para os setores.
 
-O administrador gerencia usuários e dados de apoio; o operador mantém produtos, fornecedores e movimentações; o gestor acompanha compras e relatórios. Consulte o [modelo de negócio](docs/projeto/modelo-negocio.md) e o [catálogo de requisitos](docs/requisitos/requisitos.md).
+O **operador** mantém produtos, fornecedores e lotes e registra movimentações. O **gestor** acompanha pedidos, recebimentos e relatórios. O **administrador** gerencia usuários e dados de apoio e também pode executar as operações dos demais perfis. Todos os usuários ativos consultam disponibilidade e histórico.
 
-## 2. Desenvolvimento
+O processo começa pelo cadastro de produtos e fornecedores. Uma entrada direta ou o recebimento de um pedido aumenta o estoque; uma saída registra o consumo por setor. O sistema recusa retirada acima do saldo e de lote vencido. Compras podem ser recebidas em partes, preservando a quantidade ainda pendente. Consulte o [modelo de negócio](docs/projeto/modelo-negocio.md) para as regras e os limites do escopo.
 
-A aplicação separa controllers, serviços, domínio e consultas JDBC. SaldoEstoque e PedidoCompra encapsulam regras de negócio. Uma classe abstrata de relatório e quatro especializações demonstram herança e polimorfismo. As movimentações usam transações e procedimentos armazenados para manter os saldos de produto e lote consistentes.
+## 2. Requisitos e desenvolvimento
 
-Foram desenvolvidos cadastros, autenticação, permissões, compras com recebimento parcial, auditoria e exportação CSV. O [planejamento Kanban](docs/planejamento/planejamento-kanban.md) contém uma proposta de processo; a evidência de sua aplicação pela equipe ainda precisa ser registrada.
-
-### 2.1. Telas do sistema
-
-O [catálogo de telas](docs/sistema/telas.md) relaciona as interfaces existentes e seus arquivos. **Faltam capturas reais das telas em execução**, com legendas e descrição dos fluxos, para completar esta seção do artigo.
-
-### 2.2. Scripts de criação da base de dados
-
-- [Criação do banco acadêmico](sql/01_create_database.sql), [tabelas](sql/02_create_tables.sql) e [índices](sql/03_indexes.sql).
-O esquema da aplicação é criado pelas migrações Flyway, aplicadas em ordem na inicialização:
-
-| Migração | Conteúdo |
-|---|---|
-| [V1](src/main/resources/db/migration/V1__estrutura_base.sql) | Tabelas, chaves primárias e estrangeiras, `UNIQUE`, `CHECK` e comentários |
-| [V2](src/main/resources/db/migration/V2__operacoes_estoque_e_auditoria.sql) | Custo médio, recebimento por item, auditoria de pedidos, triggers, procedures e views |
-| [V3](src/main/resources/db/migration/V3__auditoria_custo_inicial.sql) | Auditoria imutável do custo inicial |
-| [V4](src/main/resources/db/migration/V4__configuracoes.sql) | Preferências por usuário e configuração global |
-| [V5](src/main/resources/db/migration/V5__indices_consultas.sql) | Índices das consultas de relatório |
-| [V6](src/main/resources/db/migration/V6__views_relatorios.sql) | Views de relatório com junções |
-
-Os scripts de [sql/](sql/) complementam as migrações: [acessos](sql/08_acessos.sql), [relatórios](sql/07_relatorios_atuais.sql) e [dados de demonstração](sql/06_dados_demonstracao.sql). Os arquivos [01](sql/01_create_database.sql)–[05](sql/05_consultas.sql) são a versão acadêmica inicial, preservada como histórico. Consulte a [evolução do banco](docs/banco-de-dados/evolucao-banco.md) antes de usar bases existentes.
-
-### 2.3. Modelo relacional e normalização
-
-O [diagrama relacional atual](docs/banco-de-dados/diagrama.md) descreve produtos, fornecedores, lotes, pedidos, movimentos e auditorias. A documentação explica a separação de dependências e os saldos materializados mantidos por transações.
-
-### 2.4. Diagramas UML
-
-- [Casos de uso e fonte PlantUML](docs/diagramas/modelos-software.md).
-- [Sequência, atividades, estados e classes](docs/diagramas/implementacao.md).
-
-Os diagramas foram conferidos em 30/11/2026. As atividades usam PlantUML com raias; as gravações de estoque foram corrigidas para representar a execução sequencial na mesma transação.
-
-### 2.5. SELECTs e relatórios
-
-Os relatórios cobrem estoque mínimo, saídas por período, produtos por fornecedor e consumo por categoria/unidade. Há filtros, paginação e exportação CSV.
-
-- [Descrição dos relatórios](docs/relatorios/relatorios.md).
-- [Scripts SELECT acadêmicos](sql/05_consultas.sql).
-- [Consultas usadas pela aplicação](src/main/java/br/edu/unoesc/pince/relatorio/).
-
-As quatro consultas Java usam as views criadas em V2 com junções e preservam filtros e totais. A migração V6 acrescenta cinco views de relatório que já contêm as junções; a conta `pince_leitor` consulta esses relatórios sem acesso às tabelas. Os [SELECTs atuais](sql/07_relatorios_atuais.sql) reúnem as duas formas; a migração V5 complementa os índices.
-
-### 2.6. Dicionário de dados
-
-O [dicionário atual V1–V5](docs/banco-de-dados/dicionario-atual.md) contém tipos, nulabilidade, padrões, chaves, constraints, índices e descrições. O [PDF histórico](docs/historico/banco-de-dados/data_dicionary_pince.pdf) foi preservado.
-
-### 2.7. Banco de Dados II: onde está cada critério
-
-| Critério | Implementação | Documentação |
+| Área | Funcionalidades | Requisitos |
 |---|---|---|
-| 1. Modelo lógico e normalização | Diagrama ER e justificativa de 1FN, 2FN e 3FN | [Modelo relacional](docs/banco-de-dados/diagrama.md), [dicionário de dados](docs/banco-de-dados/dicionario-atual.md) |
-| 2. SQL dos relatórios com junções e views | 5 relatórios; 9 views (4 em V2, 5 em V6) | [SELECTs](sql/07_relatorios_atuais.sql), [relatórios](docs/relatorios/relatorios.md) |
-| 3. Criação da base, tabelas, índices, views e constraints | Migrações V1–V6: PK, FK, `UNIQUE`, `CHECK`, `NOT NULL`, índices simples, compostos e parciais | [Migrações](src/main/resources/db/migration/), [evolução](docs/banco-de-dados/evolucao-banco.md) |
-| 4. Usuários, grupos e privilégios | Grupos `pince_execucao` e `pince_relatorios`; usuários `pince_app` e `pince_leitor`; `REVOKE` de `PUBLIC`, `anon` e `authenticated` | [08_acessos.sql](sql/08_acessos.sql), [evidências](docs/banco-de-dados/evidencias-acessos.md) |
-| 5. Triggers | `movimento_imutavel`, `auditoria_imutavel` e `custo_inicial_imutavel` (integridade: histórico não pode ser alterado nem apagado); `pedido_auditoria` (auditoria de cada mudança de status) | [V2](src/main/resources/db/migration/V2__operacoes_estoque_e_auditoria.sql), [V3](src/main/resources/db/migration/V3__auditoria_custo_inicial.sql) |
-| 6. Stored procedures | `registrar_entrada` (recalcula custo médio e saldos) e `registrar_saida` (recusa saldo insuficiente e lote vencido); ambas idempotentes pela chave da operação | [V2](src/main/resources/db/migration/V2__operacoes_estoque_e_auditoria.sql), [evolução](docs/banco-de-dados/evolucao-banco.md) |
-| 7. Backup e restore | `pg_dump` diário do schema public, SHA256, retenção de 7 dias, RPO 24 h, RTO 1 h; restauração ensaiada em base isolada | [Política e evidências](docs/banco-de-dados/backup-restore.md), [scripts](scripts/) |
+| Cadastros | Produtos, categorias, unidades, localizações, fornecedores, contatos, setores e usuários | RF01–RF10, RF12–RF13 |
+| Estoque | Disponibilidade, localização, entrada, saída e histórico por lote | RF11, RF14–RF21, RF29–RF30, RF34–RF35 |
+| Compras | Pedidos, itens, recebimento parcial, transições e auditoria | RF22–RF24, RF38–RF39 |
+| Relatórios | Estoque mínimo, saídas, fornecimento, consumo e exportação CSV | RF25–RF28, RF36–RF37 |
+| Acesso | Login, logout, troca de senha e permissões por perfil | RF31–RF33 |
 
-Todos esses objetos estão aplicados no banco compartilhado do Supabase (PostgreSQL 17), conferidos em 01/12/2026.
+O [catálogo de requisitos](docs/requisitos/requisitos.md) preserva os identificadores e critérios de aceite. Os requisitos de qualidade incluem persistência, integridade referencial, transações, acesso simultâneo, precisão decimal e recuperação por backup. As metas de desempenho ainda precisam de volume e tempo de resposta definidos pela equipe.
 
-## 3. Resultados e validação
+### Tecnologias e organização do Java
 
-Em **01/12/2026**, a suíte completa passou com **53 testes** usando a conta restrita `pince_app` em uma base descartável do Supabase, com Flyway conectado pela conta proprietária. No mesmo dia, um backup do banco compartilhado foi restaurado em base isolada com contagens idênticas.
-
-Em **30/11/2026**, a [revisão de estrutura, diagramas e segurança](docs/entrega/revisao-estrutura-seguranca.md) passou **52 testes** com `mvn clean verify`. HTML e Java foram reorganizados e os diagramas corrigidos; a consulta das contas locais identificou também um terceiro administrador ativo.
-
-Na execução de 25/11/2026, **44 testes foram aprovados** usando a conta SQL restrita `pince_app`, com Flyway conectado pelo migrador. A suíte cobre domínio, autenticação, permissões, compras, concorrência, configurações, equivalência dos relatórios/CSVs e bloqueio de produção com demonstração. O JAR e a imagem Docker foram gerados. Temas e densidade são aplicados nas telas. Consulte a [validação atual](docs/entrega/validacao-final.md).
-
-A [matriz de conferência](docs/entrega/conferencia-requisitos.md) avalia cada item do enunciado. Privilégios SQL, views, índices e backup/restauração local foram implementados e verificados. Permanecem pendentes a publicação cloud (adiada pelo usuário), uma segunda cópia externa dos backups, JavaDoc completo, capturas acadêmicas e evidências de planejamento.
-
-## 4. Conclusões
-
-O projeto reúne uma base funcional para controle de estoque, com regras de negócio e persistência transacional. Os testes sustentam os cenários verificados, mas não comprovam homologação completa, desempenho em produção ou atendimento integral ao enunciado. As [conclusões detalhadas](docs/projeto/conclusoes.md) registram resultados e limites sem presumir ganhos não medidos.
-
-## Referências e materiais
-
-O enunciado utilizado foi fornecido pelo usuário nesta revisão. O modelo UNOESC e os dados bibliográficos das fontes acadêmicas ainda devem ser incorporados conforme a trilha e as orientações docentes. Esta lista de artefatos não substitui as referências bibliográficas exigidas.
-
-## Executar e navegar no projeto
-
-**Acesso local:** a execução padrão usa o perfil `seguro` e exige login em <http://localhost:8080>. A página **Mais opções → Configurações** permite salvar preferências da conta e, para administradores, o nome da organização. Para usar o modo local sem login, selecione explicitamente `--spring.profiles.active=demonstracao`; esse perfil não deve ser publicado.
-
-Consulte o [mapa da estrutura](docs/guias/estrutura-projeto.md) e o [catálogo de telas por rota](docs/sistema/telas.md) para localizar arquivos e funcionalidades.
-
-Use JDK 21 e PostgreSQL. A preparação do banco, variáveis de conexão, primeiro administrador, execução e testes estão no [guia de execução](docs/guias/execucao.md).
-
-### Banco compartilhado no Supabase
-
-A equipe usa um único banco PostgreSQL no Supabase (região São Paulo), então não é preciso instalar PostgreSQL localmente. A aplicação continua rodando na máquina de cada integrante.
-
-1. Atualize o projeto com `git pull`.
-2. Crie o arquivo `application-local.properties` na raiz do projeto (mesma pasta do `pom.xml`) com o conteúdo abaixo. Peça o host, o ID do projeto e as senhas ao responsável pelo projeto no Supabase, por canal privado. A aplicação usa a conta restrita `pince_app`; a conta proprietária fica só com o Flyway:
-
-   ```properties
-   spring.datasource.url=jdbc:postgresql://<HOST-DO-SESSION-POOLER>:5432/postgres?sslmode=require
-   spring.datasource.username=pince_app.<ID-DO-PROJETO>
-   spring.datasource.password=<SENHA-DO-PINCE_APP>
-   spring.flyway.url=jdbc:postgresql://<HOST-DO-SESSION-POOLER>:5432/postgres?sslmode=require
-   spring.flyway.user=postgres.<ID-DO-PROJETO>
-   spring.flyway.password=<SENHA-DO-BANCO>
-   ```
-
-3. Execute `./mvnw spring-boot:run` (macOS/Linux) ou `.\mvnw.cmd spring-boot:run` (Windows) e acesse <http://localhost:8080>. No Eclipse, rode `PinceApplication` com o diretório de trabalho na raiz do projeto.
-4. Entre com a conta de tela fornecida pelo responsável. Não é necessário configurar `PINCE_ADMIN_LOGIN`/`PINCE_ADMIN_SENHA`: o administrador já existe no banco.
-
-Cuidados:
-
-- O `application-local.properties` é ignorado pelo Git. **Nunca versione a senha do banco** nem a envie em issues ou commits.
-- As tabelas são criadas e atualizadas pelo Flyway na inicialização. Dos scripts de `sql/`, só `08_acessos.sql` (após nova migração que crie tabela ou view) e `06_dados_demonstracao.sql` foram aplicados no Supabase; não execute `01`–`05`, que recriariam o esquema acadêmico.
-- Faça backup com `scripts/backup-supabase.sh` antes de qualquer migração ou carga. Veja a [política de backup](docs/banco-de-dados/backup-restore.md).
-- Use a conexão **Session pooler** do painel (Connect → Direct), não a conexão direta, que exige IPv6.
-- A API de Dados do Supabase fica desativada: a aplicação acessa o banco somente via JDBC.
-- No plano Free, o projeto é pausado após 7 dias sem uso; reative-o pelo painel do Supabase.
-- Todos compartilham os mesmos dados. Os testes automatizados (`mvnw test`) nunca apontam para a base `postgres`: use a base local descrita no guia de execução ou a base descartável `pince_validacao_20261102` do mesmo projeto Supabase, informando as conexões por variáveis de ambiente (`SPRING_DATASOURCE_URL`, `SPRING_FLYWAY_URL` etc.).
-
-| Pasta | Finalidade |
+| Tecnologia | Uso no projeto |
 |---|---|
-| [docs/](docs/README.md) | Documentação organizada por finalidade |
-| [src/](src/) | Código, telas, migrações e testes |
-| [sql/](sql/) | Scripts acadêmicos de referência |
+| Java 21 | Regras de negócio e aplicação |
+| Spring Boot e Spring Security | Inicialização, rotas, transações e controle de acesso |
+| Thymeleaf, HTML e CSS | Interface web |
+| JDBC e PostgreSQL | Consultas e persistência |
+| Flyway | Aplicação ordenada das migrações de banco |
+| JUnit e MockMvc | Testes de regras, serviços e rotas |
+| PlantUML e Mermaid | Diagramas UML e modelo relacional |
+| Maven | Compilação, testes e empacotamento |
 
-O projeto Maven fica nesta raiz. Importe o pom.xml no Eclipse; não é necessária uma pasta programacao/.
+Os controllers recebem as requisições; os serviços verificam permissões e coordenam as operações. O domínio concentra regras que independem da interface. A persistência utiliza JDBC; os serviços de estoque e compras ainda executam SQL diretamente, enquanto os cadastros e consultas possuem repositórios próprios.
 
-## Operação e publicação
+**Encapsulamento:** [SaldoEstoque](src/main/java/br/edu/unoesc/pince/dominio/SaldoEstoque.java) mantém a quantidade privada e permite alterá-la por entrada ou retirada validada. [PedidoCompra](src/main/java/br/edu/unoesc/pince/dominio/PedidoCompra.java) controla confirmação, cancelamento e recebimento.
 
-- [Acessos SQL e evidências](docs/banco-de-dados/evidencias-acessos.md).
-- [Backup diário e restauração](docs/banco-de-dados/backup-restore.md).
-- [Preparação para publicação cloud](docs/guias/publicacao.md).
+**Herança e polimorfismo:** a classe abstrata [Relatorio](src/main/java/br/edu/unoesc/pince/relatorio/Relatorio.java) define o contrato `preparar(filtro)`. Suas quatro especializações montam consultas distintas. O serviço utiliza esse contrato comum para apresentar e exportar os resultados.
 
-A aplicação local continua em <http://localhost:8080>. A imagem de produção foi validada localmente; ainda não há URL pública.
+Como recursos adicionais, o sistema oferece CSV, preferências de aparência, recebimento parcial, auditoria e proteção contra lançamento duplicado por chave de operação. O [planejamento Kanban](docs/planejamento/planejamento-kanban.md) descreve o processo proposto; seu uso pela equipe ainda precisa de registros reais.
+
+## 3. Telas do sistema
+
+O [catálogo de telas](docs/sistema/telas.md) reúne rotas, permissões, arquivos HTML e evidências visuais. O fluxo principal passa por cadastro de produtos, movimentação de estoque, consulta de disponibilidade, compras e relatórios.
+
+![Página inicial do PINCE](docs/sistema/imagens/inicio.png)
+
+*Figura 1 — Página inicial. Fonte: captura da aplicação em 01/12/2026, com dados fictícios em base isolada.*
+
+## 4. Banco de dados
+
+### Modelo relacional e normalização
+
+O [modelo relacional completo](docs/banco-de-dados/diagrama.md) apresenta tabelas, chaves e relações, com a justificativa de normalização. O recorte abaixo mostra o fluxo central; contatos, endereços, preferências e auditorias estão no modelo completo.
+
+```mermaid
+erDiagram
+    CATEGORIA ||--o{ PRODUTO : classifica
+    PRODUTO ||--o{ LOTE : possui
+    LOTE ||--o{ MOVIMENTACAO : registra
+    USUARIO ||--o{ MOVIMENTACAO : realiza
+    SETOR ||--o{ MOVIMENTACAO : recebe
+    FORNECEDOR ||--o{ PEDIDO : fornece
+    PEDIDO ||--o{ ITEMPEDIDO : contem
+    PRODUTO ||--o{ ITEMPEDIDO : compoe
+    ITEMPEDIDO |o--o{ MOVIMENTACAO : recebimento
+```
+
+Produtos, fornecedores, categorias e unidades são separados para evitar repetição de informações. Os saldos de produto e lote são redundâncias deliberadas: as procedures os atualizam junto da movimentação, na mesma transação. O [dicionário de dados](docs/banco-de-dados/dicionario-atual.md) detalha campos, tipos, nulabilidade, restrições, índices e views.
+
+### Scripts de criação e evolução
+
+Em uma instalação nova, crie uma base vazia e deixe o Flyway aplicar as migrações. **Não execute os scripts acadêmicos 01–05 sobre a base da aplicação.** Eles documentam a versão inicial e não substituem o esquema atual.
+
+| Artefato | Conteúdo |
+|---|---|
+| [Criação da base](sql/01_create_database.sql) | Comando de criação do banco acadêmico |
+| [V1](src/main/resources/db/migration/V1__estrutura_base.sql) | Tabelas, chaves, constraints e comentários |
+| [V2](src/main/resources/db/migration/V2__operacoes_estoque_e_auditoria.sql) | Procedures, auditoria, triggers e quatro views |
+| [V3](src/main/resources/db/migration/V3__auditoria_custo_inicial.sql) | Proteção do histórico de custo inicial |
+| [V4](src/main/resources/db/migration/V4__configuracoes.sql) | Preferências e configuração da organização |
+| [V5](src/main/resources/db/migration/V5__indices_consultas.sql) | Índices para consultas |
+| [V6](src/main/resources/db/migration/V6__views_relatorios.sql) | Cinco views de relatórios com junções |
+| [Dados fictícios](sql/06_dados_demonstracao.sql) | Massa para demonstração em base separada |
+| [Políticas de acesso](sql/08_acessos.sql) | Usuários, grupos e concessões de privilégios |
+
+As duas procedures são `registrar_entrada` e `registrar_saida`. Os quatro triggers protegem movimentações e auditorias contra alteração/exclusão e registram mudanças de estado dos pedidos. A política SQL separa o uso operacional (`pince_app`) da consulta de relatórios (`pince_leitor`), com grupos próprios. A migração usa uma conexão administrativa distinta. Veja [acessos](docs/banco-de-dados/evidencias-acessos.md) e [evolução do banco](docs/banco-de-dados/evolucao-banco.md).
+
+### SELECTs e relatórios
+
+| Relatório | Pergunta respondida | Disponibilidade |
+|---|---|---|
+| Estoque mínimo | Quais produtos precisam de reposição? | Tela, CSV e view |
+| Saídas por período | Que materiais foram retirados, quando e para qual setor? | Tela, CSV e view |
+| Produtos e fornecedores | Quem fornece cada produto e qual o preço cadastrado? | Tela, CSV e view |
+| Consumo por categoria e unidade | Quanto cada categoria consumiu, sem somar unidades incompatíveis? | Tela, CSV e view |
+| Pedidos de compra | Qual o total e o percentual recebido de cada pedido? | View SQL; a interface de compras mostra os pedidos |
+
+Os [SELECTs atuais](sql/07_relatorios_atuais.sql) e a [descrição dos relatórios](docs/relatorios/relatorios.md) permitem conferir junções, filtros e agrupamentos. Há quatro tipos de relatório na interface e cinco views completas em V6. As quatro views de apoio de V2 completam o total de nove; a quantidade de views não corresponde à quantidade de telas.
+
+### Backup e restauração
+
+A [política de backup](docs/banco-de-dados/backup-restore.md) define cópia diária, retenção, responsáveis e metas de recuperação. Os [scripts operacionais](scripts/) geram dump, conferem integridade e restauram em base separada. Há registros de ensaios anteriores; a ativação do agendamento do banco compartilhado e a primeira segunda cópia externa ainda precisam de comprovação.
+
+## 5. Diagramas UML
+
+| Modelo | Evidência |
+|---|---|
+| Casos de uso | [Atores e funcionalidades](docs/diagramas/casos-de-uso.svg) |
+| Sequência | [Saída de estoque](docs/diagramas/sequencia-registrar-saida.svg), [recebimento](docs/diagramas/sequencia-receber-pedido.svg) e [relatório](docs/diagramas/sequencia-relatorio.svg) |
+| Atividades | [Movimentação](docs/diagramas/atividades-registrar-movimentacao.svg) e [compra](docs/diagramas/atividades-pedido-compra.svg) |
+| Estados | [Ciclo do pedido](docs/diagramas/estados-pedido-compra.svg) |
+| Classes | [Domínio, serviços e relatórios](docs/diagramas/classes.svg) |
+
+As [explicações e fontes editáveis](docs/diagramas/modelos-software.md) relacionam os diagramas com o código. Os desenhos apresentam os fluxos principais e um recorte das classes; não representam todos os caminhos de erro.
+
+## 6. Resultados e avaliação dos requisitos
+
+Na revisão de **01/12/2026**, `mvn verify` executou **53 testes, sem falhas, erros ou testes ignorados**, em PostgreSQL 18.3 temporário. O JAR foi gerado. A suíte verifica regras de domínio, persistência, recebimentos, concorrência, autenticação, permissões, relatórios e configuração. A [validação](docs/entrega/validacao-final.md) registra ambiente e limites.
+
+A [conferência item a item](docs/entrega/conferencia-requisitos.md) mostra o atendimento ao enunciado. A implementação possui os principais recursos técnicos, mas a entrega acadêmica ainda exige completar a documentação JavaDoc, comprovar a metodologia de planejamento, conferir o formato acadêmico e realizar apresentação e avaliações individuais. Publicação em nuvem não aparece como requisito no enunciado fornecido.
+
+## 7. Conclusões
+
+O PINCE reúne em uma aplicação o cadastro de materiais, a movimentação de estoque e o acompanhamento de compras. A integração entre Java e PostgreSQL permite aplicar regras antes da gravação e preservar a consistência dentro da transação. A hierarquia de relatórios demonstra como diferentes consultas podem compartilhar o mesmo contrato sem misturar suas regras.
+
+Os testes oferecem evidência para os cenários exercitados. Ainda não foram medidos ganhos de produtividade, desempenho com grande volume de dados ou resultados de uso em um almoxarifado real. O trabalho também depende dos registros de participação e planejamento da equipe e da conferência das orientações acadêmicas antes da entrega final.
+
+## 8. Estrutura e execução
+
+```text
+pince/
+├── README.md                     # apresentação do trabalho
+├── pom.xml                       # projeto Maven
+├── src/main/java/                # aplicação Java
+├── src/main/resources/templates/ # telas
+├── src/main/resources/db/migration/ # esquema atual, V1–V6
+├── src/test/                     # testes automatizados
+├── sql/                          # consultas e scripts complementares
+├── scripts/                      # backup, restore e verificações
+└── docs/                         # documentação de apoio
+```
+
+Use **JDK 21** e PostgreSQL. Importe o `pom.xml` desta raiz no Eclipse ou execute `.\mvnw.cmd spring-boot:run` no Windows (`./mvnw spring-boot:run` no Linux/macOS). A aplicação abre em <http://localhost:8080> com login obrigatório.
+
+O [guia de execução](docs/guias/execucao.md) explica a conexão local ou ao banco compartilhado no Supabase, o primeiro administrador e os testes em base separada. Credenciais ficam em variáveis de ambiente ou em `application-local.properties`, ignorado pelo Git. O [mapa do projeto](docs/guias/estrutura-projeto.md) ajuda a localizar as classes. O [guia de publicação](docs/guias/publicacao.md) descreve uma implantação futura.
+
+## Desenvolvedores
+
+| Nome | Matrícula |
+|---|---|
+| André Gabriel Sikorski Boeno | 438957 |
+| Ismael Stefanello Signor | 453522 |
+| Matheus Guaresi Furlan | 448865 |
+| Miguel Veroneze Rodrigues | 446131 |
+
+O projeto evolui o trabalho de Banco de Dados I. As contribuições individuais devem ser descritas pelos próprios integrantes com base nas atividades realizadas.
+
+## Referência de organização
+
+A organização da entrega foi revista a partir do [exemplo Hotel Paraíso, de Roberson Junior Fernandes Alves](https://github.com/robersonjfa/bd2-exemplo-hotel), consultado em 01/12/2026 e indicado como referência pelo solicitante. Foram adotados o README como ponto de entrada e a separação dos artefatos por finalidade, mantendo a estrutura Maven do PINCE.
+
+O exemplo orienta a organização do repositório. A conformidade com o modelo de artigo UNOESC e com as orientações ABNT da disciplina ainda requer conferência do material da trilha; as fontes bibliográficas utilizadas pela equipe devem ser incluídas na redação final.

@@ -29,7 +29,7 @@ de uma instalação pública.
 3. Criar um Web Service Docker apontando para a branch testada e Dockerfile da raiz.
 4. Configurar health check `/login` e as variáveis abaixo, sem carregar o arquivo
    `application-local.properties` no servidor.
-5. Publicar, testar HTTPS, ambos os perfis de usuário, CSRF, relatórios, gravação e
+5. Publicar, testar HTTPS, os três perfis de usuário, CSRF, relatórios, gravação e
    persistência após reinício. Fazer backup externo antes da expiração do banco.
 
 | Variável | Conteúdo |
@@ -46,8 +46,4 @@ O login de tela não é a credencial SQL. O backup preserva as contas existentes
 não é necessário bootstrap de administrador ao restaurá-lo. A aplicação não
 sincroniza automaticamente os bancos local e cloud.
 
-O roteiro atual prevê Render para a aplicação e o banco. O plano Free do banco
-expira em 30 dias, e o serviço web Free suspende após 15 minutos sem tráfego.
-Confira as condições e o plano escolhido antes da criação: [Render Free](https://render.com/docs/free).
-Use o [suporte a Docker](https://render.com/docs/docker) e mantenha os segredos no
-painel. A segunda cópia externa de backups e a validação pública continuam pendentes.
+A hospedagem da aplicação pode utilizar o banco compartilhado ou uma base própria, conforme a decisão da equipe. Confira conectividade, plano e recursos no provedor escolhido antes de publicar. No caso do Render, consulte o [suporte a Docker](https://render.com/docs/docker). A segunda cópia externa de backups e a validação pública continuam pendentes.

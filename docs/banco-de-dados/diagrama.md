@@ -285,47 +285,24 @@ setor (1:N) movimentacao
 
 ## Normalização
 
-O modelo de dados do PINCE encontra-se normalizado até a **Terceira Forma Normal (3FN)**, garantindo integridade, consistência e redução de redundâncias.
+Os cadastros foram separados segundo as dependências de seus dados. A justificativa abaixo considera as chaves e regras do modelo; integridade também depende das constraints e das operações que mantêm os saldos.
 
-### 1FN - Primeira Forma Normal
+### Primeira Forma Normal (1FN)
 
-- Todos os atributos são atômicos.
-- Não existem grupos repetitivos.
-- Informações multivaloradas foram separadas em entidades próprias, como:
-  - telefone_fornecedor
-  - email_fornecedor
-  - endereco_fornecedor
+Cada coluna armazena um valor por registro. Telefones, e-mails e endereços de um fornecedor ficam em tabelas próprias, permitindo vários contatos sem criar colunas repetidas como telefone1 e telefone2.
 
-### 2FN - Segunda Forma Normal
+### Segunda Forma Normal (2FN)
 
-- Todas as tabelas encontram-se na Primeira Forma Normal.
-- Não existem dependências parciais de chave.
-- Nas tabelas associativas, os atributos dependem integralmente da chave composta.
-- Exemplo:
-  - produto_fornecedor(id_produto, id_fornecedor)
-  - preco_unitario_aquisicao e codigo_referencia_fornecedor dependem da combinação completa das duas chaves.
+Na associação produto_fornecedor, o preço de aquisição e a referência comercial pertencem à combinação de produto e fornecedor. Não são atributos exclusivos de uma das entidades. Os demais cadastros utilizam identificadores simples para localizar cada registro.
 
-### 3FN - Terceira Forma Normal
+### Terceira Forma Normal (3FN)
 
-- Não existem dependências transitivas entre atributos não-chave.
-- Informações geográficas foram separadas em:
-  - estado
-  - cidade
-  - bairro
-  - cep
-- Informações de classificação e organização foram isoladas em entidades próprias:
-  - categoria
-  - unidade_medida
-  - localizacao
-- Dados de contato dos fornecedores foram separados para evitar redundância.
+O produto referencia categoria, unidade e localização, em vez de repetir seus dados descritivos. Da mesma forma, o endereço referencia CEP, bairro, cidade e estado por suas relações. Assim, alterar o nome de uma categoria ou cidade exige atualizar seu cadastro, sem repetir a alteração em cada produto ou endereço.
 
-### Conclusão
+### Redundâncias mantidas pelo sistema
 
-O banco de dados encontra-se na Terceira Forma Normal (3FN), apresentando baixo nível de redundância, boa integridade referencial e estrutura adequada para suportar as operações de controle de estoque, compras, rastreabilidade de lotes e movimentações do sistema PINCE.
+Saldo do produto, quantidade do lote, custo médio e quantidade recebida são valores armazenados deliberadamente para apoiar as operações. Por isso, a normalização dos cadastros não significa ausência de redundância em todo o modelo operacional. As procedures atualizam saldos e movimentação na mesma transação; o serviço de compras também atualiza o estado do pedido nessa transação.
 
+A tabela saldo_inicial_migracao preserva uma fotografia do legado sem chave estrangeira. Ela não deve ser interpretada como saldo atual. Configuracao_sistema tem registro único de chave 1. Cada usuário pode ter uma linha de preferência; sem ela, a aplicação usa valores padrão.
 
-## Saldos materializados
-
-`configuracao_sistema` é independente das contas e possui chave fixa `id = 1`. Cada conta possui zero ou uma linha em `preferencia_usuario`; na ausência dela, o serviço aplica os padrões. As relações do diagrama representam as FKs do banco; a regra de manter pelo menos um item em um pedido novo é aplicada pelo serviço de compras.
-
-Saldo de produto, saldo de lote, custo médio e quantidade recebida são agregados armazenados deliberadamente. As procedures mantêm sua consistência transacional; a normalização dos cadastros não significa ausência total de redundância no modelo operacional.
+O diagrama representa as chaves estrangeiras existentes. A regra de manter ao menos um item em um pedido novo é aplicada pelo serviço de compras, não pela cardinalidade de uma FK.

@@ -32,4 +32,4 @@ O PINCE apoia o controle de materiais de um almoxarifado: identificar produtos, 
 
 ## Limites do escopo
 
-Não há fluxo documentado de venda, faturamento, devolução, transferência entre lotes ou cancelamento de saldo de pedido parcialmente recebido. Backup, privilégios SQL e homologação operacional permanecem pendentes conforme a [conferência de entrega](../entrega/conferencia-requisitos.md).
+Não há fluxo documentado de venda, faturamento, devolução, transferência entre lotes ou cancelamento de saldo de pedido parcialmente recebido. Os scripts de privilégios SQL e de backup estão implementados. A [conferência de entrega](../entrega/conferencia-requisitos.md) distingue a implementação das evidências operacionais ainda necessárias.

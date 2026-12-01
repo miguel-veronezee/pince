@@ -1,68 +1,46 @@
-# Validação do PINCE — etapas 4 a 10
+# Validação do projeto
 
-Data: **25/11/2026**, fuso America/Sao_Paulo.
-Branch: `melhoria/etapas-4-a-10`, a partir da revisão `5f7e76c`.
-Ambiente local: Java 21 e PostgreSQL 18.3. Docker: Java 21 e PostgreSQL 18.
+## Revisão de 01/12/2026
 
-## Resultado automatizado
+Base: commit 40e6ee8 e alterações locais de documentação. Ambiente: Windows, Java 21.0.10, Maven 3.9.16 e PostgreSQL 18.3 temporário em 127.0.0.1:55439. A base de testes foi pince_validacao_20261102; o ambiente compartilhado da equipe não recebeu gravações desta revisão.
 
-`./mvnw.cmd test`: **44 testes, zero falhas, zero erros, zero ignorados**.
-Datasource: `pince_app`; Flyway: conexão separada do proprietário.
-Base exclusiva dos testes: `pince_validacao_20261102`.
-
-A suíte inclui regras de domínio, autenticação, CSRF, permissões, idempotência,
-compras com recebimento parcial, concorrência, configurações por usuário,
-troca de senha, equivalência de consultas/CSVs e bloqueio da combinação
-`producao,demonstracao`. Não foram alteradas migrações V1–V4 já aplicadas.
-
-Empacotamento Maven e build Docker concluíram com sucesso. A imagem executou
-como `uid=999(pince)`, sem root. Logs locais, não versionados:
-`output/etapas6-10-tests-final.log`, `output/etapas6-10-package.log` e
-`output/docker-build.log`.
-
-## Homologação na imagem de produção
-
-O Docker recebeu uma cópia restaurada, em rede isolada, e a aplicação foi exposta
-somente em `127.0.0.1:18085`. A base principal não recebeu massa de homologação.
-
-| Cenário | Resultado observado |
+| Verificação | Resultado |
 |---|---|
-| Login administrador restaurado | HTTP 200, acesso autenticado |
-| Entrada de 2 e saída de 1 no lote 1 | Saldo 50 → 51; histórico 16 → 18 movimentos |
-| Quatro relatórios e quatro CSVs | HTTP 200; conteúdo CSV confirmado |
-| Cookies de sessão | Secure, HttpOnly e SameSite=Lax |
-| POST sem CSRF | HTTP 403 |
-| Funcionário | Consultas/configurações 200; usuários/pedidos/relatórios 403 |
-| Gestor | Consultas/configurações/pedidos/relatórios 200; usuários 403 |
-| POST administrativo com CSRF por funcionário/gestor | HTTP 403 |
-| Reinício do contêiner | Saldo 51 e 18 movimentos preservados; nova autenticação exigida |
-| Instalação principal após reinício | Login adm confirmado em localhost:8080 usando runtime restrito |
+| Domínio e configuração de produção | 12 testes aprovados, sem banco |
+| Suíte completa, mvn verify | 53 testes, zero falhas, zero erros, zero ignorados |
+| Reexecução com runtime pince_app e Flyway postgres | Os mesmos 53 testes aprovados após aplicar sql/08_acessos.sql |
+| Migrações V1–V6 em base vazia | Aplicadas durante a inicialização dos testes |
+| Empacotamento | JAR gerado em target/pince-0.0.1-SNAPSHOT.jar |
+| JavaDoc | HTML gerado; permanecem avisos de comentários ausentes |
+| Objetos SQL no catálogo | 9 views, 4 triggers e 2 procedures |
+| SELECTs de sql/07_relatorios_atuais.sql | Executados sem erro na base de documentação com dados fictícios |
+| Links locais e diff | Verificador de documentação e git diff --check sem erros |
 
-As duas contas de homologação foram criadas apenas na cópia Docker.
-A senha de `adm` na base principal foi mantida conforme solicitação do usuário;
-nenhuma senha ou dump foi incluído nos commits.
+Os 12 testes iniciais fazem parte dos 53; não são somados como uma suíte adicional. A primeira execução completa utilizou o proprietário da instância descartável. Depois de aplicar os grants, a suíte foi repetida com pince_app e Flyway conectado como postgres. Consultas de privilégios confirmaram que pince_app não cria tabelas nem apaga movimentações; pince_leitor não lê usuario e pode consultar a view de pedidos. Essas verificações são locais, não uma nova conferência do Supabase.
 
-## Estado das etapas
+Na segunda execução, os testes passaram, mas o empacotamento encontrou o JAR aberto pela instância usada nas capturas. Após encerrar essa instância, `mvn -B -DskipTests package` concluiu com sucesso. As edições posteriores nos arquivos Java foram de comentários e formatação, sem alteração de comportamento.
 
-| Etapa | Estado |
+A suíte cobre autenticação, CSRF, perfis, alteração de senha, cadastros, regras de estoque, idempotência, concorrência, pedidos, recebimento parcial, consultas, CSV e preferências. Os testes verificam cenários definidos, sem substituir homologação de todos os RF, teste de carga ou avaliação completa de acessibilidade.
+
+Logs locais, ignorados pelo Git: output/reavaliacao-testes.log, output/reavaliacao-integracao.log, output/reavaliacao-runtime-restrito.log, output/reavaliacao-grants.log, output/reavaliacao-selects.log, output/reavaliacao-package.log e output/reavaliacao-javadoc.log. Os relatórios por classe ficam em target/surefire-reports/.
+
+## Telas
+
+Sete capturas reais foram produzidas com Playwright na instalação temporária pince_documentacao, perfil seguro e dados fictícios. Login, início, produtos, movimentação, histórico, pedidos e relatórios foram inspecionados visualmente. As imagens estão no [catálogo de telas](../sistema/telas.md). Elas documentam a interface; não são prova de execução de todos os fluxos de escrita.
+
+## Evidências anteriores preservadas
+
+Os documentos antigos de etapas foram consolidados nesta página. Os resultados abaixo são registros de revisões anteriores, não novas execuções no ambiente da equipe.
+
+| Data | Registro |
 |---|---|
-| 1–3 | Implementação anterior preservada |
-| 4 | Interface, preferências e rolagem móvel verificadas; [evidência](validacao-etapas-4-5.md) |
-| 5 | Views, SELECTs e V5 aplicados; equivalência verificada |
-| 6 | Papéis, grants e conexões separadas implementados e testados |
-| 7 | Backup manual, tarefa diária e restauração local verificados; segunda cópia adiada pelo usuário |
-| 8 | 44 testes aprovados e homologação de três perfis na imagem |
-| 9 | Código e contêiner prontos; conexão à hospedagem e deploy público adiados pelo usuário |
-| 10 | Mudanças organizadas em commits na branch de entrega, excluindo guias pessoais e artefatos privados |
+| 25/11/2026 | 44 testes com runtime pince_app e Flyway proprietário; imagem Docker validada com cópia restaurada, três perfis, CSV e persistência após reinício. |
+| 25/11/2026 | Conferência visual em 1280×720 e 390×844, aplicação de tema/densidade e filtros dos quatro relatórios. |
+| 30/11/2026 | 52 testes; organização de Java/HTML e revisão das fontes UML, incluindo ordem das gravações de estoque e estados do pedido. |
+| 01/12/2026, antes desta revisão | Registro de 53 testes em base descartável do Supabase e ensaio de restauração; detalhes nas páginas de banco. |
 
-## Limitações restantes
+As evidências de [privilégios](../banco-de-dados/evidencias-acessos.md) e [backup/restore](../banco-de-dados/backup-restore.md) foram mantidas porque documentam operações específicas que não são substituídas por testes Java.
 
-Não há URL pública, teste de TLS público ou validação dos limites da hospedagem.
-O navegador local permite validar o cookie Secure em localhost; isso não substitui
-a conferência HTTPS após o deploy. Não houve teste de carga ou auditoria completa
-de acessibilidade. A tarefa de backup depende de máquina ligada e usuário conectado;
-segunda cópia e responsável substituto da equipe permanecem pendentes.
+## Limites e pendências
 
-Artigo, dicionário, JavaDoc completo, diagramas acadêmicos, planejamento e avaliações
-individuais continuam sujeitos à conferência própria do trabalho. Esta entrega não
-declara atendimento integral ao enunciado nem conformidade ABNT.
+Não houve nova auditoria de segurança, teste de carga, implantação pública ou alteração de contas reais. A revisão de comentários Java preservou o comportamento das operações. JavaDoc completo, planejamento efetivamente aplicado e formato acadêmico ainda precisam de complemento. Consulte a [matriz de requisitos](conferencia-requisitos.md) para todos os critérios.

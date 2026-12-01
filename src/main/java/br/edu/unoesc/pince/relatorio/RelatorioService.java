@@ -10,12 +10,20 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Executa as especializações de Relatorio pelo contrato comum e prepara páginas ou CSV. */
 @Service
 public class RelatorioService {
   private final List<Relatorio> relatorios;
   private final JdbcTemplate jdbc;
   private final Acesso acesso;
 
+  /**
+   * Recebe os relatórios registrados e limita cada consulta a dez segundos.
+   *
+   * @param relatorios especializações disponíveis no contexto Spring
+   * @param ds conexão de persistência
+   * @param acesso verificação do usuário e de suas permissões
+   */
   public RelatorioService(List<Relatorio> relatorios, DataSource ds, Acesso acesso) {
     this.relatorios = List.copyOf(relatorios);
     jdbc = new JdbcTemplate(ds);
@@ -23,11 +31,21 @@ public class RelatorioService {
     this.acesso = acesso;
   }
 
+  /**
+   * @return tipos disponíveis para um gestor ou administrador autenticado
+   */
   public List<Relatorio> tipos() {
     acesso.exigir("GESTOR");
     return relatorios;
   }
 
+  /**
+   * Localiza um relatório após conferir a permissão gerencial.
+   *
+   * @param codigo identificador do tipo de relatório
+   * @return especialização que prepara a consulta
+   * @throws RegraNegocioException se o código não estiver registrado
+   */
   public Relatorio encontrar(String codigo) {
     acesso.exigir("GESTOR");
     return relatorios.stream()
@@ -54,6 +72,14 @@ public class RelatorioService {
         args.toArray());
   }
 
+  /**
+   * Consulta total e linhas na mesma visão transacional, em páginas de vinte registros.
+   *
+   * @param codigo identificador do relatório
+   * @param filtro critérios aplicáveis à consulta
+   * @param numero página solicitada, ajustada ao intervalo disponível
+   * @return página de valores na ordem dos cabeçalhos
+   */
   @Transactional(
       readOnly = true,
       isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
@@ -69,6 +95,14 @@ public class RelatorioService {
     return new Pagina<>(executar(r, consulta, 20, (atual - 1) * 20), atual, 20, total);
   }
 
+  /**
+   * Exporta todos os resultados filtrados em UTF-8, com BOM, cabeçalho e separador ponto e vírgula.
+   *
+   * @param codigo identificador do relatório
+   * @param filtro mesmos critérios aceitos pela consulta em tela
+   * @return conteúdo do arquivo CSV
+   * @throws RegraNegocioException se houver mais de dez mil linhas ou o tipo for desconhecido
+   */
   @Transactional(readOnly = true)
   public byte[] exportar(String codigo, FiltroRelatorio filtro) {
     var r = encontrar(codigo);
@@ -83,6 +117,12 @@ public class RelatorioService {
     return csv.toString().getBytes(StandardCharsets.UTF_8);
   }
 
+  /**
+   * Escapa aspas e protege células com prefixos interpretados como fórmulas em planilhas.
+   *
+   * @param valores células de uma linha, admitindo valores nulos
+   * @return linha CSV terminada em CRLF, com todas as células entre aspas
+   */
   public static String linhaCsv(List<String> valores) {
     return String.join(";", valores.stream().map(RelatorioService::celulaCsv).toList()) + "\r\n";
   }

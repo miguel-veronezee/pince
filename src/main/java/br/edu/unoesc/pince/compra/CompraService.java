@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Mantém pedidos e recebimentos para gestores, preservando saldos e autoria na mesma transação. */
 @Service
 public class CompraService {
   private final JdbcTemplate jdbc;
@@ -26,6 +27,16 @@ public class CompraService {
         "SELECT set_config('pince.usuario_id',?,true)", String.class, Integer.toString(u.id()));
   }
 
+  /**
+   * Abre um pedido com seu primeiro item e registra o autor para a auditoria do banco.
+   *
+   * @param fornecedor fornecedor já vinculado ao produto
+   * @param produto produto do primeiro item
+   * @param quantidade quantidade positiva solicitada
+   * @param preco preço unitário não negativo
+   * @return identificador do novo pedido
+   * @throws RegraNegocioException se os valores ou o vínculo de fornecimento forem inválidos
+   */
   @Transactional
   public int criar(int fornecedor, int produto, BigDecimal quantidade, BigDecimal preco) {
     autor();
@@ -119,6 +130,14 @@ public class CompraService {
     return new PedidoCompra(PedidoCompra.Status.valueOf(status), itens);
   }
 
+  /**
+   * Confirma ou cancela um pedido sob bloqueio; a mudança de estado gera auditoria.
+   *
+   * @param id pedido a atualizar
+   * @param acao confirmar ou cancelar
+   * @throws RegraNegocioException se o pedido for legado, inexistente ou a transição não for
+   *     permitida
+   */
   @Transactional
   public void transicionar(int id, String acao) {
     autor();
@@ -132,6 +151,18 @@ public class CompraService {
     jdbc.update("UPDATE pedido SET status=? WHERE id=?", pedido.getStatus().name(), id);
   }
 
+  /**
+   * Recebe parte ou todo o saldo de um item, registrando entrada e estado do pedido juntos.
+   * Reenvios equivalentes mantêm a mesma movimentação; dados divergentes são recusados pelo banco.
+   *
+   * @param id pedido pendente ou parcialmente recebido
+   * @param item item pertencente ao pedido
+   * @param lote lote do produto comprado
+   * @param setor setor responsável pelo recebimento
+   * @param quantidade quantidade positiva que não ultrapasse o saldo pendente
+   * @param chave identificador estável da operação para impedir duplicidade
+   * @throws RegraNegocioException se vínculos, quantidade ou estado impedirem o recebimento
+   */
   @Transactional
   public void receber(int id, int item, int lote, int setor, BigDecimal quantidade, UUID chave) {
     autor();
@@ -140,7 +171,7 @@ public class CompraService {
     Validacao.identificador(lote, "Lote");
     Validacao.identificador(setor, "Setor");
     if (chave == null) throw new RegraNegocioException("Chave obrigatória.");
-    // Ordem de bloqueios: chave da operacao, pedido, item, produto e lote, igual a procedure.
+    // Mantém a ordem de bloqueios da procedure: chave da operação, pedido, item, produto e lote.
     jdbc.queryForObject(
         "SELECT pg_advisory_xact_lock(hashtextextended(?::text,0))",
         Object.class,

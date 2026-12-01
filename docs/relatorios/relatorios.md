@@ -15,7 +15,7 @@ O CSV respeita os filtros e permissões da consulta, usa UTF-8 com BOM, separado
 
 As consultas de sql/05_consultas.sql são exemplos acadêmicos anteriores e podem usar mês corrente como período fixo.
 
-## Views e índices (etapa 5)
+## Views usadas pela aplicação e índices
 
 As consultas atuais estão em `sql/07_relatorios_atuais.sql`. Estoque mínimo usa
 `vw_estoque_minimo`; fornecimento usa `vw_produtos_fornecedores`; saídas e consumo

@@ -1,22 +1,22 @@
 # Documentação do PINCE
 
-A apresentação da entrega fica no [README principal](../README.md). Os documentos de apoio estão organizados por finalidade.
+O [README principal](../README.md) apresenta o trabalho, os participantes, os resultados e as conclusões. Esta pasta guarda os detalhes necessários para compreender, executar e avaliar o sistema.
 
-Para localizar código e HTML, comece pelo [mapa do projeto](guias/estrutura-projeto.md) e pelo [catálogo de telas](sistema/telas.md). A revisão de 30/11/2026 está em [estrutura, diagramas e segurança](entrega/revisao-estrutura-seguranca.md); os metadados V1–V5 estão no [dicionário atual](banco-de-dados/dicionario-atual.md).
-
-| Pasta | Conteúdo |
+| Assunto | Documento |
 |---|---|
-| [entrega](entrega/conferencia-requisitos.md) | Conferência item a item do enunciado e prioridades para conclusão |
-| [projeto](projeto/modelo-negocio.md) | Modelo de negócio, [contexto/equipe](projeto/contexto-academico.md) e [conclusões](projeto/conclusoes.md) |
-| [requisitos](requisitos/requisitos.md) | Catálogo RF/RNF, critérios de aceite e especificações anteriores |
-| [guias](guias/execucao.md) | Instalação, Eclipse, execução e testes |
-| [sistema](sistema/telas.md) | Inventário de telas e evidências visuais pendentes |
-| [diagramas](diagramas/modelos-software.md) | Fontes UML, SVG e modelos da implementação |
-| [banco-de-dados](banco-de-dados/diagrama.md) | Modelo relacional, [evolução](banco-de-dados/evolucao-banco.md) e [guia dos scripts acadêmicos](banco-de-dados/scripts-academicos.md) |
-| [relatorios](relatorios/relatorios.md) | Especificação dos quatro relatórios |
-| [planejamento](planejamento/planejamento-kanban.md) | Proposta Kanban e backlog; execução real ainda precisa de evidência |
-| [historico](historico/README.md) | Materiais antigos preservados, sem representar o estado atual |
+| Atendimento ao enunciado | [Conferência dos requisitos](entrega/conferencia-requisitos.md) |
+| Testes e limites da revisão | [Validação](entrega/validacao-final.md) |
+| Problema, participantes e regras | [Modelo de negócio](projeto/modelo-negocio.md) |
+| RF, RNF e critérios de aceite | [Requisitos](requisitos/requisitos.md) |
+| Instalação e testes | [Execução](guias/execucao.md) |
+| Organização do código | [Estrutura do projeto](guias/estrutura-projeto.md) |
+| Interface | [Telas e capturas](sistema/telas.md) |
+| UML | [Diagramas e fontes](diagramas/modelos-software.md) |
+| Banco | [Modelo relacional](banco-de-dados/diagrama.md), [dicionário](banco-de-dados/dicionario-atual.md) e [evolução](banco-de-dados/evolucao-banco.md) |
+| Operação do banco | [Acessos](banco-de-dados/evidencias-acessos.md), [backup/restore](banco-de-dados/backup-restore.md) e [dados fictícios](banco-de-dados/dados-demonstracao.md) |
+| SQL | [Relatórios](relatorios/relatorios.md) e [scripts acadêmicos](banco-de-dados/scripts-academicos.md) |
+| Processo da equipe | [Planejamento Kanban](planejamento/planejamento-kanban.md) |
+| Implantação futura | [Publicação](guias/publicacao.md) |
+| Modelagem antiga | [Materiais históricos](historico/README.md) |
 
-Scripts executáveis continuam em sql/ e em src/main/resources/db/migration/. Código Java, configuração e templates permanecem em src/. Os arquivos de build e o README da entrega ficam na raiz.
-
-O banco local recebeu uma [carga de demonstração validada](banco-de-dados/dados-demonstracao.md), com pelo menos cinco registros em cada tabela de dados.
+Cada assunto tem uma página principal. Roteiros superados e relatórios repetidos foram removidos; as versões anteriores dos arquivos versionados continuam no histórico Git.

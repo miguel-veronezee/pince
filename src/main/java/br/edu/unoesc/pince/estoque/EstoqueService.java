@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Coordena consultas e movimentações; as procedures gravam os saldos e o histórico. */
 @Service
 public class EstoqueService {
   private final JdbcTemplate jdbc;
@@ -94,6 +95,19 @@ public class EstoqueService {
         total);
   }
 
+  /**
+   * Registra entrada ou saída para um operador autorizado na mesma transação dos saldos. A
+   * procedure revalida os dados sob bloqueio e trata reenvios pela chave da operação.
+   *
+   * @param tipo E para entrada ou S para saída
+   * @param lote identificador do lote movimentado
+   * @param setor setor responsável pela entrada ou destinatário da saída
+   * @param quantidade quantidade positiva, com até três casas decimais
+   * @param valor preço da entrada; na saída prevalece o custo médio do lote
+   * @param chave UUID mantido em reenvios da mesma operação
+   * @return identificador da movimentação criada ou já existente
+   * @throws RegraNegocioException se os dados, saldo, custo ou validade impedirem a operação
+   */
   @Transactional
   public long movimentar(
       String tipo,
@@ -106,7 +120,7 @@ public class EstoqueService {
     validar(lote, setor, quantidade, chave);
     if (!"E".equals(tipo) && !"S".equals(tipo)) throw new RegraNegocioException("Tipo inválido.");
     if (tipo.equals("E")) Validacao.dinheiro(valor);
-    // A procedure revalida sob bloqueio; esta validacao Java informa o erro antes da gravacao.
+    // A procedure revalida sob bloqueio; o Java antecipa a mensagem de erro para a interface.
     if (jdbc.queryForObject(
             "SELECT count(*) FROM movimentacao WHERE chave_operacao=?", Long.class, chave)
         == 0) {
@@ -152,6 +166,14 @@ public class EstoqueService {
       throw new RegraNegocioException("Setor inexistente.");
   }
 
+  /**
+   * Permite ao administrador informar uma única vez o custo de um lote legado sem custo. A
+   * definição e sua auditoria são confirmadas juntas.
+   *
+   * @param lote identificador do lote com custo ainda nulo
+   * @param custo custo inicial não negativo
+   * @throws RegraNegocioException se o lote não existir, já tiver custo ou o valor for inválido
+   */
   @Transactional
   public void definirCusto(Integer lote, BigDecimal custo) {
     var usuario = acesso.exigir("ADMINISTRADOR");

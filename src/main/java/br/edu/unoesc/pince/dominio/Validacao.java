@@ -7,6 +7,15 @@ import java.time.LocalDate;
 public final class Validacao {
   private Validacao() {}
 
+  /**
+   * Remove espaços das extremidades e valida um texto obrigatório.
+   *
+   * @param valor texto recebido, podendo ser nulo
+   * @param campo nome legível usado na mensagem de erro
+   * @param limite comprimento máximo aceito
+   * @return texto preenchido, sem espaços nas extremidades
+   * @throws RegraNegocioException se estiver vazio ou exceder o limite
+   */
   public static String texto(String valor, String campo, int limite) {
     String texto = valor == null ? "" : valor.trim();
     if (texto.isEmpty()) throw new RegraNegocioException(campo + " é obrigatório.");
@@ -15,23 +24,67 @@ public final class Validacao {
     return texto;
   }
 
+  /**
+   * Normaliza um campo opcional; ausência de conteúdo é representada por null.
+   *
+   * @param valor texto recebido
+   * @param campo nome usado na mensagem de erro
+   * @param limite comprimento máximo aceito quando preenchido
+   * @return texto normalizado ou null
+   * @throws RegraNegocioException se o conteúdo ultrapassar o limite
+   */
   public static String opcional(String valor, String campo, int limite) {
     return valor == null || valor.isBlank() ? null : texto(valor, campo, limite);
   }
 
+  /**
+   * Verifica se um identificador foi informado, sem consultar sua existência no banco.
+   *
+   * @param id identificador recebido
+   * @param campo nome da entidade para a mensagem de erro
+   * @return identificador positivo
+   * @throws RegraNegocioException se for nulo, zero ou negativo
+   */
   public static int identificador(Integer id, String campo) {
     if (id == null || id <= 0) throw new RegraNegocioException(campo + " deve ser selecionado.");
     return id;
   }
 
+  /**
+   * Valida uma quantidade compatível com numeric(14,3), sem arredondá-la.
+   *
+   * @param valor quantidade recebida
+   * @param permiteZero true para saldos; false para movimentações
+   * @return o próprio valor, após validação
+   * @throws RegraNegocioException se o valor violar sinal, precisão ou escala
+   */
   public static BigDecimal quantidade(BigDecimal valor, boolean permiteZero) {
     return decimal(valor, "Quantidade", 14, 3, permiteZero);
   }
 
+  /**
+   * Valida preço não negativo compatível com numeric(10,2).
+   *
+   * @param valor preço informado
+   * @return o valor original, sem arredondamento
+   * @throws RegraNegocioException se for nulo ou incompatível com os limites
+   */
   public static BigDecimal dinheiro(BigDecimal valor) {
     return decimal(valor, "Valor", 10, 2, true);
   }
 
+  /**
+   * Confere os limites de uma coluna decimal antes de enviar o valor ao banco. Zeros à direita não
+   * contam como casas decimais excedentes.
+   *
+   * @param valor número a validar
+   * @param campo nome usado na mensagem de erro
+   * @param precisao total de dígitos permitido pela coluna
+   * @param escala número máximo de casas decimais
+   * @param permiteZero indica se zero é válido
+   * @return o valor original
+   * @throws RegraNegocioException se for nulo, negativo ou exceder os limites
+   */
   public static BigDecimal decimal(
       BigDecimal valor, String campo, int precisao, int escala, boolean permiteZero) {
     if (valor == null || valor.signum() < 0 || (!permiteZero && valor.signum() == 0)) {
@@ -46,6 +99,13 @@ public final class Validacao {
     return valor;
   }
 
+  /**
+   * Valida a ordem das datas e o intervalo de anos aceito pelos formulários.
+   *
+   * @param inicio limite inicial opcional; null deixa o início em aberto
+   * @param fim limite final opcional; null deixa o fim em aberto
+   * @throws RegraNegocioException se início superar fim ou algum ano sair de 1 a 9999
+   */
   public static void periodo(LocalDate inicio, LocalDate fim) {
     if ((inicio != null && (inicio.getYear() < 1 || inicio.getYear() > 9999))
         || (fim != null && (fim.getYear() < 1 || fim.getYear() > 9999))) {

@@ -1,6 +1,6 @@
 # Evolução do banco da aplicação
 
-A fonte executável do esquema atual é `src/main/resources/db/migration`. Os scripts de sql/ são referências acadêmicas anteriores.
+A fonte executável do esquema atual é `src/main/resources/db/migration`. Em sql/, os arquivos 01–05 preservam a versão acadêmica inicial; 06–08 oferecem dados fictícios, consultas atuais e políticas de acesso.
 
 | Migração | Conteúdo |
 |---|---|
