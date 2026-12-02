@@ -12,18 +12,33 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Rotas das operações de estoque: entrada e saída, histórico, disponibilidade, custos iniciais e
+ * vínculos entre produtos e fornecedores.
+ */
 @Controller
 public class OperacaoController {
   private final EstoqueService estoque;
   private final VinculoService vinculos;
   private final Acesso acesso;
 
+  /**
+   * @param estoque serviço de estoque
+   * @param vinculos serviço de vínculos produto/fornecedor
+   * @param acesso verificador de perfil
+   */
   public OperacaoController(EstoqueService estoque, VinculoService vinculos, Acesso acesso) {
     this.estoque = estoque;
     this.vinculos = vinculos;
     this.acesso = acesso;
   }
 
+  /**
+   * Exibe o formulário de movimentação (exige perfil de operador).
+   *
+   * @param model modelo da página
+   * @return nome do template
+   */
   @GetMapping("/estoque")
   public String formulario(Model model) {
     acesso.exigir("OPERADOR");
@@ -33,6 +48,18 @@ public class OperacaoController {
     return "estoque/movimentacao";
   }
 
+  /**
+   * Registra uma entrada ou saída.
+   *
+   * @param tipo {@code E} (entrada) ou {@code S} (saída)
+   * @param lote lote movimentado
+   * @param setor setor envolvido
+   * @param quantidade quantidade movimentada
+   * @param valor valor unitário (usado nas entradas)
+   * @param chave chave de idempotência da operação
+   * @param flash mensagem de confirmação
+   * @return redirecionamento para o histórico do lote
+   */
   @PostMapping("/estoque")
   public String movimentar(
       @RequestParam String tipo,
@@ -48,6 +75,19 @@ public class OperacaoController {
     return "redirect:/historico?lote=" + lote;
   }
 
+  /**
+   * Exibe o histórico de movimentações com filtros e paginação.
+   *
+   * @param lote filtro de lote
+   * @param produto filtro de produto
+   * @param setor filtro de setor
+   * @param tipo {@code E}, {@code S} ou vazio
+   * @param inicio data inicial
+   * @param fim data final
+   * @param pagina página desejada
+   * @param model modelo da página
+   * @return nome do template
+   */
   @GetMapping("/historico")
   public String historico(
       @RequestParam(required = false) Integer lote,
@@ -73,12 +113,26 @@ public class OperacaoController {
     return "estoque/historico";
   }
 
+  /**
+   * Lista os lotes que ainda precisam de custo inicial.
+   *
+   * @param model modelo da página
+   * @return nome do template
+   */
   @GetMapping("/custos-iniciais")
   public String custos(Model model) {
     model.addAttribute("lotes", estoque.custosPendentes());
     return "estoque/custos-iniciais";
   }
 
+  /**
+   * Define o custo inicial de um lote.
+   *
+   * @param lote lote que receberá o custo
+   * @param custo custo unitário
+   * @param flash mensagem de confirmação
+   * @return redirecionamento para a lista de pendências
+   */
   @PostMapping("/custos-iniciais")
   public String custo(
       @RequestParam Integer lote, @RequestParam BigDecimal custo, RedirectAttributes flash) {
@@ -87,6 +141,12 @@ public class OperacaoController {
     return "redirect:/custos-iniciais";
   }
 
+  /**
+   * Lista os vínculos produto/fornecedor com totais-resumo.
+   *
+   * @param model modelo da página
+   * @return nome do template
+   */
   @GetMapping("/vinculos")
   public String vinculos(Model model) {
     var linhas = vinculos.listar();
@@ -113,6 +173,16 @@ public class OperacaoController {
     return "cadastro/vinculos";
   }
 
+  /**
+   * Cria ou atualiza um vínculo produto/fornecedor.
+   *
+   * @param produto produto vinculado
+   * @param fornecedor fornecedor vinculado
+   * @param preco preço unitário de aquisição
+   * @param referencia código do produto no catálogo do fornecedor
+   * @param flash mensagem de confirmação
+   * @return redirecionamento para a lista de vínculos
+   */
   @PostMapping("/vinculos")
   public String vincular(
       @RequestParam int produto,
@@ -125,6 +195,15 @@ public class OperacaoController {
     return "redirect:/vinculos";
   }
 
+  /**
+   * Consulta a disponibilidade de produtos e sua localização.
+   *
+   * @param busca nome ou código de barras
+   * @param semEstoque restringe aos produtos sem saldo
+   * @param pagina página desejada
+   * @param model modelo da página
+   * @return nome do template
+   */
   @GetMapping("/disponibilidade")
   public String disponibilidade(
       @RequestParam(defaultValue = "") String busca,

@@ -1,5 +1,18 @@
 # Validação do projeto
 
+## Revisão de 02/12/2026
+
+Base: commit 6875b18 e alterações locais (JavaDoc, README e um teste). Ambiente: Windows, Java 21.0.10, Maven 3.9.16 e PostgreSQL 18.3 temporário em 127.0.0.1:55440, com a base pince_validacao_20261102 criada vazia. Os testes foram apontados para essa instância por variáveis de ambiente; o banco compartilhado da equipe não foi acessado.
+
+| Verificação | Resultado |
+|---|---|
+| Suíte completa, mvn verify | 53 testes: 52 aprovados e 1 erro com a base preparada; 53 aprovados após a correção do teste |
+| Teste corrigido | `FluxosIntegrationTest.viewsPreservamTotaisEFiltrosDeSaidaEConsumo` |
+| JavaDoc | `javadoc -Xdoclint:all -protected` sem avisos de comentário ausente; restam avisos de estilo (construtores padrão implícitos e comentários só com `@return`) |
+| Empacotamento | Não verificado: o JAR em target/ estava aberto por instâncias da aplicação em execução, e o `repackage` não conseguiu renomeá-lo |
+
+O erro do teste decorria do commit 43bcd54 (01/12/2026), que passou a formatar os números dos relatórios no padrão brasileiro (`7,50`) na tela e no CSV. O teste ainda lia o valor com `new BigDecimal("7,50")`, que falha, e comparava as linhas do relatório com valores no formato do banco (`7.50`). A correção foi apenas no teste: ele converte o formato brasileiro e aplica a mesma formatação às linhas esperadas. O comportamento da aplicação não foi alterado. Uma execução anterior, feita antes de a base de teste existir na instância temporária, falhou em massa (41 erros); foi erro de preparação do ambiente, não do código.
+
 ## Revisão de 01/12/2026
 
 Base: commit 40e6ee8 e alterações locais de documentação. Ambiente: Windows, Java 21.0.10, Maven 3.9.16 e PostgreSQL 18.3 temporário em 127.0.0.1:55439. A base de testes foi pince_validacao_20261102; o ambiente compartilhado da equipe não recebeu gravações desta revisão.

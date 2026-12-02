@@ -44,7 +44,11 @@ public class TratamentoErros {
           Map.entry("codigo_cep", "CEP"),
           Map.entry("centro_custo", "centro de custo"));
 
-  /** Aceita vírgula decimal em todos os parâmetros numéricos dos controladores. */
+  /**
+   * Aceita vírgula decimal em todos os parâmetros numéricos dos controladores.
+   *
+   * @param binder vinculador de dados da requisição
+   */
   @InitBinder
   public void numeros(WebDataBinder binder) {
     binder.registerCustomEditor(
@@ -57,16 +61,43 @@ public class TratamentoErros {
         });
   }
 
+  /**
+   * Trata violações de regra de negócio e argumentos inválidos (HTTP 400).
+   *
+   * @param ex falha ocorrida
+   * @param req requisição atual
+   * @param res resposta atual
+   * @param model modelo da página de erro
+   * @return template ou redirecionamento com a mensagem
+   */
   @ExceptionHandler({RegraNegocioException.class, IllegalArgumentException.class})
   public String regra(RuntimeException ex, HttpServletRequest req, HttpServletResponse res, Model model) {
     return responder(ex.getMessage(), HttpStatus.BAD_REQUEST, req, res, model);
   }
 
+  /**
+   * Trata falhas do banco, traduzindo restrições violadas em mensagens legíveis (HTTP 409).
+   *
+   * @param ex falha ocorrida
+   * @param req requisição atual
+   * @param res resposta atual
+   * @param model modelo da página de erro
+   * @return template ou redirecionamento com a mensagem
+   */
   @ExceptionHandler(DataAccessException.class)
   public String banco(DataAccessException ex, HttpServletRequest req, HttpServletResponse res, Model model) {
     return responder(mensagemBanco(ex), HttpStatus.CONFLICT, req, res, model);
   }
 
+  /**
+   * Trata parâmetros com tipo ou formato inválido (HTTP 400).
+   *
+   * @param ex falha ocorrida
+   * @param req requisição atual
+   * @param res resposta atual
+   * @param model modelo da página de erro
+   * @return template ou redirecionamento com a mensagem
+   */
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)
   public String formato(
       MethodArgumentTypeMismatchException ex, HttpServletRequest req, HttpServletResponse res, Model model) {
@@ -77,6 +108,15 @@ public class TratamentoErros {
     return responder(mensagem, HttpStatus.BAD_REQUEST, req, res, model);
   }
 
+  /**
+   * Trata campos obrigatórios não enviados (HTTP 400).
+   *
+   * @param ex falha ocorrida
+   * @param req requisição atual
+   * @param res resposta atual
+   * @param model modelo da página de erro
+   * @return template ou redirecionamento com a mensagem
+   */
   @ExceptionHandler(org.springframework.web.bind.MissingServletRequestParameterException.class)
   public String ausente(
       org.springframework.web.bind.MissingServletRequestParameterException ex,

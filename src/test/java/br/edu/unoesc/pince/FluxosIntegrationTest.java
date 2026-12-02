@@ -35,6 +35,21 @@ class FluxosIntegrationTest {
   @Autowired br.edu.unoesc.pince.relatorio.RelatorioService relatorios;
   @Autowired ConsultaRepository consultas;
 
+  private static final java.text.DecimalFormatSymbols BR =
+      java.text.DecimalFormatSymbols.getInstance(Locale.of("pt", "BR"));
+
+  /** Converte um número no formato brasileiro dos relatórios (1.234,50) em BigDecimal. */
+  private static BigDecimal decimalBr(String texto) {
+    return new BigDecimal(texto.replace(".", "").replace(',', '.'));
+  }
+
+  /** Reproduz o formato brasileiro aplicado pelo serviço aos valores numéricos dos relatórios. */
+  private static String formatarBr(BigDecimal valor) {
+    var formato = new java.text.DecimalFormat(valor.scale() == 2 ? "#,##0.00" : "#,##0.###", BR);
+    formato.setRoundingMode(java.math.RoundingMode.HALF_UP);
+    return formato.format(valor);
+  }
+
   @Test
   void relatoriosExibemNomeDoProdutoEFiltramCsv() {
     jdbc.update(
@@ -405,13 +420,12 @@ class FluxosIntegrationTest {
     var saidas = relatorios.gerar("saidas", filtro, 1);
     assertEquals(1L, saidas.totalRegistros());
     assertEquals(
-        0, new BigDecimal("7.50").compareTo(new BigDecimal(saidas.registros().getFirst().get(7))));
+        0, new BigDecimal("7.50").compareTo(decimalBr(saidas.registros().getFirst().get(7))));
     var consumo = relatorios.gerar("consumo", filtro, 1);
     assertEquals(1L, consumo.totalRegistros());
+    assertEquals(0, new BigDecimal("3").compareTo(decimalBr(consumo.registros().getFirst().get(5))));
     assertEquals(
-        0, new BigDecimal("3").compareTo(new BigDecimal(consumo.registros().getFirst().get(5))));
-    assertEquals(
-        0, new BigDecimal("7.50").compareTo(new BigDecimal(consumo.registros().getFirst().get(4))));
+        0, new BigDecimal("7.50").compareTo(decimalBr(consumo.registros().getFirst().get(4))));
 
     var foraDoPeriodo =
         new br.edu.unoesc.pince.relatorio.FiltroRelatorio(
@@ -449,7 +463,14 @@ class FluxosIntegrationTest {
                 (rs, n) -> {
                   List<String> linha = new ArrayList<>();
                   for (int i = 1; i <= rs.getMetaData().getColumnCount(); i++) {
-                    linha.add(rs.getString(i) == null ? "" : rs.getString(i));
+                    int tipo = rs.getMetaData().getColumnType(i);
+                    if (rs.getString(i) == null) {
+                      linha.add("");
+                    } else if (tipo == java.sql.Types.NUMERIC || tipo == java.sql.Types.DECIMAL) {
+                      linha.add(formatarBr(rs.getBigDecimal(i)));
+                    } else {
+                      linha.add(rs.getString(i));
+                    }
                   }
                   return linha;
                 },

@@ -25,6 +25,9 @@ public class Formato {
       DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
   private final ZoneId fuso;
 
+  /**
+   * @param fuso identificador do fuso horário usado nas datas com instante
+   */
   public Formato(@Value("${pince.fuso:America/Sao_Paulo}") String fuso) {
     this.fuso = ZoneId.of(fuso);
   }
@@ -46,25 +49,45 @@ public class Formato {
     }
   }
 
-  /** Quantidade com até três casas, sem zeros desnecessários: 1.234,5 */
+  /**
+   * Quantidade com até três casas, sem zeros desnecessários: 1.234,5
+   *
+   * @param valor número ou texto numérico
+   * @return texto formatado, ou o próprio valor se não for numérico
+   */
   public String quantidade(Object valor) {
     var numero = decimal(valor);
     return numero == null ? texto(valor) : padrao("#,##0.###").format(numero);
   }
 
-  /** Valor monetário com duas casas: 1.234,50 */
+  /**
+   * Valor monetário com duas casas: 1.234,50
+   *
+   * @param valor número ou texto numérico
+   * @return texto formatado, ou o próprio valor se não for numérico
+   */
   public String dinheiro(Object valor) {
     var numero = decimal(valor);
     return numero == null ? texto(valor) : padrao("#,##0.00").format(numero);
   }
 
-  /** Valor para preencher campos de formulário, com vírgula decimal e sem separador de milhar. */
+  /**
+   * Valor para preencher campos de formulário, com vírgula decimal e sem separador de milhar.
+   *
+   * @param valor número ou texto numérico
+   * @return texto formatado, ou vazio se não for numérico
+   */
   public String campo(Object valor) {
     var numero = decimal(valor);
     return numero == null ? "" : padrao("0.######").format(numero);
   }
 
-  /** Data e hora no fuso configurado; datas puras ficam sem horário. */
+  /**
+   * Data e hora no fuso configurado; datas puras ficam sem horário.
+   *
+   * @param valor data, data e hora ou instante
+   * @return texto no formato brasileiro, ou {@code -} se nulo
+   */
   public String data(Object valor) {
     if (valor == null) return "-";
     if (valor instanceof java.sql.Date d) return d.toLocalDate().format(DATA);
@@ -77,12 +100,22 @@ public class Formato {
     return valor.toString();
   }
 
-  /** Rótulo legível do tipo de movimentação. */
+  /**
+   * Rótulo legível do tipo de movimentação.
+   *
+   * @param valor {@code E} ou {@code S}
+   * @return {@code Entrada}, {@code Saída} ou o valor original
+   */
   public String tipo(Object valor) {
     return "E".equals(valor) ? "Entrada" : "S".equals(valor) ? "Saída" : texto(valor);
   }
 
-  /** Rótulo legível do perfil de acesso. */
+  /**
+   * Rótulo legível do perfil de acesso.
+   *
+   * @param valor código do perfil
+   * @return nome do perfil ou o valor original
+   */
   public String perfil(Object valor) {
     String p = valor == null ? "" : valor.toString().toUpperCase(Locale.ROOT);
     return switch (p) {
@@ -93,7 +126,12 @@ public class Formato {
     };
   }
 
-  /** Rótulo legível do status do pedido. */
+  /**
+   * Rótulo legível do status do pedido.
+   *
+   * @param valor código do status
+   * @return descrição do status ou o valor original
+   */
   public String status(Object valor) {
     String s = valor == null ? "" : valor.toString();
     return switch (s) {

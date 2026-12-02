@@ -17,11 +17,18 @@ public class EstoqueService {
   private final JdbcTemplate jdbc;
   private final Acesso acesso;
 
+  /**
+   * @param ds fonte de dados
+   * @param acesso verificador do perfil do usuário autenticado
+   */
   public EstoqueService(DataSource ds, Acesso acesso) {
     jdbc = new JdbcTemplate(ds);
     this.acesso = acesso;
   }
 
+  /**
+   * @return lotes com o nome do produto e o saldo, para listas de seleção
+   */
   public List<Map<String, Object>> lotes() {
     acesso.atual();
     return jdbc.queryForList(
@@ -30,16 +37,35 @@ public class EstoqueService {
             + " produto p ON p.id=l.id_produto ORDER BY p.nome,l.numero_lote,l.id");
   }
 
+  /**
+   * @return identificador e nome de todos os produtos
+   */
   public List<Map<String, Object>> produtos() {
     acesso.atual();
     return jdbc.queryForList("SELECT id,nome FROM produto ORDER BY nome,id");
   }
 
+  /**
+   * @return identificador e nome de todos os setores
+   */
   public List<Map<String, Object>> setores() {
     acesso.atual();
     return jdbc.queryForList("SELECT id,nome FROM setor ORDER BY nome,id");
   }
 
+  /**
+   * Consulta o histórico de movimentações.
+   *
+   * @param lote filtro de lote, ou {@code null}
+   * @param produto filtro de produto, ou {@code null}
+   * @param setor filtro de setor, ou {@code null}
+   * @param tipo {@code E}, {@code S} ou vazio
+   * @param inicio data inicial inclusiva, ou {@code null}
+   * @param fim data final inclusiva, ou {@code null}
+   * @param pagina página desejada
+   * @return página de movimentações
+   * @throws RegraNegocioException se o período for inválido
+   */
   @Transactional(
       readOnly = true,
       isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
@@ -197,6 +223,9 @@ public class EstoqueService {
         custo);
   }
 
+  /**
+   * @return lotes que ainda não possuem custo inicial (somente administrador)
+   */
   public List<Map<String, Object>> custosPendentes() {
     acesso.exigir("ADMINISTRADOR");
     return jdbc.queryForList(
@@ -204,6 +233,15 @@ public class EstoqueService {
             + " p.id=l.id_produto WHERE l.custo_medio IS NULL ORDER BY l.id");
   }
 
+  /**
+   * Consulta a disponibilidade dos produtos e sua localização física.
+   *
+   * @param busca parte do nome do produto (até 100 caracteres)
+   * @param semEstoque restringe aos produtos com saldo zero
+   * @param pagina página desejada
+   * @return página de produtos com saldo e localização
+   * @throws RegraNegocioException se a busca for longa demais
+   */
   @Transactional(
       readOnly = true,
       isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)

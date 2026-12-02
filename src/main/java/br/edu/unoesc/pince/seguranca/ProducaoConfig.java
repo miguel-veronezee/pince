@@ -9,6 +9,10 @@ import org.springframework.core.env.Profiles;
 @Configuration
 @Profile("producao")
 public class ProducaoConfig {
+  /**
+   * @param ambiente perfis ativos do Spring
+   * @throws IllegalStateException se o perfil {@code demonstracao} estiver ativo junto com {@code producao}
+   */
   public ProducaoConfig(Environment ambiente) {
     if (ambiente.acceptsProfiles(Profiles.of("demonstracao"))) {
       throw new IllegalStateException("Produção não pode usar o perfil demonstracao.");

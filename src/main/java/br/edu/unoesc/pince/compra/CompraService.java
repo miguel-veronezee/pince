@@ -16,6 +16,10 @@ public class CompraService {
   private final JdbcTemplate jdbc;
   private final Acesso acesso;
 
+  /**
+   * @param ds fonte de dados
+   * @param acesso verificador do perfil do usuário autenticado
+   */
   public CompraService(DataSource ds, Acesso acesso) {
     jdbc = new JdbcTemplate(ds);
     this.acesso = acesso;
@@ -81,6 +85,16 @@ public class CompraService {
       throw new RegraNegocioException("Somente pedidos abertos permitem editar itens.");
   }
 
+  /**
+   * Adiciona ou altera um item de pedido ainda aberto.
+   *
+   * @param pedido pedido alterado
+   * @param item item a alterar, ou {@code null} para adicionar
+   * @param produto produto do item
+   * @param quantidade quantidade positiva
+   * @param preco preço unitário não negativo
+   * @throws RegraNegocioException se o pedido não for editável ou o produto não for do fornecedor
+   */
   @Transactional
   public void salvarItem(
       int pedido, Integer item, int produto, BigDecimal quantidade, BigDecimal preco) {
@@ -106,6 +120,13 @@ public class CompraService {
         == 0) throw new RegraNegocioException("Item não pertence ao pedido.");
   }
 
+  /**
+   * Remove um item de pedido aberto; o pedido deve manter ao menos um item.
+   *
+   * @param pedido pedido alterado
+   * @param item item removido
+   * @throws RegraNegocioException se o pedido não for editável, tiver apenas este item ou o item não lhe pertencer
+   */
   @Transactional
   public void excluirItem(int pedido, int item) {
     autor();
@@ -215,6 +236,12 @@ public class CompraService {
     }
   }
 
+  /**
+   * Lista os pedidos, do mais recente para o mais antigo.
+   *
+   * @param pagina página desejada
+   * @return página de pedidos com o nome do fornecedor
+   */
   @Transactional(
       readOnly = true,
       isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
@@ -232,6 +259,11 @@ public class CompraService {
         total);
   }
 
+  /**
+   * @param id identificador do pedido
+   * @return dados do pedido com o nome do fornecedor
+   * @throws RegraNegocioException se o pedido não existir
+   */
   public Map<String, Object> detalhe(int id) {
     acesso.exigir("GESTOR");
     var p =
@@ -243,6 +275,10 @@ public class CompraService {
     return p.getFirst();
   }
 
+  /**
+   * @param id identificador do pedido
+   * @return itens do pedido, com produto e subtotal
+   */
   public List<Map<String, Object>> itens(int id) {
     acesso.exigir("GESTOR");
     return jdbc.queryForList(
@@ -251,6 +287,10 @@ public class CompraService {
         id);
   }
 
+  /**
+   * @param id identificador do pedido
+   * @return mudanças de estado registradas pelo trigger de auditoria, com o responsável
+   */
   public List<Map<String, Object>> auditoria(int id) {
     acesso.exigir("GESTOR");
     return jdbc.queryForList(
@@ -259,12 +299,19 @@ public class CompraService {
         id);
   }
 
+  /**
+   * @return identificador e nome de todos os produtos
+   */
   public List<Map<String, Object>> produtos() {
     acesso.exigir("GESTOR");
     return jdbc.queryForList("SELECT id,nome FROM produto ORDER BY nome,id");
   }
 
-  /** Produtos vinculados a cada fornecedor, com o preço de aquisição cadastrado. */
+  /**
+   * Produtos vinculados a cada fornecedor, com o preço de aquisição cadastrado.
+   *
+   * @return vínculos com produto, fornecedor e preço
+   */
   public List<Map<String, Object>> vinculos() {
     acesso.exigir("GESTOR");
     return jdbc.queryForList(
@@ -272,7 +319,12 @@ public class CompraService {
             + " produto_fornecedor");
   }
 
-  /** Produtos que o fornecedor do pedido pode fornecer. */
+  /**
+   * Produtos que o fornecedor do pedido pode fornecer.
+   *
+   * @param fornecedor identificador do fornecedor
+   * @return produtos vinculados, com o preço de aquisição
+   */
   public List<Map<String, Object>> produtosDoFornecedor(int fornecedor) {
     acesso.exigir("GESTOR");
     return jdbc.queryForList(
@@ -282,6 +334,9 @@ public class CompraService {
         fornecedor);
   }
 
+  /**
+   * @return identificador e nome de todos os fornecedores
+   */
   public List<Map<String, Object>> fornecedores() {
     acesso.exigir("GESTOR");
     return jdbc.queryForList("SELECT id,nome FROM fornecedor ORDER BY nome,id");

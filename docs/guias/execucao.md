@@ -68,7 +68,7 @@ Flyway prepara a estrutura vazia. Para executar com pince_app, aplique também o
 .\mvnw.cmd javadoc:javadoc
 ```
 
-Abra target/reports/apidocs/index.html. O gerador ainda informa contratos sem comentários: gerar o HTML com sucesso não significa documentação completa. Não versione target/.
+Abra target/reports/apidocs/index.html. Todas as classes e os métodos públicos estão documentados. Para conferir a cobertura, execute o `javadoc` do JDK com `-Xdoclint:all -protected`; restam apenas avisos de estilo. Não versione target/.
 
 ## Operação
 

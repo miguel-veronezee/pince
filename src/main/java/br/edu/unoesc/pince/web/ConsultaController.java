@@ -11,22 +11,61 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.util.UriComponentsBuilder;
 
+/**
+ * Rotas da página inicial e da tela de consultas (produtos, fornecedores, movimentações e
+ * categorias).
+ */
 @Controller
 public class ConsultaController {
   private final ConsultaService service;
 
+  /**
+   * @param service serviço de consultas
+   */
   public ConsultaController(ConsultaService service) {
     this.service = service;
   }
 
+  /**
+   * Seção da tela de consultas.
+   *
+   * @param <T> tipo dos registros
+   * @param id identificador da seção na página
+   * @param titulo título exibido
+   * @param pagina registros da página atual
+   * @param erro mensagem de erro da seção, se houver
+   * @param anterior ligação para a página anterior
+   * @param proxima ligação para a próxima página
+   */
   public record Secao<T>(
       String id, String titulo, Pagina<T> pagina, String erro, String anterior, String proxima) {}
 
+  /**
+   * @return template da página inicial
+   */
   @GetMapping("/")
   public String inicio() {
     return "inicio/index";
   }
 
+  /**
+   * Executa as quatro consultas da tela, mantendo os filtros e a paginação de cada seção.
+   *
+   * <p>Se o banco estiver indisponível, a página é exibida com uma mensagem de conexão.
+   *
+   * @param produto busca de produtos
+   * @param estoqueBaixo restringe aos produtos abaixo do mínimo
+   * @param fornecedor busca de fornecedores
+   * @param tipo tipo de movimentação
+   * @param inicio data inicial das movimentações
+   * @param fim data final das movimentações
+   * @param paginaProdutos página de produtos
+   * @param paginaFornecedores página de fornecedores
+   * @param paginaMovimentacoes página de movimentações
+   * @param paginaCategorias página de categorias
+   * @param model modelo da página
+   * @return nome do template
+   */
   @GetMapping("/consultas")
   public String index(
       @RequestParam(defaultValue = "") String produto,

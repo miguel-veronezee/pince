@@ -6,6 +6,7 @@ import java.util.List;
 
 /** Catalogo fechado: nenhum nome de tabela ou coluna vem do navegador. */
 public enum TipoCadastro {
+  /** Categorias de produto. */
   CATEGORIA(
       "categoria",
       "Categorias",
@@ -14,6 +15,7 @@ public enum TipoCadastro {
       "ADMINISTRADOR",
       t("nome", "Nome", 60),
       o("descricao", "Descrição", 255)),
+  /** Unidades de medida (sigla e nome). */
   UNIDADE(
       "unidade_medida",
       "Unidades de medida",
@@ -22,6 +24,7 @@ public enum TipoCadastro {
       "ADMINISTRADOR",
       t("sigla", "Sigla", 10),
       t("nome", "Nome", 50)),
+  /** Posições físicas no almoxarifado. */
   LOCALIZACAO(
       "localizacao",
       "Localizações",
@@ -32,6 +35,7 @@ public enum TipoCadastro {
       t("corredor", "Corredor", 30),
       t("prateleira", "Prateleira", 30),
       t("posicao", "Posição", 30)),
+  /** Setores que recebem materiais, com centro de custo. */
   SETOR(
       "setor",
       "Setores",
@@ -40,6 +44,7 @@ public enum TipoCadastro {
       "ADMINISTRADOR",
       t("nome", "Nome", 100),
       t("centro_custo", "Centro de custo", 10)),
+  /** Estados (unidades federativas). */
   ESTADO(
       "estado",
       "Estados",
@@ -48,6 +53,7 @@ public enum TipoCadastro {
       "ADMINISTRADOR",
       t("nome", "Nome", 50),
       t("sigla", "UF", 2)),
+  /** Cidades, ligadas a um estado. */
   CIDADE(
       "cidade",
       "Cidades",
@@ -56,6 +62,7 @@ public enum TipoCadastro {
       "ADMINISTRADOR",
       t("nome", "Nome", 100),
       fk("id_estado", "Estado", "estado")),
+  /** Bairros, ligados a uma cidade. */
   BAIRRO(
       "bairro",
       "Bairros",
@@ -64,6 +71,7 @@ public enum TipoCadastro {
       "ADMINISTRADOR",
       t("nome", "Nome", 100),
       fk("id_cidade", "Cidade", "cidade")),
+  /** Códigos de endereçamento postal; a chave é o próprio CEP. */
   CEP(
       "cep",
       "CEPs",
@@ -73,6 +81,7 @@ public enum TipoCadastro {
       t("codigo_cep", "CEP sem pontuação", 8),
       t("logradouro", "Logradouro", 120),
       fk("id_bairro", "Bairro", "bairro")),
+  /** Fornecedores de materiais, identificados por CNPJ. */
   FORNECEDOR(
       "fornecedor",
       "Fornecedores",
@@ -82,6 +91,7 @@ public enum TipoCadastro {
       t("cnpj", "CNPJ sem pontuação", 14),
       t("nome", "Nome", 100),
       t("descricao", "Descrição", 500)),
+  /** Telefones de contato dos fornecedores. */
   TELEFONE(
       "telefone_fornecedor",
       "Telefones de fornecedores",
@@ -91,6 +101,7 @@ public enum TipoCadastro {
       fk("id_fornecedor", "Fornecedor", "fornecedor"),
       t("tipo", "Tipo", 20),
       t("numero", "Número", 20)),
+  /** E-mails de contato dos fornecedores. */
   EMAIL(
       "email_fornecedor",
       "E-mails de fornecedores",
@@ -99,6 +110,7 @@ public enum TipoCadastro {
       "OPERADOR",
       fk("id_fornecedor", "Fornecedor", "fornecedor"),
       t("email", "E-mail", 100)),
+  /** Endereços dos fornecedores. */
   ENDERECO(
       "endereco_fornecedor",
       "Endereços de fornecedores",
@@ -109,6 +121,7 @@ public enum TipoCadastro {
       new Campo("codigo_cep", "CEP", Tipo.TEXTO, true, 8, "cep"),
       o("numero", "Número", 20),
       o("complemento", "Complemento", 50)),
+  /** Produtos controlados no estoque, com estoque mínimo e localização padrão. */
   PRODUTO(
       "produto",
       "Produtos",
@@ -122,6 +135,7 @@ public enum TipoCadastro {
       fk("id_categoria", "Categoria", "categoria"),
       fk("id_unidade_medida", "Unidade", "unidade_medida"),
       fk("id_localizacao", "Localização padrão", "localizacao")),
+  /** Lotes de cada produto, com fabricação, vencimento e posição física. */
   LOTE(
       "lote",
       "Lotes",
@@ -134,13 +148,28 @@ public enum TipoCadastro {
       fk("id_produto", "Produto", "produto"),
       fk("id_localizacao", "Localização física", "localizacao"));
 
+  /** Tipo de dado de um campo de formulário. */
   public enum Tipo {
+    /** Texto livre, com tamanho máximo. */
     TEXTO,
+    /** Número inteiro ou identificador de outro cadastro. */
     INTEIRO,
+    /** Quantidade decimal. */
     QUANTIDADE,
+    /** Data sem horário. */
     DATA
   }
 
+  /**
+   * Descrição de um campo de cadastro.
+   *
+   * @param nome nome da coluna no banco
+   * @param rotulo texto exibido ao usuário
+   * @param tipo tipo de dado
+   * @param obrigatorio se o preenchimento é obrigatório
+   * @param limite tamanho máximo, para campos de texto
+   * @param referencia cadastro referenciado, ou {@code null}
+   */
   public record Campo(
       String nome, String rotulo, Tipo tipo, boolean obrigatorio, int limite, String referencia) {}
 
@@ -163,31 +192,53 @@ public enum TipoCadastro {
     this.campos = List.of(campos);
   }
 
+  /**
+   * @return nome da tabela no banco
+   */
   public String getTabela() {
     return tabela;
   }
 
+  /**
+   * @return título exibido ao usuário
+   */
   public String getTitulo() {
     return titulo;
   }
 
+  /**
+   * @return perfil mínimo exigido para operar o cadastro
+   */
   public String getPerfil() {
     return perfil;
   }
 
+  /**
+   * @return {@code true} se os registros podem ser alterados
+   */
   public boolean isEditar() {
     return editar;
   }
 
+  /**
+   * @return {@code true} se os registros podem ser excluídos
+   */
   public boolean isExcluir() {
     return excluir;
   }
 
+  /**
+   * @return campos do formulário, na ordem de exibição
+   */
   public List<Campo> getCampos() {
     return campos;
   }
 
-  /** Agrupamento exibido na página de cadastros. */
+  /**
+   * Agrupamento exibido na página de cadastros.
+   *
+   * @return nome do grupo
+   */
   public String getGrupo() {
     return switch (this) {
       case PRODUTO, LOTE, CATEGORIA, UNIDADE, LOCALIZACAO -> "Estoque";
@@ -197,7 +248,11 @@ public enum TipoCadastro {
     };
   }
 
-  /** Texto curto que explica o cadastro na página inicial de cadastros. */
+  /**
+   * Texto curto que explica o cadastro na página inicial de cadastros.
+   *
+   * @return descrição do cadastro
+   */
   public String getDescricao() {
     return switch (this) {
       case PRODUTO -> "Materiais controlados, mínimo e localização padrão.";
@@ -217,10 +272,20 @@ public enum TipoCadastro {
     };
   }
 
+  /**
+   * @return nome da coluna que identifica o registro
+   */
   public String getChave() {
     return this == CEP ? "codigo_cep" : "id";
   }
 
+  /**
+   * Localiza um cadastro pelo nome da tabela.
+   *
+   * @param nome nome da tabela, como aparece na rota
+   * @return cadastro correspondente
+   * @throws RegraNegocioException se não existir
+   */
   public static TipoCadastro porNome(String nome) {
     return Arrays.stream(values())
         .filter(t -> t.tabela.equals(nome))

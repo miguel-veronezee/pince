@@ -5,8 +5,14 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
+/**
+ * Relatório das saídas de estoque em um período, com responsável e setor de destino.
+ *
+ * <p>Especialização de {@link Relatorio}, construída sobre a view {@code vw_saidas}.
+ */
 @Component
 public final class RelatorioSaidasPeriodo extends Relatorio {
+  /** Define o código, o título e as colunas do relatório. */
   public RelatorioSaidasPeriodo() {
     super(
         "saidas",
@@ -22,6 +28,12 @@ public final class RelatorioSaidasPeriodo extends Relatorio {
             "Valor total (R$)"));
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>Aceita período, produto e setor. A data final é inclusiva: a consulta usa o início do dia
+   * seguinte como limite exclusivo.
+   */
   @Override
   public ConsultaRelatorio preparar(FiltroRelatorio filtro) {
     String sql =

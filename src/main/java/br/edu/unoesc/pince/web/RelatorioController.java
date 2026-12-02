@@ -10,15 +10,37 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Rotas dos relatórios: exibição paginada e exportação em CSV.
+ *
+ * <p>O tipo de relatório é escolhido pelo código; a montagem da consulta é polimórfica (ver
+ * {@link Relatorio}).
+ */
 @Controller
 @RequestMapping("/relatorios")
 public class RelatorioController {
   private final RelatorioService service;
 
+  /**
+   * @param service serviço de relatórios
+   */
   public RelatorioController(RelatorioService service) {
     this.service = service;
   }
 
+  /**
+   * Exibe um relatório na tela. Código desconhecido volta ao relatório de estoque mínimo com aviso;
+   * filtros inválidos geram mensagem e lista vazia.
+   *
+   * @param codigo código do relatório
+   * @param inicio data inicial
+   * @param fim data final
+   * @param produto filtro de produto
+   * @param setor filtro de setor
+   * @param pagina página desejada
+   * @param model modelo da página
+   * @return nome do template
+   */
   @GetMapping
   public String pagina(
       @RequestParam(defaultValue = "estoque-minimo") String codigo,
@@ -58,6 +80,16 @@ public class RelatorioController {
     return "relatorio/index";
   }
 
+  /**
+   * Exporta o relatório em CSV (UTF-8).
+   *
+   * @param codigo código do relatório
+   * @param inicio data inicial
+   * @param fim data final
+   * @param produto filtro de produto
+   * @param setor filtro de setor
+   * @return arquivo para download
+   */
   @GetMapping("/csv")
   public ResponseEntity<byte[]> csv(
       @RequestParam String codigo,

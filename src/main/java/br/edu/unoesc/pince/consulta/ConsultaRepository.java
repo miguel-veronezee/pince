@@ -13,20 +13,42 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Leitura paginada das consultas da tela inicial.
+ *
+ * <p>As consultas executam em transação somente leitura com isolamento {@code REPEATABLE_READ},
+ * de modo que a contagem total e a página lida enxerguem os mesmos dados. Os valores informados
+ * pelo usuário são sempre enviados como parâmetros JDBC.
+ */
 @Repository
 @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 public class ConsultaRepository {
   private final JdbcTemplate jdbc;
 
+  /**
+   * @param dataSource fonte de dados; as consultas têm limite de 5 segundos
+   */
   public ConsultaRepository(DataSource dataSource) {
     jdbc = new JdbcTemplate(dataSource);
     jdbc.setQueryTimeout(5);
   }
 
+  /**
+   * @return nome do banco atual
+   */
   public String nomeBanco() {
     return jdbc.queryForObject("SELECT current_database()", String.class);
   }
 
+  /**
+   * Busca produtos por nome ou código de barras.
+   *
+   * @param busca termo já normalizado
+   * @param estoqueBaixo restringe aos produtos abaixo do mínimo
+   * @param numero página desejada (ajustada ao intervalo existente)
+   * @param tamanho registros por página (1 a 100)
+   * @return página de produtos
+   */
   public Pagina<Produto> produtos(String busca, boolean estoqueBaixo, long numero, int tamanho) {
     String from =
         """
@@ -53,6 +75,14 @@ public class ConsultaRepository {
                 rs.getString("sigla")));
   }
 
+  /**
+   * Busca fornecedores por nome ou CNPJ.
+   *
+   * @param busca termo já normalizado
+   * @param numero página desejada
+   * @param tamanho registros por página (1 a 100)
+   * @return página de fornecedores
+   */
   public Pagina<Fornecedor> fornecedores(String busca, long numero, int tamanho) {
     return paginar(
         "id, nome, cnpj",
@@ -64,6 +94,16 @@ public class ConsultaRepository {
         (rs, n) -> new Fornecedor(rs.getInt("id"), rs.getString("nome"), rs.getString("cnpj")));
   }
 
+  /**
+   * Lista movimentações, da mais recente para a mais antiga.
+   *
+   * @param tipo {@code E}, {@code S} ou vazio para todas
+   * @param inicio data inicial inclusiva, ou {@code null}
+   * @param fim data final inclusiva, ou {@code null}
+   * @param numero página desejada
+   * @param tamanho registros por página (1 a 100)
+   * @return página de movimentações
+   */
   public Pagina<Movimentacao> movimentacoes(
       String tipo, LocalDate inicio, LocalDate fim, long numero, int tamanho) {
     String from =
@@ -105,6 +145,11 @@ public class ConsultaRepository {
                 rs.getString("setor")));
   }
 
+  /**
+   * @param numero página desejada
+   * @param tamanho registros por página (1 a 100)
+   * @return página de categorias
+   */
   public Pagina<Categoria> categorias(long numero, int tamanho) {
     return paginar(
         "id, nome, descricao",
@@ -143,6 +188,7 @@ public class ConsultaRepository {
     return new Pagina<>(registros, atual, tamanho, total);
   }
 
+  /** Prepara o termo para {@code ILIKE}, escapando {@code %}, {@code _} e o próprio caractere de escape. */
   private String termo(String texto) {
     return "%" + texto.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
   }

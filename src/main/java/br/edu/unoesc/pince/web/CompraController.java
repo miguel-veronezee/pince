@@ -9,6 +9,11 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Rotas web dos pedidos de compra: criação, itens, confirmação, cancelamento e recebimento.
+ *
+ * <p>As regras e transições de estado ficam em {@link CompraService}.
+ */
 @Controller
 @RequestMapping("/pedidos")
 public class CompraController {
@@ -16,12 +21,24 @@ public class CompraController {
   private final EstoqueService estoque;
   private final Formato fmt;
 
+  /**
+   * @param compras serviço de pedidos
+   * @param estoque serviço de estoque, usado para listar lotes e setores
+   * @param fmt formatador de números dos campos de formulário
+   */
   public CompraController(CompraService compras, EstoqueService estoque, Formato fmt) {
     this.compras = compras;
     this.estoque = estoque;
     this.fmt = fmt;
   }
 
+  /**
+   * Lista os pedidos e prepara o formulário de novo pedido.
+   *
+   * @param pagina página desejada
+   * @param model modelo da página
+   * @return nome do template
+   */
   @GetMapping
   public String lista(@RequestParam(defaultValue = "1") long pagina, Model model) {
     model.addAttribute("pagina", compras.listar(pagina));
@@ -37,6 +54,16 @@ public class CompraController {
     return "compra/lista";
   }
 
+  /**
+   * Cria um pedido com seu primeiro item.
+   *
+   * @param fornecedor fornecedor do pedido
+   * @param produto produto do primeiro item
+   * @param quantidade quantidade pedida
+   * @param preco preço unitário
+   * @param flash mensagem de confirmação
+   * @return redirecionamento para o detalhe do pedido
+   */
   @PostMapping
   public String criar(
       @RequestParam int fornecedor,
@@ -50,6 +77,13 @@ public class CompraController {
     return "redirect:/pedidos/" + id;
   }
 
+  /**
+   * Exibe o pedido com itens, total, auditoria e formulário de recebimento.
+   *
+   * @param id identificador do pedido
+   * @param model modelo da página
+   * @return nome do template
+   */
   @GetMapping("/{id}")
   public String detalhe(@PathVariable int id, Model model) {
     var pedido = compras.detalhe(id);
@@ -80,6 +114,17 @@ public class CompraController {
     return "compra/detalhe";
   }
 
+  /**
+   * Adiciona um item ou altera um item existente.
+   *
+   * @param id identificador do pedido
+   * @param item item a alterar; ausente para adicionar
+   * @param produto produto do item
+   * @param quantidade quantidade pedida
+   * @param preco preço unitário
+   * @param flash mensagem de confirmação
+   * @return redirecionamento para o detalhe do pedido
+   */
   @PostMapping("/{id}/itens")
   public String item(
       @PathVariable int id,
@@ -93,6 +138,14 @@ public class CompraController {
     return "redirect:/pedidos/" + id;
   }
 
+  /**
+   * Remove um item do pedido.
+   *
+   * @param id identificador do pedido
+   * @param item item removido
+   * @param flash mensagem de confirmação
+   * @return redirecionamento para o detalhe do pedido
+   */
   @PostMapping("/{id}/itens/excluir")
   public String excluir(
       @PathVariable int id, @RequestParam int item, RedirectAttributes flash) {
@@ -101,6 +154,14 @@ public class CompraController {
     return "redirect:/pedidos/" + id;
   }
 
+  /**
+   * Confirma ou cancela o pedido.
+   *
+   * @param id identificador do pedido
+   * @param acao {@code confirmar} ou {@code cancelar}
+   * @param flash mensagem de confirmação
+   * @return redirecionamento para o detalhe do pedido
+   */
   @PostMapping("/{id}/status")
   public String status(
       @PathVariable int id, @RequestParam String acao, RedirectAttributes flash) {
@@ -113,6 +174,18 @@ public class CompraController {
     return "redirect:/pedidos/" + id;
   }
 
+  /**
+   * Registra o recebimento, total ou parcial, de um item.
+   *
+   * @param id identificador do pedido
+   * @param item item recebido
+   * @param lote lote que recebe a quantidade
+   * @param setor setor responsável pelo recebimento
+   * @param quantidade quantidade recebida
+   * @param chave chave de idempotência: reenvio do mesmo formulário não duplica o lançamento
+   * @param flash mensagem de confirmação
+   * @return redirecionamento para o detalhe do pedido
+   */
   @PostMapping("/{id}/receber")
   public String receber(
       @PathVariable int id,

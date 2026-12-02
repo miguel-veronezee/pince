@@ -15,8 +15,18 @@ public class ConfiguracaoService {
   private final JdbcTemplate jdbc;
   private final Acesso acesso;
 
+  /**
+   * Preferências de aparência de um usuário.
+   *
+   * @param tema {@code claro} ou {@code escuro}
+   * @param densidade {@code confortavel} ou {@code compacta}
+   */
   public record Preferencias(String tema, String densidade) {}
 
+  /**
+   * @param ds fonte de dados
+   * @param acesso verificador do perfil do usuário autenticado
+   */
   public ConfiguracaoService(DataSource ds, Acesso acesso) {
     this.jdbc = new JdbcTemplate(ds);
     this.acesso = acesso;

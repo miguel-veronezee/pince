@@ -12,15 +12,29 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ConfiguracaoController {
   private final ConfiguracaoService configuracoes;
 
+  /**
+   * @param configuracoes serviço de preferências e configuração da organização
+   */
   public ConfiguracaoController(ConfiguracaoService configuracoes) {
     this.configuracoes = configuracoes;
   }
 
+  /**
+   * @return template da página de configurações
+   */
   @GetMapping("/configuracoes")
   public String pagina() {
     return "configuracao/index";
   }
 
+  /**
+   * Salva o tema e a densidade do usuário atual.
+   *
+   * @param tema tema visual
+   * @param densidade densidade da interface
+   * @param flash mensagem de confirmação
+   * @return redirecionamento para a página de configurações
+   */
   @PostMapping("/configuracoes/preferencias")
   public String pessoais(
       @RequestParam String tema, @RequestParam String densidade, RedirectAttributes flash) {
@@ -29,6 +43,13 @@ public class ConfiguracaoController {
     return "redirect:/configuracoes";
   }
 
+  /**
+   * Altera o nome da organização exibido no sistema (somente administrador).
+   *
+   * @param nome novo nome
+   * @param flash mensagem de confirmação
+   * @return redirecionamento para a página de configurações
+   */
   @PostMapping("/configuracoes/organizacao")
   public String organizacao(@RequestParam String nome, RedirectAttributes flash) {
     configuracoes.salvarOrganizacao(nome);

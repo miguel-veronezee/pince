@@ -16,6 +16,10 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+/**
+ * Configuração do Spring Security: codificador de senhas BCrypt, carga de usuários do banco e
+ * cadeia de filtros com as regras de acesso por rota.
+ */
 @Configuration
 public class SegurancaConfig {
   @Bean

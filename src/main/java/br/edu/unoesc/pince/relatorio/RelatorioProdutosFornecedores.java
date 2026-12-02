@@ -4,8 +4,15 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
+/**
+ * Relatório que relaciona cada produto aos fornecedores que o oferecem.
+ *
+ * <p>Especialização de {@link Relatorio}: usa a view {@code vw_produtos_fornecedores} e agrega
+ * os telefones de cada fornecedor em uma única coluna.
+ */
 @Component
 public final class RelatorioProdutosFornecedores extends Relatorio {
+  /** Define o código, o título e as colunas do relatório. */
   public RelatorioProdutosFornecedores() {
     super(
         "fornecimento",
@@ -13,6 +20,11 @@ public final class RelatorioProdutosFornecedores extends Relatorio {
         List.of("Código", "Produto", "Categoria", "Fornecedor", "Telefones", "Preço (R$)"));
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>Aceita apenas o filtro de produto; os demais campos do filtro são ignorados.
+   */
   @Override
   public ConsultaRelatorio preparar(FiltroRelatorio filtro) {
     String sql =

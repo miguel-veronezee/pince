@@ -8,16 +8,29 @@ import java.util.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Casos de uso dos cadastros descritos por {@link TipoCadastro}.
+ *
+ * <p>Cada operação confere o perfil exigido pelo tipo de cadastro antes de validar os campos e
+ * delegar a gravação ao {@link CadastroRepository}.
+ */
 @Service
 public class CadastroService {
   private final CadastroRepository repo;
   private final Acesso acesso;
 
+  /**
+   * @param repo acesso ao banco
+   * @param acesso verificador do perfil do usuário autenticado
+   */
   public CadastroService(CadastroRepository repo, Acesso acesso) {
     this.repo = repo;
     this.acesso = acesso;
   }
 
+  /**
+   * @return cadastros que o usuário autenticado pode abrir (todos, para o administrador)
+   */
   public List<TipoCadastro> permitidos() {
     var u = acesso.atual();
     return Arrays.stream(TipoCadastro.values())
@@ -25,6 +38,14 @@ public class CadastroService {
         .toList();
   }
 
+  /**
+   * Lista os registros de um cadastro com paginação.
+   *
+   * @param tipo cadastro consultado
+   * @param pagina página desejada
+   * @return página de registros
+   * @throws org.springframework.security.access.AccessDeniedException se o perfil não permitir
+   */
   @Transactional(
       readOnly = true,
       isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
@@ -33,11 +54,25 @@ public class CadastroService {
     return repo.listar(tipo, pagina);
   }
 
+  /**
+   * Busca um registro para edição.
+   *
+   * @param tipo cadastro consultado
+   * @param id chave do registro, em texto
+   * @return colunas do registro
+   * @throws RegraNegocioException se o código for inválido ou o registro não existir
+   */
   public Map<String, Object> buscar(TipoCadastro tipo, String id) {
     acesso.exigir(tipo.getPerfil());
     return repo.buscar(tipo, chave(tipo, id), false);
   }
 
+  /**
+   * Carrega as opções das listas de seleção dos campos que referenciam outros cadastros.
+   *
+   * @param tipo cadastro cujo formulário será exibido
+   * @return opções ({@code id} e {@code nome}) por nome de campo
+   */
   public Map<String, List<Map<String, Object>>> opcoes(TipoCadastro tipo) {
     acesso.exigir(tipo.getPerfil());
     var opcoes = new LinkedHashMap<String, List<Map<String, Object>>>();
@@ -49,6 +84,13 @@ public class CadastroService {
   /**
    * Nomes legíveis das referências de cada campo, indexados pelo código em texto, para exibir
    * "Papelaria" em vez de "1" nas listagens.
+   */
+  /**
+   * Nomes legíveis das referências de cada campo, indexados pelo código em texto, para exibir
+   * "Papelaria" em vez de "1" nas listagens.
+   *
+   * @param tipo cadastro exibido
+   * @return nomes por campo e por código
    */
   public Map<String, Map<String, Object>> nomesReferencias(TipoCadastro tipo) {
     var nomes = new LinkedHashMap<String, Map<String, Object>>();
@@ -62,6 +104,14 @@ public class CadastroService {
     return nomes;
   }
 
+  /**
+   * Valida e grava um registro novo ou alterado.
+   *
+   * @param tipo cadastro alterado
+   * @param id chave do registro; vazio para inclusão
+   * @param formulario valores enviados pelo formulário
+   * @throws RegraNegocioException se o cadastro não permitir a operação ou se algum campo for inválido
+   */
   @Transactional
   public void salvar(TipoCadastro tipo, String id, Map<String, String> formulario) {
     acesso.exigir(tipo.getPerfil());
@@ -133,6 +183,13 @@ public class CadastroService {
     repo.salvar(tipo, chave, valores);
   }
 
+  /**
+   * Exclui um registro, se o cadastro permitir exclusão.
+   *
+   * @param tipo cadastro alterado
+   * @param id chave do registro
+   * @throws RegraNegocioException se a exclusão não for permitida ou o registro não existir
+   */
   @Transactional
   public void excluir(TipoCadastro tipo, String id) {
     acesso.exigir(tipo.getPerfil());
@@ -149,6 +206,13 @@ public class CadastroService {
     }
   }
 
+  /**
+   * Valida um CNPJ de 14 caracteres (inclusive o formato alfanumérico), sem pontuação, conferindo
+   * os dois dígitos verificadores.
+   *
+   * @param cnpj CNPJ em maiúsculas e sem máscara
+   * @throws RegraNegocioException se o formato ou os dígitos verificadores forem inválidos
+   */
   public static void validarCnpj(String cnpj) {
     if (!cnpj.matches("[A-Z0-9]{12}[0-9]{2}") || cnpj.matches("(.)\\1{13}"))
       throw new RegraNegocioException("CNPJ inválido. Use 14 caracteres sem pontuação.");
