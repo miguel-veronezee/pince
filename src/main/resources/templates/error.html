@@ -1,0 +1,26 @@
+<!doctype html>
+<html
+  lang="pt-BR"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-tema=${preferencias?.tema ?: 'claro'},data-densidade=${preferencias?.densidade ?: 'confortavel'}"
+>
+  <head th:replace="~{fragmentos/layout :: head('Página indisponível')}"></head>
+  <body>
+    <main>
+      <nav th:replace="~{fragmentos/layout :: nav}"></nav>
+      <section class="painel painel-erro">
+        <h1
+          th:text="${status == 404 ? 'Página não encontrada' : (status == 403 ? 'Acesso não permitido' : 'Algo deu errado')}"
+        >
+          Algo deu errado
+        </h1>
+        <p
+          th:text="${status == 404 ? 'O endereço acessado não existe ou foi removido.' : (status == 403 ? 'Seu perfil não tem permissão para esta página. Fale com o administrador.' : 'Não foi possível concluir a solicitação. Tente novamente em instantes.')}"
+        ></p>
+        <div class="acoes">
+          <a class="button" th:href="@{/}">Ir para o início</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

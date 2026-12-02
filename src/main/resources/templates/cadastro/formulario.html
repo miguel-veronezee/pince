@@ -4,38 +4,66 @@
   xmlns:th="http://www.thymeleaf.org"
   th:attr="data-tema=${preferencias.tema},data-densidade=${preferencias.densidade}"
 >
-  <head
-    th:replace="~{fragmentos/layout :: head('Formulário de cadastro')}"
-  ></head>
+  <head th:replace="~{fragmentos/layout :: head(${tipo.titulo})}"></head>
   <body>
     <main>
       <nav th:replace="~{fragmentos/layout :: nav}"></nav>
-      <h1 th:text="${tipo.titulo}"></h1>
-      <form method="post" th:action="@{/cadastros/{nome}(nome=${tipo.tabela})}">
+      <p class="trilha">
+        <a th:href="@{/cadastros}">Cadastros</a> /
+        <a
+          th:href="@{/cadastros/{nome}(nome=${tipo.tabela})}"
+          th:text="${tipo.titulo}"
+        ></a>
+      </p>
+      <header class="page-intro">
+        <h1
+          th:text="${(id == null ? 'Novo registro' : 'Editar registro ' + id) + ' · ' + tipo.titulo}"
+        ></h1>
+        <p>Campos marcados com * são obrigatórios.</p>
+      </header>
+      <form
+        class="editor-panel"
+        method="post"
+        th:action="@{/cadastros/{nome}(nome=${tipo.tabela})}"
+      >
         <input th:if="${id != null}" type="hidden" name="id" th:value="${id}" />
-        <div th:each="c:${tipo.campos}">
-          <label
+        <div class="campos">
+          <label th:each="c:${tipo.campos}" th:for="${'campo-' + c.nome}"
             ><span
-              th:text="${c.rotulo+(c.obrigatorio?' *':' (opcional)')}"
+              th:text="${c.rotulo + (c.obrigatorio ? ' *' : ' (opcional)')}"
             ></span>
-            <select th:if="${c.referencia != null}" th:name="${c.nome}">
+            <select
+              th:if="${c.referencia != null}"
+              th:id="${'campo-' + c.nome}"
+              th:name="${c.nome}"
+              th:required="${c.obrigatorio}"
+            >
               <option value="">Selecione</option>
               <option
                 th:each="o:${opcoes[c.nome]}"
                 th:value="${o.id}"
-                th:text="${o.id+' - '+o.nome}"
+                th:text="${o.nome}"
                 th:selected="${#strings.toString(o.id)==#strings.toString(valores[c.nome])}"
               ></option>
             </select>
             <input
               th:unless="${c.referencia != null}"
+              th:id="${'campo-' + c.nome}"
               th:name="${c.nome}"
               th:type="${c.tipo.name()=='DATA'?'date':'text'}"
-              th:value="${valores[c.nome]}"
+              th:attr="inputmode=${c.tipo.name()=='QUANTIDADE' ? 'decimal' : null},maxlength=${c.limite > 0 ? c.limite : null},placeholder=${c.tipo.name()=='QUANTIDADE' ? 'Ex.: 10 ou 2,5' : null}"
+              th:required="${c.obrigatorio}"
+              th:value="${c.tipo.name()=='QUANTIDADE' ? @fmt.campo(valores[c.nome]) : valores[c.nome]}"
           /></label>
         </div>
-        <button>Salvar</button>
-        <a th:href="@{/cadastros/{nome}(nome=${tipo.tabela})}">Cancelar</a>
+        <div class="form-actions">
+          <button class="gold">Salvar</button>
+          <a
+            class="button secondary"
+            th:href="@{/cadastros/{nome}(nome=${tipo.tabela})}"
+            >Cancelar</a
+          >
+        </div>
       </form>
     </main>
   </body>

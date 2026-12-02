@@ -187,6 +187,36 @@ public enum TipoCadastro {
     return campos;
   }
 
+  /** Agrupamento exibido na página de cadastros. */
+  public String getGrupo() {
+    return switch (this) {
+      case PRODUTO, LOTE, CATEGORIA, UNIDADE, LOCALIZACAO -> "Estoque";
+      case FORNECEDOR, TELEFONE, EMAIL, ENDERECO -> "Fornecedores";
+      case SETOR -> "Organização";
+      case ESTADO, CIDADE, BAIRRO, CEP -> "Endereços";
+    };
+  }
+
+  /** Texto curto que explica o cadastro na página inicial de cadastros. */
+  public String getDescricao() {
+    return switch (this) {
+      case PRODUTO -> "Materiais controlados, mínimo e localização padrão.";
+      case LOTE -> "Lotes de cada produto, validade e posição física.";
+      case CATEGORIA -> "Agrupamentos usados em consultas e relatórios.";
+      case UNIDADE -> "Unidades de medida como pacote, litro ou metro.";
+      case LOCALIZACAO -> "Galpão, corredor, prateleira e posição.";
+      case FORNECEDOR -> "Empresas que fornecem os materiais.";
+      case TELEFONE -> "Telefones de contato dos fornecedores.";
+      case EMAIL -> "E-mails de contato dos fornecedores.";
+      case ENDERECO -> "Endereços dos fornecedores.";
+      case SETOR -> "Setores que recebem materiais e seus centros de custo.";
+      case ESTADO -> "Unidades federativas.";
+      case CIDADE -> "Cidades de cada estado.";
+      case BAIRRO -> "Bairros de cada cidade.";
+      case CEP -> "CEPs e logradouros.";
+    };
+  }
+
   public String getChave() {
     return this == CEP ? "codigo_cep" : "id";
   }

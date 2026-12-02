@@ -1252,3 +1252,232 @@ html[data-tema="escuro"] :is(button, .button):not(.secondary):not(.logout) {
   background: #dfb764;
   color: #192d3c;
 }
+
+/* ===== Componentes compartilhados das telas operacionais ===== */
+.page-intro {
+  margin: 0 0 22px;
+}
+.page-intro h1 {
+  margin: 0 0 6px;
+}
+.page-intro p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 70ch;
+}
+.page-intro.com-acao {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.trilha {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 16px 18px;
+}
+.campos label {
+  margin: 0;
+  min-width: 0;
+}
+.campos label.largo {
+  grid-column: span 2;
+}
+.campos :is(input, select) {
+  width: 100%;
+}
+.campos label:has(input[type="checkbox"]) {
+  align-self: end;
+  min-height: 42px;
+}
+.editor-panel .form-actions {
+  flex-wrap: wrap;
+}
+.editor-panel.filtros {
+  padding-block: 18px;
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.acoes-linha {
+  white-space: nowrap;
+}
+.acoes-linha > * + * {
+  margin-left: 6px;
+}
+button.pequeno,
+.button.pequeno {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+button.secondary,
+.button.secondary,
+.button.secondary:visited {
+  background: transparent;
+  color: var(--primary);
+  border: 1px solid var(--border);
+}
+button.secondary:hover,
+.button.secondary:hover {
+  background: var(--soft);
+  color: var(--primary);
+}
+button.perigo,
+html[data-tema="escuro"] button.perigo {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+}
+button.perigo:hover {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
+}
+html[data-tema="escuro"] button.secondary {
+  background: transparent;
+  color: var(--primary);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.mensagem {
+  border-radius: 8px;
+  margin: 0 0 22px;
+}
+.mensagem-erro {
+  border-left-color: var(--danger);
+  color: var(--danger);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+}
+.mensagem-erro:focus {
+  outline: none;
+}
+.table-panel {
+  margin: 0 0 22px;
+}
+.table-footer.topo {
+  border-top: 0;
+  border-bottom: 1px solid var(--border);
+}
+tfoot td {
+  font-weight: 650;
+  border-top: 2px solid var(--border);
+  border-bottom: 0;
+}
+th.number {
+  text-align: right;
+}
+.paginacao {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin: 8px 0 24px;
+}
+.lista-lotes {
+  margin: 0;
+  padding-left: 16px;
+}
+.lista-lotes li + li {
+  margin-top: 4px;
+}
+.grupo-cadastros {
+  margin: 0 0 8px;
+}
+.grupo-cadastros > h2,
+.secao-titulo {
+  margin: 0 0 12px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.grupo-cadastros .cards {
+  margin-top: 0;
+}
+.perfis .summary-card {
+  align-items: flex-start;
+}
+.perfis .titulo-perfil {
+  font-size: 15px;
+  font-weight: 650;
+}
+.perfis .summary-card span {
+  margin-top: 4px;
+  font-size: 12px;
+}
+.perfis {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.editor-panel.usuario .panel-top h2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+.painel-erro {
+  max-width: 640px;
+  margin: 10px 0 30px;
+}
+.painel-erro h1 {
+  margin-top: 0;
+}
+html[data-tema="escuro"] .badge {
+  background: #2f4a37;
+  color: #cfe8d5;
+}
+html[data-tema="escuro"] .badge.low {
+  background: #4d3f1f;
+  color: #f1d9a3;
+}
+html[data-tema="escuro"] .badge.empty {
+  background: #4f2c25;
+  color: #f6c4b8;
+}
+
+/* Menu: em telas médias os itens quebram linha em vez de ficarem escondidos. */
+@media (max-width: 1150px) {
+  .navlinks {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 900px) {
+  .navlinks {
+    overflow-x: visible;
+  }
+}
+@media (max-width: 600px) {
+  .campos label.largo {
+    grid-column: auto;
+  }
+  .perfis {
+    grid-template-columns: 1fr;
+  }
+  .acoes-linha {
+    white-space: normal;
+  }
+  .acoes-linha > * + * {
+    margin: 6px 0 0;
+  }
+}
+.campos input[type="checkbox"] {
+  width: auto;
+  min-height: auto;
+  margin: 0 8px 0 0;
+}
+.campos label:has(input[type="checkbox"]) {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+}

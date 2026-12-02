@@ -3,7 +3,6 @@ package br.edu.unoesc.pince.cadastro;
 import br.edu.unoesc.pince.Pagina;
 import br.edu.unoesc.pince.dominio.*;
 import br.edu.unoesc.pince.seguranca.Acesso;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import org.springframework.stereotype.Service;
@@ -47,6 +46,22 @@ public class CadastroService {
     return opcoes;
   }
 
+  /**
+   * Nomes legíveis das referências de cada campo, indexados pelo código em texto, para exibir
+   * "Papelaria" em vez de "1" nas listagens.
+   */
+  public Map<String, Map<String, Object>> nomesReferencias(TipoCadastro tipo) {
+    var nomes = new LinkedHashMap<String, Map<String, Object>>();
+    opcoes(tipo)
+        .forEach(
+            (campo, lista) -> {
+              var porId = new HashMap<String, Object>();
+              lista.forEach(o -> porId.put(String.valueOf(o.get("id")), o.get("nome")));
+              nomes.put(campo, porId);
+            });
+    return nomes;
+  }
+
   @Transactional
   public void salvar(TipoCadastro tipo, String id, Map<String, String> formulario) {
     acesso.exigir(tipo.getPerfil());
@@ -66,7 +81,9 @@ public class CadastroService {
               switch (campo.tipo()) {
                 case TEXTO -> Validacao.texto(texto, campo.rotulo(), campo.limite());
                 case INTEIRO -> Validacao.identificador(Integer.valueOf(texto), campo.rotulo());
-                case QUANTIDADE -> Validacao.quantidade(new BigDecimal(texto), true);
+                case QUANTIDADE ->
+                    Validacao.decimal(
+                        Validacao.numero(texto, campo.rotulo()), campo.rotulo(), 14, 3, true);
                 case DATA -> LocalDate.parse(texto);
               };
         } catch (IllegalArgumentException | java.time.format.DateTimeParseException ex) {
@@ -91,6 +108,12 @@ public class CadastroService {
       validarCnpj(cnpj);
       valores.put("cnpj", cnpj);
     }
+    if (tipo == TipoCadastro.LOTE
+        && valores.get("data_fabricacao") instanceof LocalDate fabricacao
+        && valores.get("data_de_vencimento") instanceof LocalDate vencimento
+        && fabricacao.isAfter(vencimento))
+      throw new RegraNegocioException(
+          "A data de vencimento não pode ser anterior à data de fabricação.");
     if (tipo == TipoCadastro.LOTE)
       Validacao.periodo(
           (LocalDate) valores.get("data_fabricacao"),

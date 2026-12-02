@@ -8,58 +8,111 @@
   <body>
     <main>
       <nav th:replace="~{fragmentos/layout :: nav}"></nav>
-      <h1>Disponibilidade e localização</h1>
-      <form method="get" th:action="@{/disponibilidade}">
-        <label>Produto <input name="busca" th:value="${busca}" /></label
-        ><label
-          ><input
-            type="checkbox"
-            name="semEstoque"
-            value="true"
-            th:checked="${semEstoque}"
-          />Somente produtos sem estoque</label
-        ><button>Consultar</button>
+      <header class="page-intro">
+        <h1>Disponibilidade e localização</h1>
+        <p>Saldo de cada produto e onde estão os seus lotes.</p>
+      </header>
+      <form class="editor-panel filtros" method="get" th:action="@{/disponibilidade}">
+        <div class="campos">
+          <label for="d-busca" class="largo"
+            >Produto
+            <input
+              id="d-busca"
+              name="busca"
+              type="search"
+              placeholder="Nome do produto"
+              th:value="${busca}"
+          /></label>
+          <label for="d-sem"
+            ><input
+              id="d-sem"
+              type="checkbox"
+              name="semEstoque"
+              value="true"
+              th:checked="${semEstoque}"
+            />Somente produtos sem estoque</label
+          >
+        </div>
+        <div class="form-actions">
+          <button>Consultar</button>
+          <a class="button secondary" th:href="@{/disponibilidade}">Limpar</a>
+        </div>
       </form>
-      <p
-        th:text="${pagina.totalRegistros+' registros - página '+pagina.numero+' de '+pagina.totalPaginas()}"
-      ></p>
-      <div class="tabela">
-        <table>
-          <thead>
-            <tr>
-              <th>Código</th>
-              <th>Produto</th>
-              <th>Saldo</th>
-              <th>Mínimo</th>
-              <th>Localização padrão</th>
-              <th>Lotes e localizações efetivas</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr th:each="p:${pagina.registros}">
-              <td th:text="${p.id}"></td>
-              <td th:text="${p.nome}"></td>
-              <td th:text="${p.estoque_atual}"></td>
-              <td th:text="${p.estoque_minimo}"></td>
-              <td th:text="${p.localizacao}"></td>
-              <td th:text="${p.lotes ?: 'Sem lotes'}"></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p th:if="${#lists.isEmpty(pagina.registros)}">
-        Nenhum produto encontrado.
-      </p>
-      <a
-        th:if="${pagina.temAnterior()}"
-        th:href="@{/disponibilidade(busca=${busca},semEstoque=${semEstoque},pagina=${pagina.numero-1})}"
-        >Anterior</a
+      <section class="table-panel">
+        <p
+          class="table-footer topo"
+          th:text="${pagina.totalRegistros + (pagina.totalRegistros == 1 ? ' produto' : ' produtos') + ' · página ' + pagina.numero + ' de ' + pagina.totalPaginas()}"
+        ></p>
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Produto</th>
+                <th class="number">Saldo</th>
+                <th class="number">Mínimo</th>
+                <th>Situação</th>
+                <th>Localização padrão</th>
+                <th>Lotes e localizações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="p:${pagina.registros}">
+                <td th:text="${p.id}"></td>
+                <td th:text="${p.nome}"></td>
+                <td class="number" th:text="${@fmt.quantidade(p.estoque_atual)}"></td>
+                <td class="number" th:text="${@fmt.quantidade(p.estoque_minimo)}"></td>
+                <td>
+                  <span
+                    th:if="${p.estoque_atual.signum() == 0}"
+                    class="badge empty"
+                    >Sem estoque</span
+                  >
+                  <span
+                    th:if="${p.estoque_atual.signum() > 0 and p.estoque_atual.compareTo(p.estoque_minimo) < 0}"
+                    class="badge low"
+                    >Abaixo do mínimo</span
+                  >
+                  <span
+                    th:if="${p.estoque_atual.compareTo(p.estoque_minimo) >= 0 and p.estoque_atual.signum() > 0}"
+                    class="badge"
+                    >Regular</span
+                  >
+                </td>
+                <td th:text="${p.localizacao}"></td>
+                <td>
+                  <span th:if="${p.lotes == null}" class="muted">Sem lotes</span>
+                  <ul class="lista-lotes" th:if="${p.lotes != null}">
+                    <li
+                      th:each="loteTexto : ${#strings.arraySplit(p.lotes, '|')}"
+                      th:text="${loteTexto}"
+                    ></li>
+                  </ul>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="empty-state" th:if="${#lists.isEmpty(pagina.registros)}">
+          Nenhum produto encontrado.
+        </p>
+      </section>
+      <nav
+        class="paginacao"
+        aria-label="Paginação"
+        th:if="${pagina.temAnterior() or pagina.temProxima()}"
       >
-      <a
-        th:if="${pagina.temProxima()}"
-        th:href="@{/disponibilidade(busca=${busca},semEstoque=${semEstoque},pagina=${pagina.numero+1})}"
-        >Próxima</a
-      >
+        <a
+          th:if="${pagina.temAnterior()}"
+          th:href="@{/disponibilidade(busca=${busca},semEstoque=${semEstoque},pagina=${pagina.numero-1})}"
+          >← Anterior</a
+        >
+        <a
+          th:if="${pagina.temProxima()}"
+          th:href="@{/disponibilidade(busca=${busca},semEstoque=${semEstoque},pagina=${pagina.numero+1})}"
+          >Próxima →</a
+        >
+      </nav>
     </main>
   </body>
 </html>

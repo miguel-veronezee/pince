@@ -8,18 +8,43 @@
   <body>
     <main>
       <nav th:replace="~{fragmentos/layout :: nav}"></nav>
-      <h1>Custos iniciais pendentes</h1>
-      <p>Informe o custo inicial. Essa definição não pode ser alterada.</p>
-      <fieldset th:each="l:${lotes}">
-        <legend th:text="${l.nome+' / lote '+l.numero_lote}"></legend>
-        <p th:text="${'Saldo: '+l.quantidade}"></p>
-        <form method="post" th:action="@{/custos-iniciais}">
-          <input type="hidden" name="lote" th:value="${l.id}" /><label
-            >Custo unitário inicial (R$) <input name="custo" /></label
-          ><button>Confirmar custo inicial</button>
-        </form>
-      </fieldset>
-      <p th:if="${#lists.isEmpty(lotes)}">Nenhum custo pendente.</p>
+      <header class="page-intro">
+        <h1>Custos iniciais pendentes</h1>
+        <p>
+          Lotes antigos sem custo não podem ser movimentados. Informe o custo
+          unitário inicial; essa definição não pode ser alterada depois.
+        </p>
+      </header>
+      <form
+        class="editor-panel"
+        th:each="l:${lotes}"
+        method="post"
+        th:action="@{/custos-iniciais}"
+        data-confirmar="Confirmar este custo inicial? Ele não poderá ser alterado depois."
+      >
+        <div class="panel-top">
+          <h2 th:text="${l.nome + ' · lote ' + l.numero_lote}"></h2>
+          <small th:text="${'Saldo: ' + @fmt.quantidade(l.quantidade)}"></small>
+        </div>
+        <input type="hidden" name="lote" th:value="${l.id}" />
+        <div class="campos">
+          <label th:for="${'custo-' + l.id}"
+            >Custo unitário inicial (R$) *
+            <input
+              th:id="${'custo-' + l.id}"
+              name="custo"
+              inputmode="decimal"
+              placeholder="Ex.: 12,50"
+              required
+          /></label>
+        </div>
+        <div class="form-actions">
+          <button class="gold">Confirmar custo inicial</button>
+        </div>
+      </form>
+      <section class="painel" th:if="${#lists.isEmpty(lotes)}">
+        <p class="empty-state">Nenhum custo pendente. Todos os lotes têm custo.</p>
+      </section>
     </main>
   </body>
 </html>

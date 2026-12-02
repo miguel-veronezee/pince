@@ -10,10 +10,20 @@
   <body>
     <main>
       <nav th:replace="~{fragmentos/layout :: nav}"></nav>
-      <h1>Operação não concluída</h1>
-      <p class="erro" th:text="${erro}"></p>
-      <p>Corrija os dados e tente novamente.</p>
-      <a th:href="@{/consultas}">Voltar às consultas</a>
+      <section class="painel painel-erro">
+        <h1>Operação não concluída</h1>
+        <p class="mensagem mensagem-erro" role="alert" th:text="${erro}"></p>
+        <p>Nenhuma alteração foi gravada. Corrija os dados e tente novamente.</p>
+        <div class="acoes">
+          <a
+            class="button"
+            th:if="${voltar != null}"
+            th:href="${voltar}"
+            >Voltar à página anterior</a
+          >
+          <a class="button secondary" th:href="@{/}">Ir para o início</a>
+        </div>
+      </section>
     </main>
   </body>
 </html>

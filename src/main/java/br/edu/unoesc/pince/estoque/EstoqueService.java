@@ -25,8 +25,14 @@ public class EstoqueService {
   public List<Map<String, Object>> lotes() {
     acesso.atual();
     return jdbc.queryForList(
-        "SELECT l.id,concat(l.id,' - ',p.nome,' / lote ',l.numero_lote) AS nome FROM lote l JOIN"
-            + " produto p ON p.id=l.id_produto ORDER BY l.id");
+        "SELECT l.id,l.id_produto,concat(p.nome,' · lote ',l.numero_lote,' (saldo ',"
+            + "replace(trim_scale(l.quantidade)::text,'.',','),')') AS nome FROM lote l JOIN"
+            + " produto p ON p.id=l.id_produto ORDER BY p.nome,l.numero_lote,l.id");
+  }
+
+  public List<Map<String, Object>> produtos() {
+    acesso.atual();
+    return jdbc.queryForList("SELECT id,nome FROM produto ORDER BY nome,id");
   }
 
   public List<Map<String, Object>> setores() {
@@ -218,7 +224,8 @@ public class EstoqueService {
             "SELECT p.id,p.nome,p.estoque_atual,p.estoque_minimo,concat(l.galpao,' / ',l.corredor,'"
                 + " / ',l.prateleira,' / ',l.posicao) AS localizacao,(SELECT"
                 + " string_agg(concat('Lote ',lt.numero_lote,': ',loc.galpao,' / ',loc.corredor,' /"
-                + " ',loc.prateleira,' / ',loc.posicao,'; saldo ',lt.quantidade), ' | ' ORDER BY"
+                + " ',loc.prateleira,' / ',loc.posicao,' · saldo ',"
+                + "replace(trim_scale(lt.quantidade)::text,'.',',')), '|' ORDER BY"
                 + " lt.id) FROM lote lt JOIN localizacao loc ON loc.id=lt.id_localizacao WHERE"
                 + " lt.id_produto=p.id) AS lotes"
                 + from

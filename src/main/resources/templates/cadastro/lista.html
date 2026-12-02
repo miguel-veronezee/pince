@@ -4,63 +4,89 @@
   xmlns:th="http://www.thymeleaf.org"
   th:attr="data-tema=${preferencias.tema},data-densidade=${preferencias.densidade}"
 >
-  <head th:replace="~{fragmentos/layout :: head('Lista de cadastros')}"></head>
+  <head th:replace="~{fragmentos/layout :: head(${tipo.titulo})}"></head>
   <body>
     <main>
       <nav th:replace="~{fragmentos/layout :: nav}"></nav>
-      <h1 th:text="${tipo.titulo}"></h1>
-      <a th:href="@{/cadastros/{nome}/formulario(nome=${tipo.tabela})}"
-        >Novo registro</a
+      <p class="trilha">
+        <a th:href="@{/cadastros}">Cadastros</a> /
+        <span th:text="${tipo.titulo}"></span>
+      </p>
+      <header class="page-intro com-acao">
+        <div>
+          <h1 th:text="${tipo.titulo}">Cadastro</h1>
+          <p th:text="${tipo.descricao}"></p>
+        </div>
+        <a
+          class="button gold"
+          th:href="@{/cadastros/{nome}/formulario(nome=${tipo.tabela})}"
+          >+ Novo registro</a
+        >
+      </header>
+      <section class="table-panel">
+        <p
+          class="table-footer topo"
+          th:text="${pagina.totalRegistros + (pagina.totalRegistros == 1 ? ' registro' : ' registros') + ' · página ' + pagina.numero + ' de ' + pagina.totalPaginas()}"
+        ></p>
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th th:each="c:${tipo.campos}" th:text="${c.rotulo}"></th>
+                <th th:if="${tipo.editar or tipo.excluir}">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="r:${pagina.registros}">
+                <td th:text="${r[tipo.chave]}"></td>
+                <td
+                  th:each="c:${tipo.campos}"
+                  th:classappend="${c.tipo.name() == 'QUANTIDADE' ? 'number' : ''}"
+                  th:text="${r[c.nome] == null ? '-' : (c.referencia != null ? (nomes[c.nome][#strings.toString(r[c.nome])] ?: r[c.nome]) : (c.tipo.name() == 'DATA' ? @fmt.data(r[c.nome]) : (c.tipo.name() == 'QUANTIDADE' ? @fmt.quantidade(r[c.nome]) : r[c.nome])))}"
+                ></td>
+                <td th:if="${tipo.editar or tipo.excluir}" class="acoes-linha">
+                  <a
+                    class="button secondary pequeno"
+                    th:if="${tipo.editar}"
+                    th:href="@{/cadastros/{nome}/formulario(nome=${tipo.tabela},id=${r[tipo.chave]})}"
+                    >Editar</a
+                  >
+                  <form
+                    class="linha"
+                    th:if="${tipo.excluir}"
+                    method="post"
+                    th:action="@{/cadastros/{nome}/excluir(nome=${tipo.tabela})}"
+                    data-confirmar="Excluir este registro? Esta ação não pode ser desfeita. Registros em uso por outros cadastros não são excluídos."
+                  >
+                    <input type="hidden" name="id" th:value="${r[tipo.chave]}" />
+                    <button class="perigo pequeno">Excluir</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="empty-state" th:if="${#lists.isEmpty(pagina.registros)}">
+          Nenhum registro cadastrado ainda.
+        </p>
+      </section>
+      <nav
+        class="paginacao"
+        aria-label="Paginação"
+        th:if="${pagina.temAnterior() or pagina.temProxima()}"
       >
-      <p
-        th:text="${pagina.totalRegistros+' registros - página '+pagina.numero+' de '+pagina.totalPaginas()}"
-      ></p>
-      <div class="tabela">
-        <table>
-          <thead>
-            <tr>
-              <th>Código</th>
-              <th th:each="c:${tipo.campos}" th:text="${c.rotulo}"></th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr th:each="r:${pagina.registros}">
-              <td th:text="${r[tipo.chave]}"></td>
-              <td th:each="c:${tipo.campos}" th:text="${r[c.nome] ?: '-'}"></td>
-              <td>
-                <a
-                  th:if="${tipo.editar}"
-                  th:href="@{/cadastros/{nome}/formulario(nome=${tipo.tabela},id=${r[tipo.chave]})}"
-                  >Editar</a
-                >
-                <form
-                  th:if="${tipo.excluir}"
-                  method="post"
-                  th:action="@{/cadastros/{nome}/excluir(nome=${tipo.tabela})}"
-                >
-                  <input
-                    type="hidden"
-                    name="id"
-                    th:value="${r[tipo.chave]}"
-                  /><button>Excluir registro sem vínculos</button>
-                </form>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p th:if="${#lists.isEmpty(pagina.registros)}">Nenhum registro.</p>
-      <a
-        th:if="${pagina.temAnterior()}"
-        th:href="@{/cadastros/{nome}(nome=${tipo.tabela},pagina=${pagina.numero-1})}"
-        >Anterior</a
-      >
-      <a
-        th:if="${pagina.temProxima()}"
-        th:href="@{/cadastros/{nome}(nome=${tipo.tabela},pagina=${pagina.numero+1})}"
-        >Próxima</a
-      >
+        <a
+          th:if="${pagina.temAnterior()}"
+          th:href="@{/cadastros/{nome}(nome=${tipo.tabela},pagina=${pagina.numero-1})}"
+          >← Anterior</a
+        >
+        <a
+          th:if="${pagina.temProxima()}"
+          th:href="@{/cadastros/{nome}(nome=${tipo.tabela},pagina=${pagina.numero+1})}"
+          >Próxima →</a
+        >
+      </nav>
     </main>
   </body>
 </html>

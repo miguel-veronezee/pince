@@ -28,6 +28,7 @@ public class CadastroController {
     var tipo = TipoCadastro.porNome(nome);
     model.addAttribute("tipo", tipo);
     model.addAttribute("pagina", service.listar(tipo, pagina));
+    model.addAttribute("nomes", service.nomesReferencias(tipo));
     return "cadastro/lista";
   }
 
@@ -49,7 +50,8 @@ public class CadastroController {
       @RequestParam Map<String, String> valores,
       RedirectAttributes flash) {
     service.salvar(TipoCadastro.porNome(nome), id, valores);
-    flash.addFlashAttribute("mensagem", "Registro salvo.");
+    flash.addFlashAttribute(
+        "mensagem", id == null || id.isBlank() ? "Registro cadastrado." : "Alterações salvas.");
     return "redirect:/cadastros/" + nome;
   }
 

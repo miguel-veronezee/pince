@@ -8,15 +8,28 @@
   <body>
     <main>
       <nav th:replace="~{fragmentos/layout :: nav}"></nav>
-      <h1>Cadastros</h1>
-      <ul>
-        <li th:each="tipo:${tipos}">
+      <header class="page-intro">
+        <h1>Cadastros</h1>
+        <p>Escolha o cadastro que deseja consultar ou atualizar.</p>
+      </header>
+      <section
+        class="grupo-cadastros"
+        th:each="g : ${ {'Estoque','Fornecedores','Organização','Endereços'} }"
+        th:with="doGrupo=${tipos.?[grupo == '__${g}__']}"
+        th:if="${!#lists.isEmpty(tipos.?[grupo == '__${g}__'])}"
+      >
+        <h2 th:text="${g}">Grupo</h2>
+        <div class="cards">
           <a
+            class="card"
+            th:each="tipo : ${doGrupo}"
             th:href="@{/cadastros/{nome}(nome=${tipo.tabela})}"
-            th:text="${tipo.titulo}"
-          ></a>
-        </li>
-      </ul>
+          >
+            <h2 th:text="${tipo.titulo}">Cadastro</h2>
+            <p th:text="${tipo.descricao}">Descrição</p>
+          </a>
+        </div>
+      </section>
     </main>
   </body>
 </html>

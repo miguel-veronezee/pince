@@ -54,6 +54,32 @@ public class RelatorioService {
         .orElseThrow(() -> new RegraNegocioException("Relatório desconhecido."));
   }
 
+  /**
+   * @return produtos para o filtro dos relatórios, em ordem alfabética
+   */
+  public List<Map<String, Object>> produtos() {
+    acesso.exigir("GESTOR");
+    return jdbc.queryForList("SELECT id,nome FROM public.produto ORDER BY nome,id");
+  }
+
+  /**
+   * @return setores para o filtro dos relatórios, em ordem alfabética
+   */
+  public List<Map<String, Object>> setores() {
+    acesso.exigir("GESTOR");
+    return jdbc.queryForList("SELECT id,nome FROM public.setor ORDER BY nome,id");
+  }
+
+  private static final java.text.DecimalFormatSymbols BR =
+      java.text.DecimalFormatSymbols.getInstance(Locale.of("pt", "BR"));
+
+  /** Números decimais saem no padrão brasileiro, na tela e no CSV (Excel em português). */
+  static String formatar(java.math.BigDecimal valor, int escala) {
+    var formato = new java.text.DecimalFormat(escala == 2 ? "#,##0.00" : "#,##0.###", BR);
+    formato.setRoundingMode(java.math.RoundingMode.HALF_UP);
+    return formato.format(valor);
+  }
+
   private List<List<String>> executar(
       Relatorio relatorio, Relatorio.ConsultaRelatorio consulta, int limite, long offset) {
     var args = new ArrayList<>(consulta.parametros());
@@ -63,9 +89,16 @@ public class RelatorioService {
         consulta.sql() + " LIMIT ? OFFSET ?",
         (rs, n) -> {
           var linha = new ArrayList<String>();
+          var meta = rs.getMetaData();
           for (int i = 1; i <= relatorio.getColunas().size(); i++) {
-            String valor = rs.getString(i);
-            linha.add(valor == null ? "" : valor);
+            int tipo = meta.getColumnType(i);
+            if (tipo == java.sql.Types.NUMERIC || tipo == java.sql.Types.DECIMAL) {
+              var numero = rs.getBigDecimal(i);
+              linha.add(numero == null ? "" : formatar(numero, numero.scale()));
+            } else {
+              String valor = rs.getString(i);
+              linha.add(valor == null ? "" : valor);
+            }
           }
           return linha;
         },

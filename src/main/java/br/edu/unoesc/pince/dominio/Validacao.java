@@ -89,7 +89,7 @@ public final class Validacao {
       BigDecimal valor, String campo, int precisao, int escala, boolean permiteZero) {
     if (valor == null || valor.signum() < 0 || (!permiteZero && valor.signum() == 0)) {
       throw new RegraNegocioException(
-          campo + (permiteZero ? " não pode ser negativo." : " deve ser maior que zero."));
+          campo + (permiteZero ? " não pode ter valor negativo." : " deve ser maior que zero."));
     }
     if (valor.stripTrailingZeros().scale() > escala
         || valor.compareTo(BigDecimal.TEN.pow(precisao - escala)) >= 0) {
@@ -97,6 +97,27 @@ public final class Validacao {
           campo + " excede o tamanho ou as " + escala + " casas decimais permitidas.");
     }
     return valor;
+  }
+
+  /**
+   * Converte números digitados no padrão brasileiro ("1.234,56" ou "10,5") ou com ponto decimal
+   * ("10.5"). Espaços e o prefixo R$ são ignorados.
+   *
+   * @param texto valor digitado, podendo ser nulo ou vazio
+   * @param campo nome usado na mensagem de erro
+   * @return número convertido ou null quando vazio
+   * @throws RegraNegocioException se o texto não representar um número
+   */
+  public static BigDecimal numero(String texto, String campo) {
+    if (texto == null || texto.isBlank()) return null;
+    String limpo = texto.replace("R$", "").replaceAll("\\s", "");
+    if (limpo.contains(",")) limpo = limpo.replace(".", "").replace(',', '.');
+    try {
+      return new BigDecimal(limpo);
+    } catch (NumberFormatException ex) {
+      throw new RegraNegocioException(
+          campo + " possui formato inválido. Use números como 10 ou 10,5.");
+    }
   }
 
   /**

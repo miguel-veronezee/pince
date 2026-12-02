@@ -14,10 +14,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class CompraController {
   private final CompraService compras;
   private final EstoqueService estoque;
+  private final Formato fmt;
 
-  public CompraController(CompraService compras, EstoqueService estoque) {
+  public CompraController(CompraService compras, EstoqueService estoque, Formato fmt) {
     this.compras = compras;
     this.estoque = estoque;
+    this.fmt = fmt;
   }
 
   @GetMapping
@@ -25,6 +27,13 @@ public class CompraController {
     model.addAttribute("pagina", compras.listar(pagina));
     model.addAttribute("produtos", compras.produtos());
     model.addAttribute("fornecedores", compras.fornecedores());
+    model.addAttribute(
+        "vinculos",
+        String.join(
+            ",",
+            compras.vinculos().stream()
+                .map(v -> v.get("id_produto") + ":" + v.get("id_fornecedor") + ":" + v.get("preco"))
+                .toList()));
     return "compra/lista";
   }
 
@@ -33,16 +42,38 @@ public class CompraController {
       @RequestParam int fornecedor,
       @RequestParam int produto,
       @RequestParam BigDecimal quantidade,
-      @RequestParam BigDecimal preco) {
-    return "redirect:/pedidos/" + compras.criar(fornecedor, produto, quantidade, preco);
+      @RequestParam BigDecimal preco,
+      RedirectAttributes flash) {
+    int id = compras.criar(fornecedor, produto, quantidade, preco);
+    flash.addFlashAttribute(
+        "mensagem", "Pedido nº " + id + " criado. Adicione itens ou confirme o pedido.");
+    return "redirect:/pedidos/" + id;
   }
 
   @GetMapping("/{id}")
   public String detalhe(@PathVariable int id, Model model) {
-    model.addAttribute("pedido", compras.detalhe(id));
-    model.addAttribute("itens", compras.itens(id));
+    var pedido = compras.detalhe(id);
+    model.addAttribute("pedido", pedido);
+    var itens = compras.itens(id);
+    for (var i : itens) {
+      var quantidade = (BigDecimal) i.get("quantidade");
+      var pendente = quantidade.subtract((BigDecimal) i.get("quantidade_recebida"));
+      i.put("quantidadeCampo", fmt.campo(quantidade));
+      i.put("precoCampo", fmt.campo(i.get("preco_unitario")));
+      i.put("pendente", pendente.signum() > 0);
+      i.put("pendenteCampo", fmt.campo(pendente));
+      i.put("pendenteTexto", fmt.quantidade(pendente));
+    }
+    model.addAttribute("itens", itens);
+    model.addAttribute(
+        "total",
+        itens.stream()
+            .map(i -> (BigDecimal) i.get("subtotal"))
+            .reduce(BigDecimal.ZERO, BigDecimal::add));
     model.addAttribute("auditoria", compras.auditoria(id));
-    model.addAttribute("produtos", compras.produtos());
+    var produtos = compras.produtosDoFornecedor((Integer) pedido.get("id_fornecedor"));
+    produtos.forEach(p -> p.put("precoCampo", fmt.campo(p.get("preco"))));
+    model.addAttribute("produtos", produtos);
     model.addAttribute("lotes", estoque.lotes());
     model.addAttribute("setores", estoque.setores());
     model.addAttribute("chave", UUID.randomUUID());
@@ -55,20 +86,30 @@ public class CompraController {
       @RequestParam(required = false) Integer item,
       @RequestParam int produto,
       @RequestParam BigDecimal quantidade,
-      @RequestParam BigDecimal preco) {
+      @RequestParam BigDecimal preco,
+      RedirectAttributes flash) {
     compras.salvarItem(id, item, produto, quantidade, preco);
+    flash.addFlashAttribute("mensagem", item == null ? "Item adicionado." : "Item atualizado.");
     return "redirect:/pedidos/" + id;
   }
 
   @PostMapping("/{id}/itens/excluir")
-  public String excluir(@PathVariable int id, @RequestParam int item) {
+  public String excluir(
+      @PathVariable int id, @RequestParam int item, RedirectAttributes flash) {
     compras.excluirItem(id, item);
+    flash.addFlashAttribute("mensagem", "Item removido do pedido.");
     return "redirect:/pedidos/" + id;
   }
 
   @PostMapping("/{id}/status")
-  public String status(@PathVariable int id, @RequestParam String acao) {
+  public String status(
+      @PathVariable int id, @RequestParam String acao, RedirectAttributes flash) {
     compras.transicionar(id, acao);
+    flash.addFlashAttribute(
+        "mensagem",
+        "cancelar".equals(acao)
+            ? "Pedido cancelado."
+            : "Pedido confirmado. Agora ele aguarda o recebimento.");
     return "redirect:/pedidos/" + id;
   }
 
@@ -83,7 +124,7 @@ public class CompraController {
       RedirectAttributes flash) {
     compras.receber(id, item, lote, setor, quantidade, chave);
     flash.addFlashAttribute(
-        "mensagem", "Recebimento confirmado; estoque e status atualizados juntos.");
+        "mensagem", "Recebimento registrado. Estoque e situação do pedido atualizados.");
     return "redirect:/pedidos/" + id;
   }
 }

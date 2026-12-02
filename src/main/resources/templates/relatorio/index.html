@@ -8,61 +8,108 @@
   <body>
     <main>
       <nav th:replace="~{fragmentos/layout :: nav}"></nav>
-      <h1>Relatórios</h1>
-      <form method="get" th:action="@{/relatorios}">
-        <label
-          >Relatório
-          <select name="codigo">
-            <option
-              th:each="t:${tipos}"
-              th:value="${t.codigo}"
-              th:text="${t.titulo}"
-              th:selected="${t.codigo==codigo}"
-            ></option></select></label
-        ><label
-          >De <input type="date" name="inicio" th:value="${inicio}" /></label
-        ><label>Até <input type="date" name="fim" th:value="${fim}" /></label
-        ><label
-          >Código do produto
-          <input name="produto" th:value="${produto}" /></label
-        ><label
-          >Código do setor <input name="setor" th:value="${setor}" /></label
-        ><button>Gerar relatório</button>
+      <header class="page-intro">
+        <h1>Relatórios</h1>
+        <p>Escolha o relatório e os filtros. Período e setor valem para saídas e consumo.</p>
+      </header>
+      <form class="editor-panel filtros" method="get" th:action="@{/relatorios}">
+        <div class="campos">
+          <label for="r-codigo" class="largo"
+            >Relatório
+            <select id="r-codigo" name="codigo" data-relatorio>
+              <option
+                th:each="t:${tipos}"
+                th:value="${t.codigo}"
+                th:text="${t.titulo}"
+                th:selected="${t.codigo==codigo}"
+              ></option></select
+          ></label>
+          <label for="r-produto"
+            >Produto
+            <select id="r-produto" name="produto">
+              <option value="">Todos</option>
+              <option
+                th:each="p:${produtos}"
+                th:value="${p.id}"
+                th:text="${p.nome}"
+                th:selected="${p.id==produto}"
+              ></option></select
+          ></label>
+          <label for="r-inicio" data-somente-periodo
+            >De
+            <input id="r-inicio" type="date" name="inicio" th:value="${inicio}"
+          /></label>
+          <label for="r-fim" data-somente-periodo
+            >Até <input id="r-fim" type="date" name="fim" th:value="${fim}"
+          /></label>
+          <label for="r-setor" data-somente-periodo
+            >Setor
+            <select id="r-setor" name="setor">
+              <option value="">Todos</option>
+              <option
+                th:each="s:${setores}"
+                th:value="${s.id}"
+                th:text="${s.nome}"
+                th:selected="${s.id==setor}"
+              ></option></select
+          ></label>
+        </div>
+        <div class="form-actions">
+          <button>Gerar relatório</button>
+          <a class="button secondary" th:href="@{/relatorios}">Limpar filtros</a>
+        </div>
       </form>
-      <p>Período e setor: apenas saídas e consumo.</p>
-      <h2 th:text="${titulo}"></h2>
-      <p
-        th:text="${pagina.totalRegistros+' resultados - página '+pagina.numero+' de '+pagina.totalPaginas()}"
-      ></p>
-      <a
-        th:href="@{/relatorios/csv(codigo=${codigo},inicio=${inicio},fim=${fim},produto=${produto},setor=${setor})}"
-        >Exportar CSV (até 10.000 linhas)</a
+      <p class="mensagem mensagem-erro" role="alert" th:if="${erroFiltro != null}" th:text="${erroFiltro}"></p>
+      <section class="table-panel">
+        <div class="table-toolbar">
+          <div>
+            <h2 th:text="${titulo}"></h2>
+            <p
+              th:text="${pagina.totalRegistros + (pagina.totalRegistros == 1 ? ' resultado' : ' resultados') + ' · página ' + pagina.numero + ' de ' + pagina.totalPaginas()}"
+            ></p>
+          </div>
+          <a
+            class="button secondary"
+            th:if="${erroFiltro == null}"
+            th:href="@{/relatorios/csv(codigo=${codigo},inicio=${inicio},fim=${fim},produto=${produto},setor=${setor})}"
+            >Exportar CSV</a
+          >
+        </div>
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr>
+                <th th:each="c:${colunas}" th:text="${c}"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="linha:${pagina.registros}">
+                <td th:each="valor:${linha}" th:text="${valor}"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="empty-state" th:if="${#lists.isEmpty(pagina.registros)}">
+          Nenhum resultado para os filtros escolhidos.
+        </p>
+        <p class="table-footer">A exportação CSV inclui até 10.000 linhas.</p>
+      </section>
+      <nav
+        class="paginacao"
+        aria-label="Paginação"
+        th:if="${pagina.temAnterior() or pagina.temProxima()}"
       >
-      <div class="tabela">
-        <table>
-          <thead>
-            <tr>
-              <th th:each="c:${colunas}" th:text="${c}"></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr th:each="linha:${pagina.registros}">
-              <td th:each="valor:${linha}" th:text="${valor}"></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p th:if="${#lists.isEmpty(pagina.registros)}">Nenhum resultado.</p>
-      <a
-        th:if="${pagina.temAnterior()}"
-        th:href="@{/relatorios(codigo=${codigo},inicio=${inicio},fim=${fim},produto=${produto},setor=${setor},pagina=${pagina.numero-1})}"
-        >Anterior</a
-      >
-      <a
-        th:if="${pagina.temProxima()}"
-        th:href="@{/relatorios(codigo=${codigo},inicio=${inicio},fim=${fim},produto=${produto},setor=${setor},pagina=${pagina.numero+1})}"
-        >Próxima</a
-      >
+        <a
+          th:if="${pagina.temAnterior()}"
+          th:href="@{/relatorios(codigo=${codigo},inicio=${inicio},fim=${fim},produto=${produto},setor=${setor},pagina=${pagina.numero-1})}"
+          >← Anterior</a
+        >
+        <a
+          th:if="${pagina.temProxima()}"
+          th:href="@{/relatorios(codigo=${codigo},inicio=${inicio},fim=${fim},produto=${produto},setor=${setor},pagina=${pagina.numero+1})}"
+          >Próxima →</a
+        >
+      </nav>
     </main>
   </body>
 </html>

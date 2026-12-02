@@ -264,6 +264,24 @@ public class CompraService {
     return jdbc.queryForList("SELECT id,nome FROM produto ORDER BY nome,id");
   }
 
+  /** Produtos vinculados a cada fornecedor, com o preço de aquisição cadastrado. */
+  public List<Map<String, Object>> vinculos() {
+    acesso.exigir("GESTOR");
+    return jdbc.queryForList(
+        "SELECT id_produto,id_fornecedor,preco_unitario_aquisicao AS preco FROM"
+            + " produto_fornecedor");
+  }
+
+  /** Produtos que o fornecedor do pedido pode fornecer. */
+  public List<Map<String, Object>> produtosDoFornecedor(int fornecedor) {
+    acesso.exigir("GESTOR");
+    return jdbc.queryForList(
+        "SELECT p.id,p.nome,pf.preco_unitario_aquisicao AS preco FROM produto p JOIN"
+            + " produto_fornecedor pf ON pf.id_produto=p.id WHERE pf.id_fornecedor=? ORDER BY"
+            + " p.nome,p.id",
+        fornecedor);
+  }
+
   public List<Map<String, Object>> fornecedores() {
     acesso.exigir("GESTOR");
     return jdbc.queryForList("SELECT id,nome FROM fornecedor ORDER BY nome,id");

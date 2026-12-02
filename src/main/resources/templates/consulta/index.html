@@ -129,8 +129,8 @@
                       <td th:text="${p.id}"></td>
                       <td th:text="${p.nome}"></td>
                       <td th:text="${p.categoria ?: '-'}"></td>
-                      <td th:text="${p.saldo}"></td>
-                      <td th:text="${p.minimo}"></td>
+                      <td class="number" th:text="${@fmt.quantidade(p.saldo)}"></td>
+                      <td class="number" th:text="${@fmt.quantidade(p.minimo)}"></td>
                       <td th:text="${p.unidade ?: '-'}"></td>
                       <td
                         th:classappend="${p.estoqueBaixo() ? 'baixo' : ''}"
@@ -179,7 +179,7 @@
                       ></td>
                       <td th:text="${m.produto ?: '-'}"></td>
                       <td th:text="${m.descricaoTipo()}"></td>
-                      <td th:text="${m.quantidade}"></td>
+                      <td class="number" th:text="${@fmt.quantidade(m.quantidade)}"></td>
                       <td
                         th:text="${#numbers.formatDecimal(m.valorUnitario, 1, 'POINT', 2, 'COMMA')}"
                       ></td>

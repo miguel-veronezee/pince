@@ -8,68 +8,126 @@
   <body>
     <main>
       <nav th:replace="~{fragmentos/layout :: nav}"></nav>
-      <h1>Pedidos de compra</h1>
-      <form method="post" th:action="@{/pedidos}">
-        <fieldset>
-          <legend>Novo pedido com primeiro item</legend>
-          <label
-            >Fornecedor
-            <select name="fornecedor">
+      <header class="page-intro">
+        <h1>Pedidos de compra</h1>
+        <p>
+          Crie o pedido com o primeiro item; depois adicione outros itens e
+          confirme. Só aparecem produtos
+          <a th:href="@{/vinculos}">vinculados ao fornecedor</a>.
+        </p>
+      </header>
+      <form
+        class="editor-panel"
+        method="post"
+        th:action="@{/pedidos}"
+        data-filtro-fornecedor
+        th:attr="data-vinculos=${vinculos}"
+      >
+        <div class="panel-top"><h2>Novo pedido</h2></div>
+        <div class="campos">
+          <label for="ped-fornecedor"
+            >Fornecedor *
+            <select id="ped-fornecedor" name="fornecedor" required>
+              <option value="">Selecione</option>
               <option
                 th:each="f:${fornecedores}"
                 th:value="${f.id}"
                 th:text="${f.nome}"
-              ></option></select></label
-          ><label
-            >Produto
-            <select name="produto">
+              ></option></select
+          ></label>
+          <label for="ped-produto"
+            >Produto *
+            <select id="ped-produto" name="produto" required>
+              <option value="">Selecione o fornecedor primeiro</option>
               <option
                 th:each="p:${produtos}"
                 th:value="${p.id}"
                 th:text="${p.nome}"
-              ></option></select></label
-          ><label>Quantidade <input name="quantidade" /></label
-          ><label>Preço unitário (R$) <input name="preco" /></label
-          ><button>Criar pedido aberto</button>
-        </fieldset>
+              ></option></select
+          ></label>
+          <label for="ped-quantidade"
+            >Quantidade *
+            <input
+              id="ped-quantidade"
+              name="quantidade"
+              inputmode="decimal"
+              placeholder="Ex.: 10"
+              required
+          /></label>
+          <label for="ped-preco"
+            >Preço unitário (R$) *
+            <input
+              id="ped-preco"
+              name="preco"
+              inputmode="decimal"
+              placeholder="Ex.: 3,50"
+              required
+          /></label>
+        </div>
+        <div class="form-actions">
+          <button class="gold">Criar pedido</button>
+          <p>O preço é sugerido a partir do vínculo com o fornecedor.</p>
+        </div>
       </form>
-      <p
-        th:text="${pagina.totalRegistros+' pedidos - página '+pagina.numero+' de '+pagina.totalPaginas()}"
-      ></p>
-      <div class="tabela">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Fornecedor</th>
-              <th>Data</th>
-              <th>Status</th>
-              <th>Abrir</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr th:each="p:${pagina.registros}">
-              <td th:text="${p.id}"></td>
-              <td th:text="${p.fornecedor}"></td>
-              <td th:text="${p.data_pedido}"></td>
-              <td th:text="${p.status}"></td>
-              <td>
-                <a th:href="@{/pedidos/{id}(id=${p.id})}">Itens e histórico</a>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <a
-        th:if="${pagina.temAnterior()}"
-        th:href="@{/pedidos(pagina=${pagina.numero-1})}"
-        >Anterior</a
+      <section class="table-panel">
+        <p
+          class="table-footer topo"
+          th:text="${pagina.totalRegistros + (pagina.totalRegistros == 1 ? ' pedido' : ' pedidos') + ' · página ' + pagina.numero + ' de ' + pagina.totalPaginas()}"
+        ></p>
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr>
+                <th>Nº</th>
+                <th>Fornecedor</th>
+                <th>Data</th>
+                <th>Situação</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="p:${pagina.registros}">
+                <td th:text="${p.id}"></td>
+                <td th:text="${p.fornecedor}"></td>
+                <td th:text="${@fmt.data(p.data_pedido)}"></td>
+                <td>
+                  <span
+                    class="badge"
+                    th:classappend="${p.status == 'CANCELADO' ? 'empty' : (p.status == 'RECEBIDO' ? '' : 'low')}"
+                    th:text="${@fmt.status(p.status)}"
+                  ></span>
+                </td>
+                <td>
+                  <a
+                    class="button secondary pequeno"
+                    th:href="@{/pedidos/{id}(id=${p.id})}"
+                    >Abrir</a
+                  >
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="empty-state" th:if="${#lists.isEmpty(pagina.registros)}">
+          Nenhum pedido cadastrado.
+        </p>
+      </section>
+      <nav
+        class="paginacao"
+        aria-label="Paginação"
+        th:if="${pagina.temAnterior() or pagina.temProxima()}"
       >
-      <a
-        th:if="${pagina.temProxima()}"
-        th:href="@{/pedidos(pagina=${pagina.numero+1})}"
-        >Próxima</a
-      >
+        <a
+          th:if="${pagina.temAnterior()}"
+          th:href="@{/pedidos(pagina=${pagina.numero-1})}"
+          >← Anterior</a
+        >
+        <a
+          th:if="${pagina.temProxima()}"
+          th:href="@{/pedidos(pagina=${pagina.numero+1})}"
+          >Próxima →</a
+        >
+      </nav>
     </main>
   </body>
 </html>

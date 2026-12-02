@@ -8,40 +8,72 @@
   <body>
     <main>
       <nav th:replace="~{fragmentos/layout :: nav}"></nav>
-      <h1>Registrar entrada ou saída</h1>
-      <form method="post" th:action="@{/estoque}">
-        <input type="hidden" name="chave" th:value="${chave}" /><label
-          >Tipo
-          <select name="tipo">
-            <option value="E">Entrada</option>
-            <option value="S">Saída</option>
-          </select></label
-        ><label
-          >Lote
-          <select name="lote">
-            <option value="">Selecione</option>
-            <option
-              th:each="l:${lotes}"
-              th:value="${l.id}"
-              th:text="${l.nome}"
-            ></option></select></label
-        ><label
-          >Setor recebedor / destino
-          <select name="setor">
-            <option value="">Selecione</option>
-            <option
-              th:each="s:${setores}"
-              th:value="${s.id}"
-              th:text="${s.nome}"
-            ></option></select></label
-        ><label
-          >Quantidade <input name="quantidade" placeholder="1.500" /></label
-        ><label
-          >Valor unitário de entrada (R$)
-          <input name="valor" placeholder="10.00" /></label
-        ><button>Confirmar movimentação</button>
+      <header class="page-intro">
+        <h1>Registrar entrada ou saída</h1>
+        <p>
+          Para entradas de compras, use o recebimento no
+          <a th:href="@{/pedidos}">pedido de compra</a>. A saída usa o custo
+          médio do lote.
+        </p>
+      </header>
+      <form
+        class="editor-panel"
+        method="post"
+        th:action="@{/estoque}"
+        data-movimentacao
+      >
+        <input type="hidden" name="chave" th:value="${chave}" />
+        <div class="campos">
+          <label for="mov-tipo"
+            >Tipo *
+            <select id="mov-tipo" name="tipo" required data-tipo-movimentacao>
+              <option value="E">Entrada</option>
+              <option value="S">Saída</option>
+            </select></label
+          >
+          <label for="mov-lote" class="largo"
+            >Lote *
+            <select id="mov-lote" name="lote" required>
+              <option value="">Selecione</option>
+              <option
+                th:each="l:${lotes}"
+                th:value="${l.id}"
+                th:text="${l.nome}"
+              ></option></select
+          ></label>
+          <label for="mov-setor"
+            >Setor recebedor / destino *
+            <select id="mov-setor" name="setor" required>
+              <option value="">Selecione</option>
+              <option
+                th:each="s:${setores}"
+                th:value="${s.id}"
+                th:text="${s.nome}"
+              ></option></select
+          ></label>
+          <label for="mov-quantidade"
+            >Quantidade *
+            <input
+              id="mov-quantidade"
+              name="quantidade"
+              inputmode="decimal"
+              placeholder="Ex.: 10 ou 1,5"
+              required
+          /></label>
+          <label for="mov-valor" data-somente-entrada
+            >Valor unitário (R$) *
+            <input
+              id="mov-valor"
+              name="valor"
+              inputmode="decimal"
+              placeholder="Ex.: 10,90"
+          /></label>
+        </div>
+        <div class="form-actions">
+          <button class="gold">Confirmar movimentação</button>
+          <p>Conferir lote e quantidade antes de confirmar.</p>
+        </div>
       </form>
-      <p>Para entradas de compras, use o recebimento no pedido.</p>
     </main>
   </body>
 </html>

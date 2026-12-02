@@ -8,67 +8,158 @@
   <body>
     <main>
       <nav th:replace="~{fragmentos/layout :: nav}"></nav>
-      <h1>Usuários</h1>
-      <p>
-        Administrador tem acesso completo. Funcionário (operador) tem acesso
-        operacional, sem administração de usuários, configurações globais,
-        compras e relatórios gerenciais. Contas antigas precisam receber uma
-        senha válida antes da ativação.
-      </p>
-      <form method="post" th:action="@{/usuarios}">
-        <fieldset>
-          <legend>Criar usuário</legend>
-          <label>Nome <input name="nome" /></label
-          ><label>Login <input name="login" /></label
-          ><label
-            >Senha
+      <header class="page-intro">
+        <h1>Usuários</h1>
+        <p>Crie contas e defina o que cada pessoa pode fazer.</p>
+      </header>
+      <section class="summary-grid perfis">
+        <div class="summary-card">
+          <div>
+            <strong class="titulo-perfil">Administrador</strong>
+            <span>Acesso completo, incluindo usuários, configurações e custos iniciais.</span>
+          </div>
+        </div>
+        <div class="summary-card">
+          <div>
+            <strong class="titulo-perfil">Gestor</strong>
+            <span>Consultas, pedidos de compra e relatórios gerenciais.</span>
+          </div>
+        </div>
+        <div class="summary-card">
+          <div>
+            <strong class="titulo-perfil">Operador</strong>
+            <span>Consultas, cadastros de produtos e fornecedores, entradas e saídas.</span>
+          </div>
+        </div>
+      </section>
+
+      <form class="editor-panel" method="post" th:action="@{/usuarios}">
+        <div class="panel-top">
+          <h2>Novo usuário</h2>
+          <small>Senha com 10 caracteres ou mais.</small>
+        </div>
+        <div class="campos">
+          <label for="novo-nome"
+            >Nome *
+            <input id="novo-nome" name="nome" maxlength="100" required
+          /></label>
+          <label for="novo-login"
+            >Login *
             <input
+              id="novo-login"
+              name="login"
+              maxlength="50"
+              pattern="[a-z0-9._\-]+"
+              title="Use letras minúsculas, números, ponto, hífen ou sublinhado."
+              autocomplete="off"
+              required
+          /></label>
+          <label for="novo-senha"
+            >Senha *
+            <input
+              id="novo-senha"
               type="password"
               name="senha"
-              autocomplete="new-password" /></label
-          ><label
-            >Perfil
-            <select name="perfil">
-              <option value="OPERADOR">Funcionário (operador)</option>
-              <option>GESTOR</option>
-              <option>ADMINISTRADOR</option>
+              minlength="10"
+              autocomplete="new-password"
+              required
+          /></label>
+          <label for="novo-perfil"
+            >Perfil *
+            <select id="novo-perfil" name="perfil">
+              <option value="OPERADOR">Operador</option>
+              <option value="GESTOR">Gestor</option>
+              <option value="ADMINISTRADOR">Administrador</option>
             </select></label
-          ><label
-            ><input type="checkbox" name="ativo" value="true" />Ativo</label
-          ><button>Criar</button>
-        </fieldset>
+          >
+          <label for="novo-ativo"
+            ><input
+              id="novo-ativo"
+              type="checkbox"
+              name="ativo"
+              value="true"
+              checked
+            />Conta ativa</label
+          >
+        </div>
+        <div class="form-actions">
+          <button class="gold">Criar usuário</button>
+        </div>
       </form>
-      <fieldset th:each="u:${usuarios}">
-        <legend th:text="${'Usuário ' + u.id}"></legend>
-        <form method="post" th:action="@{/usuarios}">
-          <input type="hidden" name="id" th:value="${u.id}" /><label
-            >Nome <input name="nome" th:value="${u.nome}" /></label
-          ><label>Login <input name="login" th:value="${u.login}" /></label
-          ><label
+
+      <h2 class="secao-titulo">Contas cadastradas</h2>
+      <form
+        th:each="u:${usuarios}"
+        class="editor-panel usuario"
+        method="post"
+        th:action="@{/usuarios}"
+      >
+        <div class="panel-top">
+          <h2>
+            <span th:text="${u.nome}">Nome</span>
+            <span class="badge" th:text="${@fmt.perfil(u.nivel_acesso)}"></span>
+            <span
+              class="badge"
+              th:classappend="${u.ativo ? '' : 'empty'}"
+              th:text="${u.ativo ? 'Ativa' : 'Inativa'}"
+            ></span>
+          </h2>
+          <small th:text="${'Login: ' + u.login}"></small>
+        </div>
+        <input type="hidden" name="id" th:value="${u.id}" />
+        <div class="campos">
+          <label th:for="${'nome-' + u.id}"
+            >Nome
+            <input
+              th:id="${'nome-' + u.id}"
+              name="nome"
+              maxlength="100"
+              required
+              th:value="${u.nome}"
+          /></label>
+          <label th:for="${'login-' + u.id}"
+            >Login
+            <input
+              th:id="${'login-' + u.id}"
+              name="login"
+              maxlength="50"
+              required
+              th:value="${u.login}"
+          /></label>
+          <label th:for="${'senha-' + u.id}"
             >Nova senha (opcional)
             <input
+              th:id="${'senha-' + u.id}"
               type="password"
               name="senha"
-              autocomplete="new-password" /></label
-          ><label
+              minlength="10"
+              autocomplete="new-password"
+          /></label>
+          <label th:for="${'perfil-' + u.id}"
             >Perfil
-            <select name="perfil">
+            <select th:id="${'perfil-' + u.id}" name="perfil">
               <option
                 th:each="p:${ {'OPERADOR','GESTOR','ADMINISTRADOR'} }"
                 th:value="${p}"
-                th:text="${p == 'OPERADOR' ? 'Funcionário (operador)' : p}"
+                th:text="${@fmt.perfil(p)}"
                 th:selected="${p==#strings.toUpperCase(u.nivel_acesso)}"
-              ></option></select></label
-          ><label
+              ></option></select
+          ></label>
+          <label th:for="${'ativo-' + u.id}"
             ><input
+              th:id="${'ativo-' + u.id}"
               type="checkbox"
               name="ativo"
               value="true"
               th:checked="${u.ativo}"
-            />Ativo</label
-          ><button>Salvar</button>
-        </form>
-      </fieldset>
+            />Conta ativa</label
+          >
+        </div>
+        <div class="form-actions">
+          <button>Salvar alterações</button>
+          <p>Contas antigas precisam receber uma nova senha antes de serem ativadas.</p>
+        </div>
+      </form>
     </main>
   </body>
 </html>

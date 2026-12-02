@@ -44,10 +44,7 @@ public class OperacaoController {
       RedirectAttributes flash) {
     long id = estoque.movimentar(tipo, lote, setor, quantidade, valor, chave);
     flash.addFlashAttribute(
-        "mensagem",
-        "Movimentação "
-            + id
-            + " confirmada. Reenvios com a mesma chave não duplicam o lançamento.");
+        "mensagem", ("S".equals(tipo) ? "Saída" : "Entrada") + " nº " + id + " registrada.");
     return "redirect:/historico?lote=" + lote;
   }
 
@@ -65,6 +62,7 @@ public class OperacaoController {
     model.addAttribute(
         "pagina", estoque.consultar(lote, produto, setor, tipo, inicio, fim, pagina));
     model.addAttribute("lotes", estoque.lotes());
+    model.addAttribute("produtos", estoque.produtos());
     model.addAttribute("setores", estoque.setores());
     model.addAttribute("lote", lote);
     model.addAttribute("produto", produto);
@@ -85,7 +83,7 @@ public class OperacaoController {
   public String custo(
       @RequestParam Integer lote, @RequestParam BigDecimal custo, RedirectAttributes flash) {
     estoque.definirCusto(lote, custo);
-    flash.addFlashAttribute("mensagem", "Custo inicial registrado com auditoria.");
+    flash.addFlashAttribute("mensagem", "Custo inicial registrado.");
     return "redirect:/custos-iniciais";
   }
 

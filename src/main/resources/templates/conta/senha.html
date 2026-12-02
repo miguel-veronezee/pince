@@ -8,31 +8,48 @@
   <body>
     <main>
       <nav th:replace="~{fragmentos/layout :: nav}"></nav>
-      <h1>Alterar minha senha</h1>
-      <p>
-        Ao alterar a senha, as sessões antigas serão encerradas no próximo
-        acesso.
-      </p>
-      <form method="post" th:action="@{/senha}">
-        <label
-          >Senha atual
-          <input
-            type="password"
-            name="atual"
-            autocomplete="current-password" /></label
-        ><label
-          >Nova senha
-          <input
-            type="password"
-            name="nova"
-            autocomplete="new-password" /></label
-        ><label
-          >Confirmar nova senha
-          <input
-            type="password"
-            name="confirmar"
-            autocomplete="new-password" /></label
-        ><button>Alterar senha</button>
+      <header class="page-intro">
+        <h1>Alterar minha senha</h1>
+        <p>
+          Use 10 caracteres ou mais. Depois da troca, você entra novamente com a
+          nova senha.
+        </p>
+      </header>
+      <form class="editor-panel" method="post" th:action="@{/senha}">
+        <div class="campos">
+          <label for="senha-atual"
+            >Senha atual *
+            <input
+              id="senha-atual"
+              type="password"
+              name="atual"
+              autocomplete="current-password"
+              required
+          /></label>
+          <label for="senha-nova"
+            >Nova senha *
+            <input
+              id="senha-nova"
+              type="password"
+              name="nova"
+              minlength="10"
+              autocomplete="new-password"
+              required
+          /></label>
+          <label for="senha-confirmar"
+            >Confirmar nova senha *
+            <input
+              id="senha-confirmar"
+              type="password"
+              name="confirmar"
+              minlength="10"
+              autocomplete="new-password"
+              required
+          /></label>
+        </div>
+        <div class="form-actions">
+          <button class="gold">Alterar senha</button>
+        </div>
       </form>
     </main>
   </body>

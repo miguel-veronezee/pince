@@ -8,89 +8,130 @@
   <body>
     <main>
       <nav th:replace="~{fragmentos/layout :: nav}"></nav>
-      <h1>Histórico de movimentações</h1>
-      <form method="get" th:action="@{/historico}">
-        <label
-          >Lote
-          <select name="lote">
-            <option value="">Todos</option>
-            <option
-              th:each="l:${lotes}"
-              th:value="${l.id}"
-              th:text="${l.nome}"
-              th:selected="${l.id==lote}"
-            ></option></select></label
-        ><label
-          >Código do produto
-          <input name="produto" th:value="${produto}" /></label
-        ><label
-          >Setor
-          <select name="setor">
-            <option value="">Todos</option>
-            <option
-              th:each="s:${setores}"
-              th:value="${s.id}"
-              th:text="${s.nome}"
-              th:selected="${s.id==setor}"
-            ></option></select></label
-        ><label
-          >Tipo
-          <select name="tipo">
-            <option value="">Todos</option>
-            <option value="E" th:selected="${tipo=='E'}">Entrada</option>
-            <option value="S" th:selected="${tipo=='S'}">Saída</option>
-          </select></label
-        ><label
-          >De <input type="date" name="inicio" th:value="${inicio}" /></label
-        ><label>Até <input type="date" name="fim" th:value="${fim}" /></label
-        ><button>Filtrar</button> <a th:href="@{/historico}">Limpar</a>
+      <header class="page-intro">
+        <h1>Histórico de movimentações</h1>
+        <p>Entradas e saídas com responsável, setor, quantidade e valor.</p>
+      </header>
+      <form class="editor-panel filtros" method="get" th:action="@{/historico}">
+        <div class="campos">
+          <label for="h-produto"
+            >Produto
+            <select id="h-produto" name="produto">
+              <option value="">Todos</option>
+              <option
+                th:each="p:${produtos}"
+                th:value="${p.id}"
+                th:text="${p.nome}"
+                th:selected="${p.id==produto}"
+              ></option></select
+          ></label>
+          <label for="h-lote" class="largo"
+            >Lote
+            <select id="h-lote" name="lote">
+              <option value="">Todos</option>
+              <option
+                th:each="l:${lotes}"
+                th:value="${l.id}"
+                th:text="${l.nome}"
+                th:selected="${l.id==lote}"
+              ></option></select
+          ></label>
+          <label for="h-setor"
+            >Setor
+            <select id="h-setor" name="setor">
+              <option value="">Todos</option>
+              <option
+                th:each="s:${setores}"
+                th:value="${s.id}"
+                th:text="${s.nome}"
+                th:selected="${s.id==setor}"
+              ></option></select
+          ></label>
+          <label for="h-tipo"
+            >Tipo
+            <select id="h-tipo" name="tipo">
+              <option value="">Todos</option>
+              <option value="E" th:selected="${tipo=='E'}">Entrada</option>
+              <option value="S" th:selected="${tipo=='S'}">Saída</option>
+            </select></label
+          >
+          <label for="h-inicio"
+            >De
+            <input id="h-inicio" type="date" name="inicio" th:value="${inicio}"
+          /></label>
+          <label for="h-fim"
+            >Até <input id="h-fim" type="date" name="fim" th:value="${fim}"
+          /></label>
+        </div>
+        <div class="form-actions">
+          <button>Filtrar</button>
+          <a class="button secondary" th:href="@{/historico}">Limpar filtros</a>
+        </div>
       </form>
-      <p
-        th:text="${pagina.totalRegistros+' registros - página '+pagina.numero+' de '+pagina.totalPaginas()}"
-      ></p>
-      <div class="tabela">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Produto</th>
-              <th>Lote</th>
-              <th>Tipo</th>
-              <th>Quantidade</th>
-              <th>Valor unitário</th>
-              <th>Data</th>
-              <th>Responsável</th>
-              <th>Setor</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr th:each="m:${pagina.registros}">
-              <td th:text="${m.id}"></td>
-              <td th:text="${m.produto}"></td>
-              <td th:text="${m.numero_lote}"></td>
-              <td th:text="${m.tipo}"></td>
-              <td th:text="${m.quantidade}"></td>
-              <td th:text="${m.valor_unitario_movimentado}"></td>
-              <td th:text="${m.data_movimentacao}"></td>
-              <td th:text="${m.responsavel}"></td>
-              <td th:text="${m.setor}"></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p th:if="${#lists.isEmpty(pagina.registros)}">
-        Nenhuma movimentação encontrada.
-      </p>
-      <a
-        th:if="${pagina.temAnterior()}"
-        th:href="@{/historico(lote=${lote},produto=${produto},setor=${setor},tipo=${tipo},inicio=${inicio},fim=${fim},pagina=${pagina.numero-1})}"
-        >Anterior</a
+      <section class="table-panel">
+        <p
+          class="table-footer topo"
+          th:text="${pagina.totalRegistros + (pagina.totalRegistros == 1 ? ' movimentação' : ' movimentações') + ' · página ' + pagina.numero + ' de ' + pagina.totalPaginas()}"
+        ></p>
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr>
+                <th>Nº</th>
+                <th>Data</th>
+                <th>Tipo</th>
+                <th>Produto</th>
+                <th>Lote</th>
+                <th class="number">Quantidade</th>
+                <th class="number">Valor unitário (R$)</th>
+                <th>Responsável</th>
+                <th>Setor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="m:${pagina.registros}">
+                <td th:text="${m.id}"></td>
+                <td th:text="${@fmt.data(m.data_movimentacao)}"></td>
+                <td>
+                  <span
+                    class="badge"
+                    th:classappend="${m.tipo == 'S' ? 'low' : ''}"
+                    th:text="${@fmt.tipo(m.tipo)}"
+                  ></span>
+                </td>
+                <td th:text="${m.produto}"></td>
+                <td th:text="${m.numero_lote}"></td>
+                <td class="number" th:text="${@fmt.quantidade(m.quantidade)}"></td>
+                <td
+                  class="number"
+                  th:text="${@fmt.dinheiro(m.valor_unitario_movimentado)}"
+                ></td>
+                <td th:text="${m.responsavel}"></td>
+                <td th:text="${m.setor}"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="empty-state" th:if="${#lists.isEmpty(pagina.registros)}">
+          Nenhuma movimentação encontrada.
+        </p>
+      </section>
+      <nav
+        class="paginacao"
+        aria-label="Paginação"
+        th:if="${pagina.temAnterior() or pagina.temProxima()}"
       >
-      <a
-        th:if="${pagina.temProxima()}"
-        th:href="@{/historico(lote=${lote},produto=${produto},setor=${setor},tipo=${tipo},inicio=${inicio},fim=${fim},pagina=${pagina.numero+1})}"
-        >Próxima</a
-      >
+        <a
+          th:if="${pagina.temAnterior()}"
+          th:href="@{/historico(lote=${lote},produto=${produto},setor=${setor},tipo=${tipo},inicio=${inicio},fim=${fim},pagina=${pagina.numero-1})}"
+          >← Anterior</a
+        >
+        <a
+          th:if="${pagina.temProxima()}"
+          th:href="@{/historico(lote=${lote},produto=${produto},setor=${setor},tipo=${tipo},inicio=${inicio},fim=${fim},pagina=${pagina.numero+1})}"
+          >Próxima →</a
+        >
+      </nav>
     </main>
   </body>
 </html>
