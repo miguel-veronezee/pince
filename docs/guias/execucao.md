@@ -70,6 +70,20 @@ Flyway prepara a estrutura vazia. Para executar com pince_app, aplique também o
 
 Abra target/reports/apidocs/index.html. Todas as classes e os métodos públicos estão documentados. Para conferir a cobertura, execute o `javadoc` do JDK com `-Xdoclint:all -protected`; restam apenas avisos de estilo. Não versione target/.
 
+## Dados de demonstração
+
+O script [sql/06_dados_demonstracao.sql](../../sql/06_dados_demonstracao.sql) carrega dados fictícios (produtos PINCE-DEMO-1 a PINCE-DEMO-5, fornecedores, lotes, setores e pedidos nos cinco estados) e deve ser executado somente depois das migrações:
+
+```powershell
+psql -X -h localhost -U postgres -d pince -v ON_ERROR_STOP=1 -f sql/06_dados_demonstracao.sql
+```
+
+A carga é transacional, não duplica ao ser repetida e não apaga dados existentes. Os usuários fictícios não têm senha utilizável. Os scripts sql/01 a sql/05 são o esquema acadêmico anterior e não devem ser executados sobre a base da aplicação.
+
+## Perfil de produção
+
+O código está preparado para hospedagem (Dockerfile, `application-producao.properties`), mas a publicação não foi feita. Com `SPRING_PROFILES_ACTIVE=producao`, informe por variáveis de ambiente: `PINCE_DB_URL` (JDBC com TLS), `PINCE_DB_USUARIO` e `PINCE_DB_SENHA` (conta pince_app), `PINCE_MIGRADOR_USUARIO` e `PINCE_MIGRADOR_SENHA` (conta proprietária das migrações) e `PORT`. Os perfis producao e demonstracao não podem ficar ativos juntos. Aplique sql/08_acessos.sql antes de usar a conta restrita.
+
 ## Operação
 
-Consulte [acessos SQL](../banco-de-dados/evidencias-acessos.md), [backup e restauração](../banco-de-dados/backup-restore.md) e [publicação](publicacao.md). As credenciais da conta proprietária servem às migrações; o uso normal deve permanecer com a conta restrita.
+Consulte [acessos SQL](../banco-de-dados/evidencias-acessos.md) e [backup e restauração](../banco-de-dados/backup-restore.md). As credenciais da conta proprietária servem às migrações; o uso normal deve permanecer com a conta restrita.

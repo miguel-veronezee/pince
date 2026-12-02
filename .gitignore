@@ -48,3 +48,6 @@ src/main/resources/application-local.properties
 /03_PUBLICAR_PINCE_NA_CLOUD.md
 *.dump
 *.backup
+
+### macOS ###
+.DS_Store
