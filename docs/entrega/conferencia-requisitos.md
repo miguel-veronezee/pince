@@ -11,7 +11,7 @@ Nesta avaliação, **atendido** significa que há evidência verificável para o
 | Exigência | Situação | Evidência ou complemento necessário |
 |---|---|---|
 | Modelo UNOESC e orientações ABNT | Parcial | README organizado conforme o exemplo indicado, com resumo, desenvolvimento, resultados e conclusões. O exemplo não substitui a conferência do modelo de artigo da trilha e das referências bibliográficas da equipe. |
-| Atividades desenvolvidas | Parcial | README, seção 3: metodologia, linha do tempo e atividades por integrante, extraídas do histórico Git. A contribuição de um integrante não aparece nos commits e deve ser descrita por ele. |
+| Atividades desenvolvidas | Atendido | README, seção 3: metodologia e linha do tempo das entregas, extraída do histórico Git. |
 | Telas do sistema | Atendido | README, seção 6: sete capturas reais; [catálogo completo](../sistema/telas.md). |
 | Scripts de criação | Atendido | README, seção 7.4: criação do banco, tabelas principais e scripts V1–V6 embutidos; arquivos em [sql/](../../sql/) e [migrações](../../src/main/resources/db/migration/). |
 | Modelo relacional | Atendido | README, seções 7.1 e 7.2: diagrama ER, relações e justificativa de normalização; [versão com atributos](../banco-de-dados/diagrama.md). |
@@ -73,8 +73,7 @@ Os pesos fornecidos para BDII somam **9,5**. Eventuais critérios adicionais dev
 1. Registrar o planejamento realmente utilizado: quadro (por exemplo, GitHub Projects), cartões com responsáveis, datas, decisões e evidências, e colocar o link no README (seção 3.1). Não reconstruir retrospectivamente um processo fictício.
 2. Comprovar a rotina de backup do ambiente compartilhado e a segunda cópia externa, identificando responsável e substituto.
 3. Conferir o artigo com o modelo UNOESC da trilha e incluir as referências efetivamente utilizadas.
-4. Completar a seção 3.3 do README com a contribuição do integrante que ainda não aparece no histórico Git.
-5. Publicar as alterações revisadas no GitHub e preparar apresentação, autoavaliação e avaliação dos colegas.
+4. Preparar apresentação, autoavaliação e avaliação dos colegas.
 
 Publicar a aplicação em nuvem e medir desempenho são evoluções úteis, mas não foram incluídas como exigências adicionais ao enunciado. As limitações de desempenho seguem registradas nos requisitos de qualidade do próprio projeto.
 

@@ -100,17 +100,6 @@ O código e a documentação são versionados com Git no repositório GitHub [mi
 | 27 a 30/11/2026 | Diagramas UML (casos de uso, sequência, atividades, estados, classes); alteração de estrutura e visual; banco de dados compartilhado no Supabase |
 | 01 a 02/12/2026 | Modificações no banco, correção de bugs e testes, edição e exclusão de unidades de medida, documentação e JavaDoc |
 
-### 3.3 Atividades por integrante
-
-| Integrante | Atividades registradas |
-|---|---|
-| Ismael Stefanello Signor | Estrutura inicial do projeto; autenticação e perfis; configurações e preferências; temas e layout; views de relatório e índices; políticas de acesso SQL; scripts de backup e restauração; imagem Docker; documentação |
-| Miguel Veroneze Rodrigues | Banco de dados compartilhado no Supabase; ajustes e migrações do banco; correção de bugs e testes; cadastro e manutenção das unidades de medida |
-| Matheus Guaresi Furlan | Modelagem UML e produção dos diagramas em `docs/diagramas` |
-| André Gabriel Sikorski Boeno | Atividades a serem descritas pelo próprio integrante |
-
-As contribuições individuais devem ser explicadas por cada integrante na apresentação oral.
-
 ## 4 Requisitos
 
 O catálogo completo, com identificadores, critérios de aceite e requisitos técnicos, está em [docs/requisitos/requisitos.md](docs/requisitos/requisitos.md).
