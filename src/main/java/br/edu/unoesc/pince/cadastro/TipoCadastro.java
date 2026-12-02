@@ -17,8 +17,8 @@ public enum TipoCadastro {
   UNIDADE(
       "unidade_medida",
       "Unidades de medida",
-      false,
-      false,
+      true,
+      true,
       "ADMINISTRADOR",
       t("sigla", "Sigla", 10),
       t("nome", "Nome", 50)),
