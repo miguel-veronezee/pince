@@ -33,9 +33,9 @@ Este README reúne o trabalho em seções curtas e numeradas, com exemplos para 
 
 ---
 
-## 2. Onde está cada exigência do trabalho
+## 2. Guia de leitura por disciplina
 
-| Disciplina | Exigência | Seção |
+| Disciplina | Tema | Seção |
 |---|---|---|
 | Todas | Telas do sistema | [19](#19-tela--acesso-ao-sistema) a [25](#25-tela--relatórios) |
 | Todas | Scripts de criação do banco | [32](#32-scripts-de-criação--migrações-flyway) a [35](#35-scripts-de-criação--índices-v5) |
@@ -512,7 +512,7 @@ Legenda: `?` aceita NULL · **PK** chave primária · **FK→** chave estrangeir
 
 ## 32. Scripts de criação — migrações Flyway
 
-| O professor pede | Onde demonstrar |
+| Tema de banco de dados | Onde ver no projeto |
 |---|---|
 | Modelo lógico normalizado e dicionário | Seções 26–31. Explique por que contatos ficam separados e por que o preço depende do par produto–fornecedor. |
 | Criação de tabelas, constraints, índices e views | Seções 32–37. Mostre a V1, um índice parcial da V5 e uma view da V6. |
