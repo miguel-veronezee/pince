@@ -1205,7 +1205,7 @@ A carga cria `PINCE-DEMO-1` a `5`, fornecedores, lotes, setores e pedidos nos ci
 
 | Integrante | Matrícula | GitHub |
 |---|---|---|
-| 👨‍💻 **André Gabriel Sikorski Boeno** | `438957` | [@andresikorski](https://github.com/andresikorski) |
-| 👨‍💻 **Ismael Stefanello Signor** | `453522` | [@ismaelsignor](https://github.com/ismaelsignor) |
-| 👨‍💻 **Matheus Guaresi Furlan** | `448865` | [@matheusfurlan](https://github.com/matheusfurlan) |
+| 👨‍💻 **André Gabriel Sikorski Boeno** | `438957` | [@andresikorski](https://github.com/andrebuenosc) |
+| 👨‍💻 **Ismael Stefanello Signor** | `453522` | [@ismaelsignor](https://github.com/ssismael) |
+| 👨‍💻 **Matheus Guaresi Furlan** | `448865` | [@matheusfurlan](https://github.com/MatheusGFurlan) |
 | 👨‍💻 **Miguel Veroneze Rodrigues** | `446131` | [@miguel-veronezee](https://github.com/miguel-veronezee) |
