@@ -29,7 +29,7 @@ Este README reúne o trabalho em seções curtas e numeradas, com exemplos para 
 | Banco de dados | [26](#26-banco-de-dados--modelo-relacional) a [44](#44-backup-e-restauração) |
 | Relatórios (SELECTs) | [45](#45-relatórios--visão-geral) a [50](#50-relatório-5--pedidos-de-compra) |
 | Modelagem UML | [51](#51-uml--casos-de-uso) a [58](#58-uml--classes) |
-| Testes e execução | [59](#59-resultados--testes-automatizados) e [61](#61-como-executar) |
+| Execução | [59](#59-como-executar) |
 
 ---
 
@@ -131,7 +131,7 @@ Repositório no GitHub: [miguel-veronezee/pince](https://github.com/miguel-veron
 | 1 | 2 dias | Organização inicial do projeto e primeiras alterações da aplicação |
 | 2 | 3 dias | Login seguro e configurações persistentes; temas, densidade e layout responsivo; relatórios sobre views e índices; separação dos acessos SQL, automação de backup e Docker |
 | 3 | 4 dias | Diagramas UML (casos de uso, sequência, atividades, estados, classes); alteração de estrutura e visual; banco compartilhado no Supabase |
-| 4 | 2 dias | Modificações no banco, correção de bugs e testes, edição e exclusão de unidades de medida, documentação e JavaDoc |
+| 4 | 2 dias | Modificações no banco, correção de bugs, edição e exclusão de unidades de medida, documentação e JavaDoc |
 
 Ao todo, 11 dias de desenvolvimento.
 
@@ -178,9 +178,8 @@ Metas de desempenho (RNF05) dependem de volume e tempo definidos pelo cliente e 
 | Thymeleaf, HTML, CSS e JavaScript | Interface web |
 | JDBC e PostgreSQL | Consultas e persistência |
 | Flyway | Migrações do banco (V1 a V6) |
-| JUnit e MockMvc | Testes de regras, serviços e rotas |
 | PlantUML e Mermaid | Diagramas UML e modelo relacional |
-| Maven e Docker | Compilação, testes, empacotamento e imagem |
+| Maven e Docker | Compilação, empacotamento e imagem |
 
 ---
 
@@ -959,23 +958,7 @@ Recorte das classes de domínio, serviços e relatórios. `Relatorio` é abstrat
 
 ---
 
-## 59. Resultados — testes automatizados
-
-**53 testes, 53 aprovados, 0 falhas e 0 erros** (`mvn verify`, em PostgreSQL 18.3 temporário).
-
-| Grupo | Testes |
-|---|---|
-| Fluxos de estoque, compras, relatórios e banco | 18 |
-| Autenticação, perfis e configurações | 18 |
-| Regras de domínio | 10 |
-| Perfil de demonstração | 4 |
-| Perfil de produção e inicialização | 3 |
-
-Cobrem estoque, idempotência, recebimento parcial, concorrência, autenticação, CSRF, permissões por perfil, relatórios, views, procedures e configurações. Verificam cenários definidos; não substituem teste de carga nem homologação com o cliente.
-
----
-
-## 61. Como executar
+## 59. Como executar
 
 1. JDK 21 e PostgreSQL; base vazia chamada `pince`.
 2. Conexão em `application-local.properties` (ignorado pelo Git) ou variáveis de ambiente.
@@ -988,11 +971,11 @@ Cobrem estoque, idempotência, recebimento parcial, concorrência, autenticaçã
 
 A aplicação abre em <http://localhost:8080> com login obrigatório.
 
-Testes sem banco: `./mvnw -Dtest=DominioTest,ProducaoConfigTest test`. A suíte completa exige uma base descartável. Mais detalhes em [docs/guias/execucao.md](docs/guias/execucao.md).
+Consulte o [guia de execução](docs/guias/execucao.md) para configurar a aplicação.
 
 ---
 
-## 62. Referências
+## 60. Referências
 
 ANDERSON, David J. **Kanban**: successful evolutionary change for your technology business. Sequim: Blue Hole Press, 2010.
 
