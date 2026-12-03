@@ -33,43 +33,43 @@ Capturas reais de 01/12/2026, em navegador Chromium com área de 1440×1000 pixe
 Fonte das figuras: capturas da aplicação local realizadas nesta revisão.
 
 
-### Figura 1 — Acesso ao sistema
+### Figura 1: Acesso ao sistema
 
 ![Acesso ao sistema](imagens/login.png)
 
 O usuário entra com a conta fornecida pelo administrador. As operações seguintes dependem do perfil cadastrado.
 
-### Figura 2 — Página inicial
+### Figura 2: Página inicial
 
 ![Página inicial](imagens/inicio.png)
 
 A busca localiza produtos por nome ou código de barras. Os atalhos levam às consultas, movimentações, fornecedores, pedidos e relatórios.
 
-### Figura 3 — Cadastro de produtos
+### Figura 3: Cadastro de produtos
 
 ![Cadastro de produtos](imagens/produtos.png)
 
 A lista reúne identificação, estoque mínimo e referências de classificação. O formulário permite incluir ou editar; a exclusão é recusada quando há vínculos que precisam ser preservados.
 
-### Figura 4 — Entrada e saída de materiais
+### Figura 4: Entrada e saída de materiais
 
 ![Entrada e saída de materiais](imagens/estoque.png)
 
 O operador escolhe tipo, lote, setor e quantidade. O valor informado é usado nas entradas; a saída utiliza o custo médio do lote. O sistema revalida saldo e validade antes de gravar.
 
-### Figura 5 — Histórico de movimentações
+### Figura 5: Histórico de movimentações
 
 ![Histórico de movimentações](imagens/historico.png)
 
 Os filtros permitem acompanhar entradas e saídas por lote, produto, setor e período. Cada registro identifica quantidade, valor e responsável.
 
-### Figura 6 — Pedidos de compra
+### Figura 6: Pedidos de compra
 
 ![Pedidos de compra](imagens/pedidos.png)
 
 A tela cria um pedido com seu primeiro item e lista o estado de cada compra. O detalhe permite acompanhar itens, recebimentos e auditoria. A massa fictícia inclui os cinco estados do pedido.
 
-### Figura 7 — Estoque abaixo do mínimo
+### Figura 7: Estoque abaixo do mínimo
 
 ![Estoque abaixo do mínimo](imagens/relatorios.png)
 

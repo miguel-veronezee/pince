@@ -1,17 +1,17 @@
 # Dicionário de dados atual
 
-Extraído em 30/11/2026 dos catálogos PostgreSQL da base de validação com Flyway V1–V5; a seção final descreve as views de V6 (01/12/2026). Não inclui dados de usuários nem credenciais. Tipos, nulabilidade, padrões, restrições e índices refletem o esquema aplicado. Descrições existentes vêm de COMMENT ON; as ausentes foram complementadas a partir das migrações e dos serviços. `—` na coluna de padrão indica ausência de DEFAULT; a geração IDENTITY está explicitada. A descrição de negócio complementar está no [modelo relacional](diagrama.md).
+Extraído em 30/11/2026 dos catálogos PostgreSQL da base de validação com Flyway V1–V5; a seção final descreve as views de V6 (01/12/2026). Não inclui dados de usuários nem credenciais. Tipos, nulabilidade, padrões, restrições e índices refletem o esquema aplicado. Descrições existentes vêm de COMMENT ON; as ausentes foram complementadas a partir das migrações e dos serviços. `-` na coluna de padrão indica ausência de DEFAULT; a geração IDENTITY está explicitada. A descrição de negócio complementar está no [modelo relacional](diagrama.md).
 
 ## auditoria_custo_inicial
 
-—
+Sem descrição registrada.
 
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | bigint | Não | GENERATED ALWAYS AS IDENTITY | Identificador único gerado para o registro de auditoria. |
-| id_lote | integer | Não | — | Lote associado ao registro. |
-| id_usuario | integer | Não | — | Usuário responsável pelo registro. |
-| custo | numeric(14,6) | Não | — | Custo unitário inicial definido pelo administrador. |
+| id_lote | integer | Não | - | Lote associado ao registro. |
+| id_usuario | integer | Não | - | Usuário responsável pelo registro. |
+| custo | numeric(14,6) | Não | - | Custo unitário inicial definido pelo administrador. |
 | instante | timestamp with time zone | Não | CURRENT_TIMESTAMP | Instante de registro com fuso horário. |
 
 Restrições:
@@ -34,16 +34,16 @@ Restrições:
 
 ## auditoria_pedido
 
-—
+Sem descrição registrada.
 
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | bigint | Não | GENERATED ALWAYS AS IDENTITY | Identificador único gerado para o registro de auditoria. |
-| id_pedido | integer | Não | — | Pedido ao qual o registro pertence. |
-| id_usuario | integer | Não | — | Usuário responsável pelo registro. |
+| id_pedido | integer | Não | - | Pedido ao qual o registro pertence. |
+| id_usuario | integer | Não | - | Usuário responsável pelo registro. |
 | instante | timestamp with time zone | Não | CURRENT_TIMESTAMP | Instante de registro com fuso horário. |
-| estado_anterior | character varying(20) | Sim | — | Estado antes da mudança; nulo na criação. |
-| estado_novo | character varying(20) | Não | — | Estado depois da criação ou transição. |
+| estado_anterior | character varying(20) | Sim | - | Estado antes da mudança; nulo na criação. |
+| estado_novo | character varying(20) | Não | - | Estado depois da criação ou transição. |
 
 Restrições:
 
@@ -68,8 +68,8 @@ Tabela do bairro.
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | integer | Não | nextval('bairro_id_seq'::regclass) | Id do bairro. |
-| nome | character varying(100) | Não | — | Nome do bairro. |
-| id_cidade | integer | Não | — | Referência ao cadastro de cidade. |
+| nome | character varying(100) | Não | - | Nome do bairro. |
+| id_cidade | integer | Não | - | Referência ao cadastro de cidade. |
 
 Restrições:
 
@@ -92,8 +92,8 @@ Tabela da categoria do produto.
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | integer | Não | nextval('categoria_id_seq'::regclass) | Id da categoria. |
-| nome | character varying(60) | Não | — | Nome da categoria. |
-| descricao | character varying(255) | Sim | — | Descrição da categoria. |
+| nome | character varying(60) | Não | - | Nome da categoria. |
+| descricao | character varying(255) | Sim | - | Descrição da categoria. |
 
 Restrições:
 
@@ -113,9 +113,9 @@ Tabela do CEP.
 
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
-| codigo_cep | character(8) | Não | — | Código do CEP. |
-| logradouro | character varying(120) | Não | — | Logradouro do cep. |
-| id_bairro | integer | Não | — | Referência ao cadastro de bairro. |
+| codigo_cep | character(8) | Não | - | Código do CEP. |
+| logradouro | character varying(120) | Não | - | Logradouro do cep. |
+| id_bairro | integer | Não | - | Referência ao cadastro de bairro. |
 
 Restrições:
 
@@ -136,8 +136,8 @@ Tabela da cidade.
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | integer | Não | nextval('cidade_id_seq'::regclass) | Id da cidade. |
-| nome | character varying(100) | Não | — | Nome de la cidade. |
-| id_estado | integer | Não | — | Referência ao cadastro de estado. |
+| nome | character varying(100) | Não | - | Nome de la cidade. |
+| id_estado | integer | Não | - | Referência ao cadastro de estado. |
 
 Restrições:
 
@@ -159,8 +159,8 @@ Configuração global única da instalação.
 
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
-| id | smallint | Não | — | Chave fixa 1 para impedir múltiplas configurações globais. |
-| nome_organizacao | character varying(80) | Não | — | Nome exibido no cabeçalho das páginas autenticadas. |
+| id | smallint | Não | - | Chave fixa 1 para impedir múltiplas configurações globais. |
+| nome_organizacao | character varying(80) | Não | - | Nome exibido no cabeçalho das páginas autenticadas. |
 
 Restrições:
 
@@ -180,9 +180,9 @@ Tabela de email do fornecedor.
 
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
-| id_fornecedor | integer | Não | — | Referência ao cadastro de fornecedor. |
+| id_fornecedor | integer | Não | - | Referência ao cadastro de fornecedor. |
 | id | integer | Não | nextval('email_fornecedor_id_seq'::regclass) | Id do email do fornecedor. |
-| email | character varying(100) | Não | — | Email do fornecedor. |
+| email | character varying(100) | Não | - | Email do fornecedor. |
 
 Restrições:
 
@@ -203,10 +203,10 @@ Tabela do endereço do fornecedor.
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | integer | Não | nextval('endereco_fornecedor_id_seq'::regclass) | Id do endereço do fornecedor. |
-| numero | character varying(20) | Sim | — | Número do endereço do fornecedor. |
-| complemento | character varying(50) | Sim | — | Complemento do endereço. |
-| codigo_cep | character(8) | Não | — | CEP do endereço, referenciando o cadastro de CEP. |
-| id_fornecedor | integer | Não | — | Referência ao cadastro de fornecedor. |
+| numero | character varying(20) | Sim | - | Número do endereço do fornecedor. |
+| complemento | character varying(50) | Sim | - | Complemento do endereço. |
+| codigo_cep | character(8) | Não | - | CEP do endereço, referenciando o cadastro de CEP. |
+| id_fornecedor | integer | Não | - | Referência ao cadastro de fornecedor. |
 
 Restrições:
 
@@ -228,8 +228,8 @@ Tabela do estado.
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | integer | Não | nextval('estado_id_seq'::regclass) | Id do estado |
-| nome | character varying(50) | Não | — | Nome do estado. |
-| sigla | character(2) | Não | — | Sigla do estado. |
+| nome | character varying(50) | Não | - | Nome do estado. |
+| sigla | character(2) | Não | - | Sigla do estado. |
 
 Restrições:
 
@@ -251,9 +251,9 @@ Tabela do fornecedor.
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | integer | Não | nextval('fornecedor_id_seq'::regclass) | Id do fornecedor. |
-| cnpj | character varying(14) | Não | — | CNPJ do fornecedor. |
-| nome | character varying(100) | Não | — | Nome do fornecedor. |
-| descricao | character varying(500) | Não | — | Descrição do fornecedor. |
+| cnpj | character varying(14) | Não | - | CNPJ do fornecedor. |
+| nome | character varying(100) | Não | - | Nome do fornecedor. |
+| descricao | character varying(500) | Não | - | Descrição do fornecedor. |
 
 Restrições:
 
@@ -278,10 +278,10 @@ Tabela do item pedido.
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | integer | Não | nextval('itempedido_id_seq'::regclass) | Identificador unico do item; repeticao de produto no pedido depende da regra da aplicacao. |
-| quantidade | numeric(14,3) | Não | — | Quantidade de item pedido. |
-| preco_unitario | numeric(10,2) | Não | — | Preço por unidade de item pedido. |
-| id_pedido | integer | Não | — | Pedido ao qual o registro pertence. |
-| id_produto | integer | Não | — | Referência ao cadastro de produto. |
+| quantidade | numeric(14,3) | Não | - | Quantidade de item pedido. |
+| preco_unitario | numeric(10,2) | Não | - | Preço por unidade de item pedido. |
+| id_pedido | integer | Não | - | Pedido ao qual o registro pertence. |
+| id_produto | integer | Não | - | Referência ao cadastro de produto. |
 | quantidade_recebida | numeric(14,3) | Não | 0 | Total recebido para o item, limitado à quantidade pedida. |
 
 Restrições:
@@ -312,10 +312,10 @@ Tabela da localização.
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | integer | Não | nextval('localizacao_id_seq'::regclass) | Id da localização. |
-| galpao | character varying(50) | Não | — | Galpão da localização. |
-| corredor | character varying(30) | Não | — | Corredor da localização. |
-| prateleira | character varying(30) | Não | — | Prateleira da localização. |
-| posicao | character varying(30) | Não | — | Posição na prateleira. |
+| galpao | character varying(50) | Não | - | Galpão da localização. |
+| corredor | character varying(30) | Não | - | Corredor da localização. |
+| prateleira | character varying(30) | Não | - | Prateleira da localização. |
+| posicao | character varying(30) | Não | - | Posição na prateleira. |
 
 Restrições:
 
@@ -339,13 +339,13 @@ Tabela do lote.
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | integer | Não | nextval('lote_id_seq'::regclass) | Id do lote. |
-| numero_lote | character varying(50) | Não | — | Número do lote. |
-| data_de_vencimento | date | Sim | — | Data de Vencimento. |
-| quantidade | numeric(14,3) | Não | — | Quantidade de lote. |
-| data_fabricacao | date | Sim | — | Data de fabricação. |
-| id_localizacao | integer | Não | — | Referência ao cadastro de localizacao. |
-| id_produto | integer | Não | — | Referência ao cadastro de produto. |
-| custo_medio | numeric(14,6) | Sim | — | Custo médio ponderado do lote; nulo quando o legado ainda precisa de definição. |
+| numero_lote | character varying(50) | Não | - | Número do lote. |
+| data_de_vencimento | date | Sim | - | Data de Vencimento. |
+| quantidade | numeric(14,3) | Não | - | Quantidade de lote. |
+| data_fabricacao | date | Sim | - | Data de fabricação. |
+| id_localizacao | integer | Não | - | Referência ao cadastro de localizacao. |
+| id_produto | integer | Não | - | Referência ao cadastro de produto. |
+| custo_medio | numeric(14,6) | Sim | - | Custo médio ponderado do lote; nulo quando o legado ainda precisa de definição. |
 
 Restrições:
 
@@ -376,15 +376,15 @@ Tabela da movimentação.
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | integer | Não | nextval('movimentacao_id_seq'::regclass) | Id movimentação. |
-| data_movimentacao | timestamp without time zone | Não | — | Data da movimentação. |
-| quantidade | numeric(14,3) | Não | — | Quantidade da movimentação. |
-| tipo | character(1) | Não | — | Tipo da movimentação, E para entrada ou S para saída. |
-| id_lote | integer | Não | — | Lote associado ao registro. |
-| id_usuario | integer | Não | — | Usuário responsável pelo registro. |
-| id_setor | integer | Não | — | Referência ao cadastro de setor. |
-| valor_unitario_movimentado | numeric(10,2) | Não | — | Valor unitário movimentado. |
-| chave_operacao | uuid | Sim | — | UUID de idempotência. Registros históricos podem não ter chave; novas operações exigem chave. |
-| id_item_pedido | integer | Sim | — | Item de compra recebido; nulo em movimentações avulsas. |
+| data_movimentacao | timestamp without time zone | Não | - | Data da movimentação. |
+| quantidade | numeric(14,3) | Não | - | Quantidade da movimentação. |
+| tipo | character(1) | Não | - | Tipo da movimentação, E para entrada ou S para saída. |
+| id_lote | integer | Não | - | Lote associado ao registro. |
+| id_usuario | integer | Não | - | Usuário responsável pelo registro. |
+| id_setor | integer | Não | - | Referência ao cadastro de setor. |
+| valor_unitario_movimentado | numeric(10,2) | Não | - | Valor unitário movimentado. |
+| chave_operacao | uuid | Sim | - | UUID de idempotência. Registros históricos podem não ter chave; novas operações exigem chave. |
+| id_item_pedido | integer | Sim | - | Item de compra recebido; nulo em movimentações avulsas. |
 
 Restrições:
 
@@ -427,9 +427,9 @@ Tabela de ordem de compra de pedidos.
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | integer | Não | nextval('pedido_id_seq'::regclass) | Id do pedido. |
-| data_pedido | timestamp without time zone | Não | — | Data e horário do pedido. |
-| status | character varying(20) | Não | — | Status do pedido. ABERTO PENDENTE PARCIAL RECEBIDO CANCELADO |
-| id_fornecedor | integer | Não | — | Referência ao cadastro de fornecedor. |
+| data_pedido | timestamp without time zone | Não | - | Data e horário do pedido. |
+| status | character varying(20) | Não | - | Status do pedido. ABERTO PENDENTE PARCIAL RECEBIDO CANCELADO |
+| id_fornecedor | integer | Não | - | Referência ao cadastro de fornecedor. |
 | legado | boolean | Não | false | Indica pedido anterior à migração, bloqueado para alteração automática. |
 
 Restrições:
@@ -457,7 +457,7 @@ Preferências visuais por usuário.
 
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
-| id_usuario | integer | Não | — | PK e FK da conta proprietária das preferências. |
+| id_usuario | integer | Não | - | PK e FK da conta proprietária das preferências. |
 | tema | character varying(10) | Não | 'claro'::character varying | Tema visual: claro ou escuro. |
 | densidade | character varying(12) | Não | 'confortavel'::character varying | Espaçamento das células das tabelas. |
 
@@ -482,14 +482,14 @@ Tabela do produto.
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | integer | Não | nextval('produto_id_seq'::regclass) | Id produto. |
-| nome | character varying(100) | Não | — | Nome do produto. |
-| descricao | character varying(255) | Não | — | Descrição produto. |
-| codigo_barras | character varying(50) | Não | — | Código de barras do produto. |
-| estoque_atual | numeric(14,3) | Não | — | Estoque atual do produto. |
-| estoque_minimo | numeric(14,3) | Não | — | Estoque minpimo do produto. |
-| id_categoria | integer | Não | — | Referência ao cadastro de categoria. |
-| id_unidade_medida | integer | Não | — | Referência ao cadastro de unidade medida. |
-| id_localizacao | integer | Não | — | Referência ao cadastro de localizacao. |
+| nome | character varying(100) | Não | - | Nome do produto. |
+| descricao | character varying(255) | Não | - | Descrição produto. |
+| codigo_barras | character varying(50) | Não | - | Código de barras do produto. |
+| estoque_atual | numeric(14,3) | Não | - | Estoque atual do produto. |
+| estoque_minimo | numeric(14,3) | Não | - | Estoque minpimo do produto. |
+| id_categoria | integer | Não | - | Referência ao cadastro de categoria. |
+| id_unidade_medida | integer | Não | - | Referência ao cadastro de unidade medida. |
+| id_localizacao | integer | Não | - | Referência ao cadastro de localizacao. |
 
 Restrições:
 
@@ -525,10 +525,10 @@ Tabela de produtos com fornecedor.
 
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
-| id_produto | integer | Não | — | Referência ao cadastro de produto. |
-| id_fornecedor | integer | Não | — | Referência ao cadastro de fornecedor. |
-| preco_unitario_aquisicao | numeric(10,2) | Não | — | Proço por unidade de aquisição. |
-| codigo_referencia_fornecedor | character varying(50) | Não | — | Para unificar tipos que não são universais. |
+| id_produto | integer | Não | - | Referência ao cadastro de produto. |
+| id_fornecedor | integer | Não | - | Referência ao cadastro de fornecedor. |
+| preco_unitario_aquisicao | numeric(10,2) | Não | - | Proço por unidade de aquisição. |
+| codigo_referencia_fornecedor | character varying(50) | Não | - | Para unificar tipos que não são universais. |
 
 Restrições:
 
@@ -550,14 +550,14 @@ Restrições:
 
 ## saldo_inicial_migracao
 
-—
+Sem descrição registrada.
 
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
-| id_lote | integer | Não | — | Identificador do lote fotografado; chave primária sem FK por preservar o retrato da migração. |
-| quantidade | numeric(14,3) | Sim | — | Saldo fotografado no momento da migração. |
-| custo_medio | numeric(14,6) | Sim | — | Custo médio conhecido na migração; pode ser nulo. |
-| instante | timestamp with time zone | Sim | — | Instante da fotografia inicial da migração V2. |
+| id_lote | integer | Não | - | Identificador do lote fotografado; chave primária sem FK por preservar o retrato da migração. |
+| quantidade | numeric(14,3) | Sim | - | Saldo fotografado no momento da migração. |
+| custo_medio | numeric(14,6) | Sim | - | Custo médio conhecido na migração; pode ser nulo. |
+| instante | timestamp with time zone | Sim | - | Instante da fotografia inicial da migração V2. |
 
 Restrições:
 
@@ -575,8 +575,8 @@ Tabela do setor.
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | integer | Não | nextval('setor_id_seq'::regclass) | Id do setor. |
-| nome | character varying(100) | Não | — | Nome do setor. |
-| centro_custo | character varying(10) | Não | — | centro custo. |
+| nome | character varying(100) | Não | - | Nome do setor. |
+| centro_custo | character varying(10) | Não | - | centro custo. |
 
 Restrições:
 
@@ -600,9 +600,9 @@ Tabela do telefone do fornecedor.
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | integer | Não | nextval('telefone_fornecedor_id_seq'::regclass) | Id do telefone. |
-| tipo | character varying(20) | Não | — | Tipo do telefone, se é fixo, celular ou outro. |
-| numero | character varying(20) | Não | — | Número do fornecedor. |
-| id_fornecedor | integer | Não | — | Referência ao cadastro de fornecedor. |
+| tipo | character varying(20) | Não | - | Tipo do telefone, se é fixo, celular ou outro. |
+| numero | character varying(20) | Não | - | Número do fornecedor. |
+| id_fornecedor | integer | Não | - | Referência ao cadastro de fornecedor. |
 
 Restrições:
 
@@ -625,8 +625,8 @@ Tabela da unidade de medida do produto.
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | integer | Não | nextval('unidade_medida_id_seq'::regclass) | Id unidade medida. |
-| sigla | character varying(10) | Não | — | Sigla da unidade de medida. |
-| nome | character varying(50) | Não | — | Nome da unidade de medida. |
+| sigla | character varying(10) | Não | - | Sigla da unidade de medida. |
+| nome | character varying(50) | Não | - | Nome da unidade de medida. |
 
 Restrições:
 
@@ -648,11 +648,11 @@ Tabela do Usuário.
 | Coluna | Tipo | Aceita NULL | Padrão | Descrição |
 |---|---|---|---|---|
 | id | integer | Não | nextval('usuario_id_seq'::regclass) | Id do Usuário. |
-| nome | character varying(60) | Não | — | Nome do usuário. |
-| senha | character varying(255) | Não | — | Hash codificado de senha; nunca armazenar senha em texto simples. Ampliar o campo nao converte valores antigos. |
-| login | character varying(60) | Não | — | Identificador unico de autenticacao, em minusculas e sem espacos nas extremidades. |
+| nome | character varying(60) | Não | - | Nome do usuário. |
+| senha | character varying(255) | Não | - | Hash codificado de senha; nunca armazenar senha em texto simples. Ampliar o campo nao converte valores antigos. |
+| login | character varying(60) | Não | - | Identificador unico de autenticacao, em minusculas e sem espacos nas extremidades. |
 | ativo | boolean | Não | false | Conta liberada para autenticacao somente apos provisionamento de credenciais validas. |
-| nivel_acesso | character varying(20) | Não | — | Nível de acesso do usuário. |
+| nivel_acesso | character varying(20) | Não | - | Nível de acesso do usuário. |
 
 Restrições:
 

@@ -1,8 +1,8 @@
-# PINCE — Plataforma Integrada de Controle de Estoque
+# PINCE: Plataforma Integrada de Controle de Estoque
 
-**Trabalho Final Integrado — Programação II · Engenharia de Software I · Banco de Dados II**
+**Trabalho Final Integrado: Programação II · Engenharia de Software I · Banco de Dados II**
 
-Ciência da Computação — UNOESC São Miguel do Oeste · 2026
+Ciência da Computação · UNOESC São Miguel do Oeste · 2026
 
 | Integrante | Matrícula |
 |---|---|
@@ -13,201 +13,249 @@ Ciência da Computação — UNOESC São Miguel do Oeste · 2026
 
 > Controle de almoxarifado: produtos, lotes, entradas, saídas e compras, com o responsável e o setor registrados em cada movimentação.
 
-Este README reúne o trabalho em seções curtas e numeradas, com exemplos para a apresentação e links para a documentação completa.
+Repositório: [miguel-veronezee/pince](https://github.com/miguel-veronezee/pince)
+
+*Este README é a apresentação: cada seção numerada é um slide.*
 
 ---
 
 ## 1. Roteiro
 
-| Parte | Seções |
+| Parte | Slides |
 |---|---|
-| O problema e o negócio | [3](#3-o-problema-e-o-objetivo) a [7](#7-modelo-de-negócio--limites-do-escopo) |
-| Planejamento | [8](#8-planejamento--método-kanban) e [9](#9-planejamento--versionamento-e-tempo-de-desenvolvimento) |
-| Requisitos | [10](#10-requisitos-funcionais) e [11](#11-requisitos-não-funcionais) |
-| Aplicação em Java | [12](#12-tecnologias) a [18](#18-recursos-adicionais) |
-| Telas do sistema | [19](#19-tela--acesso-ao-sistema) a [25](#25-tela--relatórios) |
-| Banco de dados | [26](#26-banco-de-dados--modelo-relacional) a [44](#44-backup-e-restauração) |
-| Relatórios (SELECTs) | [45](#45-relatórios--visão-geral) a [50](#50-relatório-5--pedidos-de-compra) |
-| Modelagem UML | [51](#51-uml--casos-de-uso) a [58](#58-uml--classes) |
-| Execução | [59](#59-como-executar) |
+| O problema e a ideia central | [3](#3-o-problema) a [6](#6-o-pince-em-números) |
+| Modelo de negócio | [7](#7-modelo-de-negócio-perfis) a [10](#10-modelo-de-negócio-limites-do-escopo) |
+| Planejamento e requisitos | [11](#11-planejamento-método-kanban) a [14](#14-requisitos-não-funcionais-e-onde-cada-um-é-garantido) |
+| Aplicação em Java | [15](#15-tecnologias) a [35](#35-recursos-adicionais) |
+| Sistema em uso (telas e demonstração) | [36](#36-tela-acesso-ao-sistema) a [44](#44-demonstração-pela-interface-22) |
+| Banco de dados | [45](#45-banco-de-dados-modelo-relacional) a [59](#59-demonstração-o-banco-protege-sozinho) |
+| Relatórios (SELECTs) | [60](#60-relatórios-visão-geral) a [63](#63-relatórios-3-4-e-5) |
+| Modelagem UML | [64](#64-uml-casos-de-uso) a [71](#71-uml-classes) |
+| Execução e documentação | [72](#72-como-executar) a [74](#74-documentação-complementar) |
 
 ---
 
 ## 2. Guia de leitura por disciplina
 
-| Disciplina | Tema | Seção |
+| Disciplina | Tema | Slides |
 |---|---|---|
-| Todas | Telas do sistema | [19](#19-tela--acesso-ao-sistema) a [25](#25-tela--relatórios) |
-| Todas | Scripts de criação do banco | [32](#32-scripts-de-criação--migrações-flyway) a [35](#35-scripts-de-criação--índices-v5) |
-| Todas | Diagrama relacional e dicionário de dados | [26](#26-banco-de-dados--modelo-relacional), [28](#28-dicionário-de-dados--cadastros-de-apoio) a [31](#31-dicionário-de-dados--compras-e-auditoria) |
-| Todas | UML (casos de uso, sequência, atividades, estados e classes) | [51](#51-uml--casos-de-uso) a [58](#58-uml--classes) |
-| Todas | SELECTs dos relatórios | [45](#45-relatórios--visão-geral) a [50](#50-relatório-5--pedidos-de-compra) |
-| Todas | Modelo de negócio | [4](#4-modelo-de-negócio--perfis) a [7](#7-modelo-de-negócio--limites-do-escopo) |
-| Programação II | Encapsulamento, herança e polimorfismo | [14](#14-programação-orientada-a-objetos--encapsulamento), [15](#15-programação-orientada-a-objetos--herança-e-polimorfismo) |
-| Programação II | JavaDoc e convenções, persistência, recursos adicionais, GitHub | [16](#16-javadoc-e-convenções-java), [17](#17-persistência-e-transações), [18](#18-recursos-adicionais), [9](#9-planejamento--versionamento-e-tempo-de-desenvolvimento) |
-| Engenharia de Software I | Metodologia de planejamento e Git | [8](#8-planejamento--método-kanban), [9](#9-planejamento--versionamento-e-tempo-de-desenvolvimento) |
-| Banco de Dados II | Normalização | [27](#27-banco-de-dados--normalização) |
-| Banco de Dados II | Criação, índices, views e constraints | [32](#32-scripts-de-criação--migrações-flyway) a [37](#37-views--exemplo-relatório-1) |
-| Banco de Dados II | Triggers e stored procedures | [38](#38-triggers) a [41](#41-stored-procedures--registrar_saida) |
-| Banco de Dados II | Usuários, grupos e privilégios | [42](#42-usuários-grupos-e-privilégios), [43](#43-usuários-grupos-e-privilégios--script) |
-| Banco de Dados II | Backup e restauração | [44](#44-backup-e-restauração) |
+| Todas | Telas e demonstração | [36](#36-tela-acesso-ao-sistema) a [44](#44-demonstração-pela-interface-22) |
+| Todas | Modelo de negócio | [7](#7-modelo-de-negócio-perfis) a [10](#10-modelo-de-negócio-limites-do-escopo) |
+| Todas | UML e SELECTs | [64](#64-uml-casos-de-uso) a [71](#71-uml-classes), [60](#60-relatórios-visão-geral) a [63](#63-relatórios-3-4-e-5) |
+| Programação II | Encapsulamento, herança, polimorfismo | [18](#18-programação-orientada-a-objetos-encapsulamento) a [21](#21-polimorfismo-no-código) |
+| Programação II | Records, enums, streams, injeção de dependências | [22](#22-programação-orientada-a-objetos-records-e-imutabilidade) a [25](#25-injeção-de-dependências) |
+| Programação II | Validação, `Decimal`, exceções, transações | [26](#26-validação-no-servidor) a [29](#29-transações-com-transactional) |
+| Programação II | Segurança em Java e testes | [30](#30-segurança-em-java-autenticação) a [32](#32-testes-automatizados-junit-5) |
+| Programação II | JavaDoc, persistência, extras | [33](#33-javadoc-e-convenções-java) a [35](#35-recursos-adicionais) |
+| Engenharia de Software I | Kanban, Git, requisitos | [11](#11-planejamento-método-kanban) a [14](#14-requisitos-não-funcionais-e-onde-cada-um-é-garantido) |
+| Banco de Dados II | Modelo e normalização | [45](#45-banco-de-dados-modelo-relacional) e [46](#46-banco-de-dados-normalização) |
+| Banco de Dados II | Scripts, views, triggers, procedures | [47](#47-scripts-de-criação-migrações-flyway) a [56](#56-stored-procedures-registrarsaida-trechos) |
+| Banco de Dados II | Privilégios, backup, demonstração | [57](#57-usuários-grupos-e-privilégios) a [59](#59-demonstração-o-banco-protege-sozinho) |
 
 ---
 
-## 3. O problema e o objetivo
+## 3. O problema
 
-**Problema.** Sem um sistema, o saldo registrado diverge do saldo físico, a origem de uma retirada não é rastreável e a reposição só é percebida quando o material acaba.
+Sem um sistema de controle, um almoxarifado sofre com três falhas:
 
-**Objetivo.** Organizar o fluxo do almoxarifado, do cadastro do produto à compra e à distribuição aos setores, integrando as três disciplinas:
+1. O **saldo registrado diverge do saldo físico**.
+2. A **origem de uma retirada não é rastreável**: ninguém sabe quem levou, nem para qual setor.
+3. A **reposição só é percebida quando o material acaba**.
 
-- **Programação II:** orientação a objetos, persistência e documentação de código.
-- **Engenharia de Software I:** requisitos, modelagem UML e planejamento.
-- **Banco de Dados II:** modelo relacional, SQL avançado, segurança e backup.
+---
+
+## 4. O objetivo
+
+Organizar o fluxo do almoxarifado, **do cadastro do produto à compra e à distribuição aos setores**, integrando as três disciplinas:
+
+| Disciplina | Contribuição |
+|---|---|
+| **Programação II** | Orientação a objetos, persistência e documentação de código |
+| **Engenharia de Software I** | Requisitos, modelagem UML e planejamento |
+| **Banco de Dados II** | Modelo relacional, SQL avançado, segurança e backup |
 
 O projeto evolui o trabalho de Banco de Dados I.
 
 ---
 
-## 4. Modelo de negócio — perfis
+## 5. A ideia central: a regra protegida em três camadas
 
-O PINCE apoia a identificação de produtos, o conhecimento de saldo e localização, o registro de entradas e saídas para setores e o acompanhamento de compras.
+*"Nunca retirar mais do que existe, nunca duplicar um lançamento, nunca apagar o histórico."*
+
+```mermaid
+flowchart LR
+    U["Usuário<br/>(navegador)"] --> J["<b>Java</b><br/>objetos que protegem<br/>o próprio estado<br/>Programação II"]
+    J --> B["<b>PostgreSQL</b><br/>procedures, triggers,<br/>constraints, privilégios<br/>Banco de Dados II"]
+    R["<b>Requisitos, UML, Kanban</b><br/>Engenharia de Software I"] -.define o que construir.-> J
+    R -.define o que construir.-> B
+```
+
+Se uma camada for contornada, a seguinte ainda barra a operação. A demonstração mostra isso funcionando ([59](#59-demonstração-o-banco-protege-sozinho)).
+
+---
+
+## 6. O PINCE em números
+
+| | |
+|---|---|
+| **24** tabelas em 3FN | **2** stored procedures |
+| **4** triggers | **9** views |
+| **6** migrações versionadas (Flyway) | **5** relatórios, com exportação CSV |
+| **3** perfis na aplicação · **2** grupos de privilégio no banco | **5** tipos de diagrama UML |
+| **53** testes automatizados (02/12/2026) | Java 21 · Spring Boot · PostgreSQL |
+
+---
+
+## 7. Modelo de negócio: perfis
 
 | Perfil | O que faz |
 |---|---|
-| Administrador | Gerencia usuários, cadastros de apoio e custo inicial; executa também as operações dos demais perfis |
-| Operador | Mantém produtos, fornecedores, vínculos e lotes; registra movimentações |
-| Gestor | Gerencia pedidos, recebimentos, auditoria de status e relatórios |
-| Todos os usuários ativos | Consultam estoque, disponibilidade e histórico; alteram a própria senha |
+| **Administrador** | Gerencia usuários, cadastros de apoio e custo inicial. Executa também as operações dos demais |
+| **Operador** | Mantém produtos, fornecedores, vínculos e lotes. Registra entradas e saídas |
+| **Gestor** | Gerencia pedidos de compra, recebimentos, auditoria e relatórios |
+| **Todos os usuários ativos** | Consultam estoque e histórico e alteram a própria senha |
+
+A permissão é checada nos **serviços Java**, não só escondida na tela.
 
 ---
 
-## 5. Modelo de negócio — fluxo operacional
+## 8. Modelo de negócio: fluxo operacional
 
-O fluxo come?a no cadastro de produtos, fornecedores e lotes. Uma entrada direta ou o recebimento de uma compra aumenta o saldo. A sa?da registra o consumo de um setor, e os movimentos alimentam o hist?rico e os relat?rios.
+```mermaid
+flowchart LR
+    A["Cadastros<br/>produto · fornecedor · lote"] --> B["Entrada<br/>direta ou por compra"]
+    B --> C(("Saldo"))
+    C --> D["Saída para<br/>um setor"]
+    D --> E["Histórico imutável<br/>responsável · setor · valor"]
+    B --> E
+    E --> F["Relatórios e CSV"]
+    C -. abaixo do mínimo .-> G["Alerta de reposição"]
+    G -. gestor decide .-> H["Pedido de compra"]
+    H --> B
+```
 
 ---
 
-## 6. Modelo de negócio — regras principais
+## 9. Modelo de negócio: regras principais
 
-- Quantidades positivas, com até três casas decimais; valores monetários nunca negativos.
+- Quantidades positivas, com até **3 casas decimais**. Valores monetários nunca são negativos.
 - Saída exige **saldo suficiente, custo conhecido e lote não vencido**.
-- Cada operação tem uma **chave UUID**: reenviar os mesmos dados devolve a operação já registrada; dados diferentes são recusados. Isso evita lançamentos duplicados.
-- Itens do pedido só mudam em `ABERTO`. `PARCIAL` e `RECEBIDO` decorrem do que foi recebido, e pedido com recebimento não pode ser cancelado.
+- Cada operação tem uma **chave UUID**: reenviar os mesmos dados não duplica, e dados diferentes são recusados.
+- Itens do pedido só mudam em `ABERTO`. Pedido com recebimento não pode ser cancelado.
 - **Movimentações e auditorias não podem ser alteradas nem excluídas.**
-- O estoque mínimo sinaliza a reposição, mas não cria pedido automaticamente.
+- O estoque mínimo sinaliza a reposição, mas **não** cria pedido sozinho.
 
 ---
 
-## 7. Modelo de negócio — limites do escopo
+## 10. Modelo de negócio: limites do escopo
 
-Não há fluxo de venda, faturamento, devolução, transferência entre lotes nem cancelamento do saldo pendente de um pedido parcialmente recebido.
+**Fora do escopo:** venda, faturamento, devolução, transferência entre lotes e cancelamento do saldo pendente de um pedido parcialmente recebido.
 
-Não há medição documentada de redução de custos ou desperdícios.
+**Não medido:** redução de custos ou de desperdícios.
 
 ---
 
-## 8. Planejamento — método Kanban
+## 11. Planejamento: método Kanban
 
-Um quadro único para as três disciplinas. Cada cartão registra título, requisito (RF/RNF/RT), responsável, critério de aceite, datas reais, revisor e evidência (commit, arquivo ou teste).
+Quadro físico único para as três disciplinas. Cada cartão tem requisito, responsável, critério de aceite, datas, revisor e evidência.
 
 | Coluna | Critério para entrar | Limite |
 |---|---|---|
 | A fazer | Necessidade descrita e priorizada | Sem limite |
 | Pronto | Objetivo, aceite, responsável e dependências definidos | 5 |
-| Em andamento | Alguém está trabalhando | 3 na equipe |
-| Em revisão | Resultado disponível para outro integrante conferir | 2 |
-| Concluído | Aceite verificado, com evidência vinculada | Sem limite |
+| Em andamento | Alguém está trabalhando | 3 |
+| Em revisão | Outro integrante vai conferir | 2 |
+| Concluído | Aceite verificado, com evidência | Sem limite |
 
-No limite de uma coluna, a equipe conclui ou revisa antes de iniciar outra atividade. A cada ciclo: demonstração do entregue, dificuldades registradas e uma melhoria escolhida para o ciclo seguinte.
+No limite da coluna: concluir ou revisar antes de começar outra atividade. A cada ciclo, uma demonstração e uma melhoria escolhida.
 
----
-
-## 9. Planejamento — versionamento e tempo de desenvolvimento
-
-Repositório no GitHub: [miguel-veronezee/pince](https://github.com/miguel-veronezee/pince).
-
-| Etapa | Duração | Entregas registradas no histórico Git |
-|---|---|---|
-| 1 | 2 dias | Organização inicial do projeto e primeiras alterações da aplicação |
-| 2 | 3 dias | Login seguro e configurações persistentes; temas, densidade e layout responsivo; relatórios sobre views e índices; separação dos acessos SQL, automação de backup e Docker |
-| 3 | 4 dias | Diagramas UML (casos de uso, sequência, atividades, estados, classes); alteração de estrutura e visual; banco compartilhado no Supabase |
-| 4 | 2 dias | Modificações no banco, correção de bugs, edição e exclusão de unidades de medida, documentação e JavaDoc |
-
-Ao todo, 11 dias de desenvolvimento.
+Detalhes: [planejamento-kanban.md](docs/planejamento/planejamento-kanban.md).
 
 ---
 
-## 10. Requisitos funcionais
+## 12. Planejamento: versionamento e tempo de desenvolvimento
+
+Repositório: [miguel-veronezee/pince](https://github.com/miguel-veronezee/pince) · 27 commits, de 12/11 a 02/12/2026, em 8 dias com atividade.
+
+| Período | Entregas registradas no Git |
+|---|---|
+| 12–13/11 | Organização inicial do projeto |
+| 23–25/11 | Login seguro, configurações, temas, relatórios sobre views, índices, backup e Docker |
+| 27–30/11 | Diagramas UML, reestruturação visual, banco compartilhado (Supabase) |
+| 01–02/12 | Ajustes no banco, correções e testes, tipo `Decimal`, requisitos, JavaDoc, documentação |
+
+---
+
+## 13. Requisitos funcionais
 
 | Área | Funcionalidades | Requisitos |
 |---|---|---|
-| Cadastros | Produtos, categorias, unidades, localizações, fornecedores, contatos, setores, lotes e usuários | RF01–RF10, RF12–RF13 |
-| Estoque | Disponibilidade, localização, entrada, saída e histórico por lote | RF11, RF14–RF21, RF29–RF30, RF34–RF35, RF40 |
-| Compras | Pedidos, itens, recebimento parcial, transições de estado e auditoria | RF22–RF24, RF38–RF39, RF41 |
-| Relatórios | Estoque mínimo, saídas, fornecimento, consumo e exportação CSV | RF25–RF28, RF36–RF37, RF42 |
-| Acesso | Login, logout, troca de senha e permissões por perfil | RF31–RF33 |
-| Configurações | Preferências de aparência e nome da organização | RF43–RF44 |
+| Cadastros | Produtos, categorias, unidades, localizações, fornecedores, setores, lotes e usuários | RF01–RF10, RF12–RF13 |
+| Estoque | Disponibilidade, entrada, saída e histórico por lote | RF11, RF14–RF21, RF29–RF30, RF34–RF35, RF40 |
+| Compras | Pedidos, recebimento parcial, estados e auditoria | RF22–RF24, RF38–RF39, RF41 |
+| Relatórios | Estoque mínimo, saídas, fornecimento, consumo, CSV | RF25–RF28, RF36–RF37, RF42 |
+| Acesso | Login, senha e permissões por perfil | RF31–RF33 |
+| Configurações | Aparência e nome da organização | RF43–RF44 |
 
-A especificação completa (perfil, regras e critério de aceite de cada requisito, regras de negócio e rastreabilidade com os casos de uso) está em [docs/requisitos/requisitos.md](docs/requisitos/requisitos.md).
-
----
-
-## 11. Requisitos não funcionais
-
-| ID | Requisito |
-|---|---|
-| RNF04 | Integridade referencial garantida pelo banco |
-| RNF07, RNF25 | Consistência por transações; sem gravação parcial, perda de atualização ou saldo negativo em acessos concorrentes |
-| RNF12 | Banco na Terceira Forma Normal (3FN) |
-| RNF18 | Senhas somente como hash BCrypt (custo 12) |
-| RNF19, RNF20 | Operações negadas sem autorização; consultas parametrizadas; credenciais fora do código |
-| RNF21 | Auditoria preservada: alteração e exclusão barradas por triggers |
-| RNF22 | Recuperação por backup e restauração testada |
-| RNF26 | Decimais sem perda de precisão (`Decimal` e `NUMERIC`) |
-
-Metas de desempenho (RNF05) dependem de volume e tempo definidos pelo cliente e não foram medidas.
+Cada RF tem regra e **critério de aceite**: [requisitos.md](docs/requisitos/requisitos.md).
 
 ---
 
-## 12. Tecnologias
+## 14. Requisitos não funcionais: e onde cada um é garantido
+
+| ID | Requisito | Garantia |
+|---|---|---|
+| RNF04 | Integridade referencial | Chaves estrangeiras |
+| RNF07, RNF25 | Sem saldo negativo nem perda de atualização em concorrência | `FOR UPDATE` nas procedures |
+| RNF12 | Terceira Forma Normal | Slide [46](#46-banco-de-dados-normalização) |
+| RNF18 | Senhas somente como hash | BCrypt, custo 12 |
+| RNF19, RNF20 | Acesso negado sem autorização e consultas parametrizadas | `Acesso.exigir`, `JdbcTemplate` com `?` |
+| RNF21 | Auditoria preservada | Triggers de imutabilidade |
+| RNF22 | Recuperação testada | Backup e restauração |
+| RNF26 | Decimais sem perda de precisão | `Decimal` e `NUMERIC` |
+
+Desempenho (RNF05): **não medido**.
+
+---
+
+## 15. Tecnologias
 
 | Tecnologia | Uso |
 |---|---|
 | Java 21 | Regras de negócio e aplicação |
-| Spring Boot e Spring Security | Inicialização, rotas, transações e controle de acesso |
-| Thymeleaf, HTML, CSS e JavaScript | Interface web |
+| Spring Boot e Spring Security | Rotas, transações e controle de acesso |
+| Thymeleaf, HTML, CSS, JavaScript | Interface web |
 | JDBC e PostgreSQL | Consultas e persistência |
 | Flyway | Migrações do banco (V1 a V6) |
-| PlantUML e Mermaid | Diagramas UML e modelo relacional |
-| Maven e Docker | Compilação, empacotamento e imagem |
+| PlantUML e Mermaid | Diagramas |
+| Maven e Docker | Build e imagem |
 
 ---
 
-## 13. Arquitetura
+## 16. Arquitetura
 
-[Abrir diagrama: Arquitetura em componentes]](docs/diagramas/png/componentes.png)
+<img src="docs/diagramas/png/componentes.png" alt="Arquitetura em componentes" width="760">
+
+---
+
+## 17. Arquitetura: pacotes
 
 | Pacote (`br.edu.unoesc.pince`) | Responsabilidade |
 |---|---|
-| `web` | Controllers, formatação, tratamento de erros e modelo dos templates |
-| `cadastro`, `estoque`, `compra`, `consulta`, `relatorio`, `configuracao` | Serviços e repositórios de cada área |
-| `dominio` | Regras independentes da interface (`SaldoEstoque`, `PedidoCompra`, `Validacao`) |
-| `seguranca` | Autenticação, perfis, Spring Security e provisionamento do administrador |
+| `web` | Controllers, formatação, tratamento de erros |
+| `cadastro`, `estoque`, `compra`, `consulta`, `relatorio`, `configuracao` | Serviço e repositório de cada área |
+| `dominio` | Regras independentes da interface: `SaldoEstoque`, `PedidoCompra`, `Decimal`, `Validacao` |
+| `seguranca` | Autenticação, perfis e Spring Security |
 
-Persistência com `JdbcTemplate`, sem entidades JPA.
+Persistência com `JdbcTemplate`, **sem entidades JPA**: o SQL é visível e as regras de estoque ficam em procedures.
 
 ---
 
-## 14. Programação orientada a objetos — encapsulamento
+## 18. Programação orientada a objetos: encapsulamento
 
-Para demonstrar encapsulamento, acompanhe o que acontece quando uma retirada supera o saldo. O método recusa a operação antes de alterar o atributo privado.
-
-
-
-`SaldoEstoque` mantém a quantidade **privada e sem *setter***: o estado só muda por `adicionar` e `retirar`, que validam e preservam o saldo quando falham. `PedidoCompra` controla suas transições (`confirmar`, `cancelar`, `atualizarRecebimento`).
+`SaldoEstoque` guarda a quantidade **privada e sem *setter***. O estado só muda por `adicionar` e `retirar`, que validam e **preservam o saldo se falharem**.
 
 ```java
-/** Encapsula o saldo: não existe setter que permita contornar entrada e saída. */
 public final class SaldoEstoque {
   private Decimal quantidade;
 
@@ -217,37 +265,27 @@ public final class SaldoEstoque {
       throw new RegraNegocioException("Saldo insuficiente para a retirada.");
     quantidade = quantidade.subtract(saida);
   }
-  // ...
 }
 ```
+
+`PedidoCompra` faz o mesmo com o ciclo de vida: `confirmar`, `cancelar`, `atualizarRecebimento`.
 
 ---
 
-## 15. Programação orientada a objetos — herança e polimorfismo
+## 19. Encapsulamento: na prática
 
-A classe abstrata `Relatorio` define `preparar(filtro)`. Quatro especializações montam consultas distintas: `RelatorioEstoqueMinimo`, `RelatorioSaidasPeriodo`, `RelatorioProdutosFornecedores` e `RelatorioConsumoCategoria`. O `RelatorioService` recebe a lista de `Relatorio` e usa **só o contrato comum** para exibir e exportar, sem conhecer cada tipo.
+**Experimente:** em **Estoque**, registre uma saída **maior que o saldo**.
 
-```java
-public abstract class Relatorio {
-  private final String codigo;
-  private final String titulo;
-  private final List<String> colunas;
+| O que acontece | Por quê |
+|---|---|
+| Mensagem *Saldo insuficiente* | `retirar` recusa antes de alterar o atributo privado |
+| Nada é gravado | A procedure revalida e a transação não conclui |
 
-  protected Relatorio(String codigo, String titulo, List<String> colunas) { /* ... */ }
+Testes: `saldoEncapsuladoNaoAceitaRetiradaInvalida`, `cicloDeVidaPedido`, `pedidoParcialNaoPodeCancelar` ([DominioTest](src/test/java/br/edu/unoesc/pince/DominioTest.java)).
 
-  public abstract ConsultaRelatorio preparar(FiltroRelatorio filtro);
-}
+---
 
-@Component
-public final class RelatorioEstoqueMinimo extends Relatorio {
-  @Override
-  public ConsultaRelatorio preparar(FiltroRelatorio filtro) { /* SELECT específico */ }
-}
-```
-
-Também usados: enumerações com comportamento (`TipoCadastro`, `PedidoCompra.Status`), *records* imutáveis e injeção de dependências.
-
-**Onde o polimorfismo acontece.** O serviço seleciona a implementação pelo código e chama o contrato de `Relatorio`. Cada implementação prepara seu próprio SQL. A paginação e a exportação ficam no serviço.
+## 20. Programação orientada a objetos: herança e polimorfismo
 
 ```mermaid
 classDiagram
@@ -259,30 +297,277 @@ classDiagram
     Relatorio <|-- RelatorioSaidasPeriodo
     Relatorio <|-- RelatorioProdutosFornecedores
     Relatorio <|-- RelatorioConsumoCategoria
-    RelatorioService ..> Relatorio : usa o contrato
+    RelatorioService ..> Relatorio : usa só o contrato
 ```
 
-```java
-var r = encontrar(codigo);
-var consulta = r.preparar(filtro);
-```
-
-[RelatorioService.java](src/main/java/br/edu/unoesc/pince/relatorio/RelatorioService.java) · [RelatorioEstoqueMinimo.java](src/main/java/br/edu/unoesc/pince/relatorio/RelatorioEstoqueMinimo.java)
+`RelatorioService` pagina e exporta **sem saber qual relatório** recebeu. A tela lista os relatórios a partir do serviço.
 
 ---
 
-## 16. JavaDoc e convenções Java
+## 21. Polimorfismo: no código
 
-- Classes, construtores e métodos públicos documentados, com `@param`, `@return` e `@throws`.
-- Conferência com `javadoc -Xdoclint:all -protected`: nenhum elemento público sem comentário.
-- Convenções: pacotes em minúsculas por responsabilidade, classes em `UpperCamelCase`, métodos e atributos em `lowerCamelCase`, constantes em `MAIUSCULAS`.
+```java
+public abstract class Relatorio {
+  public abstract ConsultaRelatorio preparar(FiltroRelatorio filtro);
+}
 
-```bash
-./mvnw javadoc:javadoc
-# resultado em target/reports/apidocs/index.html
+@Component
+public final class RelatorioEstoqueMinimo extends Relatorio {
+  @Override
+  public ConsultaRelatorio preparar(FiltroRelatorio filtro) { /* SELECT específico */ }
+}
 ```
 
-O JavaDoc de `PedidoCompra.confirmar()` registra quando a confirmação é recusada. O método só muda o estado depois de verificar se o pedido está aberto e tem itens.
+```java
+var r = encontrar(codigo);          // qualquer Relatorio
+var consulta = r.preparar(filtro);  // cada subclasse monta o seu SQL
+```
+
+**Para criar um novo relatório:** uma subclasse com `@Component`. Serviço e tela não mudam.
+
+Também usados: enums com comportamento (`TipoCadastro`, `PedidoCompra.Status`), *records* e injeção de dependências. Arquivos: [RelatorioService](src/main/java/br/edu/unoesc/pince/relatorio/RelatorioService.java), [RelatorioEstoqueMinimo](src/main/java/br/edu/unoesc/pince/relatorio/RelatorioEstoqueMinimo.java).
+
+---
+
+## 22. Programação orientada a objetos: records e imutabilidade
+
+```java
+public record Item(int produto, Decimal quantidade, Decimal preco, Decimal recebida) {
+  public Item {                                  // construtor compacto: valida ao criar
+    Validacao.identificador(produto, "Produto");
+    Validacao.quantidade(quantidade, false);
+    Validacao.dinheiro(preco);
+    Validacao.quantidade(recebida, true);
+    if (recebida.compareTo(quantidade) > 0)
+      throw new RegraNegocioException("Recebimento maior que a quantidade pedida.");
+  }
+  public Decimal subtotal() { return quantidade.multiply(preco); }
+}
+```
+
+- **Um item inválido não chega a existir**: a validação roda no construtor.
+- Imutável: sem *setters*. O pedido guarda `List.copyOf(itens)`.
+- Também são records: `Decimal` e `Acesso.UsuarioAtual`.
+
+---
+
+## 23. Enumerações com comportamento
+
+`PedidoCompra.Status` define as 5 etapas do pedido. `TipoCadastro` é um **catálogo fechado**: cada constante carrega tabela, rótulo, perfil exigido e os campos com limites.
+
+```java
+CATEGORIA("categoria", "Categorias", true, true, "ADMINISTRADOR",
+    t("nome", "Nome", 60),
+    o("descricao", "Descrição", 255)),
+UNIDADE("unidade_medida", "Unidades de medida", true, true, "ADMINISTRADOR",
+    t("sigla", "Sigla", 10),
+    t("nome", "Nome", 50)),
+```
+
+- Um único enum atende vários cadastros, sem uma classe por tabela.
+- **Nenhum nome de tabela ou coluna vem do navegador**: a rota escolhe uma constante e o SQL usa só o texto dela.
+
+---
+
+## 24. Streams e expressões lambda
+
+```java
+public Decimal total() {
+  return itens.stream().map(Item::subtotal).reduce(Decimal.ZERO, Decimal::add);
+}
+
+// recebimento: o pedido só é RECEBIDO se todos os itens foram recebidos por inteiro
+status = itens.stream().allMatch(i -> i.recebida().compareTo(i.quantidade()) == 0)
+    ? Status.RECEBIDO : Status.PARCIAL;
+```
+
+| Operação | Regra do pedido que expressa |
+|---|---|
+| `map` + `reduce` | Total do pedido |
+| `allMatch` | Todos os itens recebidos: `RECEBIDO` |
+| `anyMatch` | Algum item recebido: não pode cancelar |
+| `noneMatch` | Nenhum item recebido: continua `PENDENTE` |
+
+---
+
+## 25. Injeção de dependências
+
+O Spring cria os objetos e entrega as dependências pelo **construtor**. As classes não usam `new` para os serviços.
+
+```java
+@Service
+public class EstoqueService {
+  private final JdbcTemplate jdbc;
+  private final Acesso acesso;
+
+  public EstoqueService(DataSource ds, Acesso acesso) { /* ... */ }
+}
+
+public RelatorioService(List<Relatorio> relatorios, DataSource ds, Acesso acesso) { /* ... */ }
+```
+
+- Atributos `final`: a dependência não troca depois de criada.
+- `List<Relatorio>` recebe **todas as subclasses** anotadas com `@Component`: é assim que o polimorfismo do slide [21](#21-polimorfismo-no-código) funciona.
+
+---
+
+## 26. Validação no servidor
+
+A tela também valida, mas **o servidor nunca confia no HTML**.
+
+```java
+public static String texto(String valor, String campo, int limite) {
+  String texto = valor == null ? "" : valor.trim();
+  if (texto.isEmpty()) throw new RegraNegocioException(campo + " é obrigatório.");
+  if (texto.length() > limite)
+    throw new RegraNegocioException(campo + " deve ter no máximo " + limite + " caracteres.");
+  return texto;
+}
+```
+
+| Método de `Validacao` | O que garante |
+|---|---|
+| `texto`, `opcional` | Obrigatório, sem espaços nas pontas, dentro do limite |
+| `identificador` | Id positivo |
+| `quantidade`, `dinheiro` | Compatível com `numeric(14,3)` e `numeric(10,2)`, sem arredondar |
+| `numero` | Aceita `1.234,56`, `10,5` e `R$` |
+| `periodo` | Data inicial não posterior à final |
+
+Testes: `validacaoCadastroNaoDependeDoHtml`, `cnpjAceitaExemploOficialERecusaDigitosErrados`, `filtroValidaPeriodo`.
+
+---
+
+## 27. O tipo Decimal: dinheiro sem erro de arredondamento
+
+`double` erra contas simples (`0.1 + 0.2`). O `Decimal` do projeto é um **record** com um inteiro (`BigInteger`) e uma escala, e implementa `Comparable`.
+
+```java
+var valor = Decimal.valueOf("99999999999.995").add(Decimal.valueOf("0.010"));
+valor.toString();             // "100000000000.005"   exato
+valor.formatar(formatoBR);    // "100.000.000.000,01" arredonda só na apresentação
+Decimal.valueOf("2.50").multiply(Decimal.valueOf("2.10")).toString();   // "5.2500"
+```
+
+- O valor **nunca passa por ponto flutuante**, nem na formatação.
+- Casas a mais são **recusadas**, não cortadas em silêncio (`recusaEscalaSemArredondarSilenciosamente`).
+- No banco, o par é `NUMERIC`.
+
+---
+
+## 28. Tratamento de exceções
+
+A regra lança `RegraNegocioException` (não verificada) e **um único ponto** a transforma em mensagem para o usuário.
+
+```java
+@ControllerAdvice
+public class TratamentoErros {
+  @ExceptionHandler({RegraNegocioException.class, IllegalArgumentException.class})
+  public String regra(RuntimeException ex, HttpServletRequest req, HttpServletResponse res, Model model) {
+    return responder(ex.getMessage(), HttpStatus.BAD_REQUEST, req, res, model);
+  }
+}
+```
+
+| Falha | HTTP | Resultado |
+|---|---|---|
+| `RegraNegocioException` | 400 | Mensagem da regra |
+| `DataAccessException` | 409 | Restrição do banco traduzida em texto legível |
+| Parâmetro com formato inválido | 400 | "O campo ... possui valor inválido." |
+
+O usuário volta ao formulário com os campos preenchidos. **Senha e token CSRF nunca voltam ao navegador.**
+
+---
+
+## 29. Transações com @Transactional
+
+```java
+@Transactional
+public long movimentar(String tipo, Integer lote, Integer setor,
+                       Decimal quantidade, Decimal valor, UUID chave) {
+  var usuario = acesso.exigir("OPERADOR");        // 1. perfil
+  validar(lote, setor, quantidade, chave);        // 2. dados
+  /* 3. antecipa o erro com SaldoEstoque */
+  jdbc.update("CALL registrar_saida(?,?,?,?,?)", /* ... */);   // 4. grava
+}
+```
+
+- Qualquer exceção em qualquer passo faz o Spring **desfazer a transação inteira**.
+- O Java antecipa os erros para dar uma mensagem clara, e a procedure revalida sob bloqueio.
+- Teste: `procedureFazRollbackQuandoSetorInvalido`.
+
+---
+
+## 30. Segurança em Java: autenticação
+
+```java
+@Bean
+PasswordEncoder passwordEncoder() {
+  return new BCryptPasswordEncoder(12);          // somente o hash vai ao banco
+}
+```
+
+- Usuários e senhas vêm do banco por consulta **parametrizada** (`WHERE login=?`).
+- Um **filtro revalida a conta a cada requisição**: conta desativada ou senha trocada encerra a sessão na hora.
+- Formulário com **proteção CSRF** e logout.
+
+Testes: `loginCsrfELogout`, `usuarioDesativadoPerdeSessao`.
+
+---
+
+## 31. Segurança em Java: autorização por perfil
+
+```java
+public UsuarioAtual exigir(String... perfis) {
+  var usuario = atual();                          // reconsulta a conta ativa no banco
+  if (!usuario.perfil().equals("ADMINISTRADOR")
+      && !Arrays.asList(perfis).contains(usuario.perfil()))
+    throw new AccessDeniedException("Seu perfil não permite esta operação.");
+  return usuario;
+}
+```
+
+Uso no serviço de estoque:
+
+```java
+var usuario = acesso.exigir("OPERADOR");
+```
+
+- A checagem fica **no serviço**, não só na tela.
+- O objeto devolvido vira o **responsável gravado** na movimentação.
+
+Testes: `operadorNaoGerenciaUsuarios`, `contaDesativadaNaoOpera`.
+
+---
+
+## 32. Testes automatizados (JUnit 5)
+
+```java
+@Test
+void saldoEncapsuladoNaoAceitaRetiradaInvalida() {
+  var saldo = new SaldoEstoque(Decimal.valueOf("1.500"));
+  saldo.retirar(Decimal.valueOf("0.250"));
+  assertEquals(0, saldo.getQuantidade().compareTo(Decimal.valueOf("1.250")));
+  assertThrows(RegraNegocioException.class, () -> saldo.retirar(Decimal.valueOf("2")));
+  assertEquals(0, saldo.getQuantidade().compareTo(Decimal.valueOf("1.250")));   // saldo preservado
+}
+```
+
+| Tipo | Classes | Característica |
+|---|---|---|
+| Domínio | `DominioTest`, `ProducaoConfigTest` | Rodam **sem banco**, em segundos |
+| Integração | `FluxosIntegrationTest`, `ConfiguracaoIntegrationTest` e outras | `@SpringBootTest` com PostgreSQL descartável |
+
+```powershell
+.\mvnw.cmd '-Dtest=DominioTest,ProducaoConfigTest' test
+```
+
+---
+
+## 33. JavaDoc e convenções Java
+
+- Classes, construtores e métodos públicos documentados com `@param`, `@return` e `@throws`.
+- `javadoc -Xdoclint:all -protected`: nenhum elemento público sem comentário.
+- Pacotes em minúsculas, classes em `UpperCamelCase`, métodos em `lowerCamelCase`, constantes em `MAIUSCULAS`.
 
 ```java
 /**
@@ -290,24 +575,18 @@ O JavaDoc de `PedidoCompra.confirmar()` registra quando a confirmação é recus
  *
  * @throws RegraNegocioException se o pedido não estiver aberto ou não tiver itens
  */
-public void confirmar() {
-  if (status != Status.ABERTO || itens.isEmpty())
-    throw new RegraNegocioException("Somente pedido aberto com itens pode ser confirmado.");
-  status = Status.PENDENTE;
-}
+public void confirmar() { /* ... */ }
 ```
 
-[PedidoCompra.java](src/main/java/br/edu/unoesc/pince/dominio/PedidoCompra.java)
+```bash
+./mvnw javadoc:javadoc    # target/reports/apidocs/index.html
+```
 
 ---
 
-## 17. Persistência e transações
+## 34. Persistência e transações
 
-- PostgreSQL, com a estrutura criada e evoluída pelo **Flyway** (migrações V1 a V6).
-- Operações de saldo em **uma transação**: o Java valida e chama `registrar_entrada` ou `registrar_saida`, que revalidam sob bloqueio de linhas.
-- O tipo `Decimal` guarda um inteiro e uma escala em Java. O PostgreSQL continua armazenando os valores como `NUMERIC`.
-
-**Do Java ao PostgreSQL.** Na saída, o serviço chama a procedure com parâmetros JDBC na mesma transação. O responsável vem da sessão autenticada.
+O Java valida (para dar uma mensagem clara) e chama a procedure, que **revalida sob bloqueio** na mesma transação. O responsável vem da **sessão autenticada**, nunca do formulário.
 
 ```java
 jdbc.update(
@@ -315,14 +594,17 @@ jdbc.update(
     lote, usuario.id(), setor, DecimalJdbc.parametro(quantidade), chave);
 ```
 
-[EstoqueService.java](src/main/java/br/edu/unoesc/pince/estoque/EstoqueService.java) · [Procedure na seção 41](#41-stored-procedures--registrar_saida)
+- **Flyway** cria e evolui o esquema (V1 a V6).
+- **`Decimal`** (inteiro + escala) no Java e `NUMERIC` no banco: sem `double` para dinheiro e quantidades.
+
+Arquivo: [EstoqueService](src/main/java/br/edu/unoesc/pince/estoque/EstoqueService.java).
 
 ---
 
-## 18. Recursos adicionais
+## 35. Recursos adicionais
 
-- **Exportação CSV** dos relatórios (UTF-8, até 10.000 linhas, protegida contra fórmulas de planilha).
-- **Preferências** por usuário: tema claro/escuro, densidade da tabela e nome da organização.
+- **Exportação CSV**: UTF-8, até 10.000 linhas, protegida contra injeção de fórmula em planilha.
+- **Preferências** por usuário: tema claro/escuro e densidade da tabela.
 - **Recebimento parcial** de pedidos, preservando a quantidade pendente.
 - **Auditoria** de status dos pedidos e do custo inicial dos lotes.
 - **Idempotência** das movimentações por chave de operação.
@@ -330,65 +612,90 @@ jdbc.update(
 
 ---
 
-## 19. Tela — acesso ao sistema
+## 36. Tela: acesso ao sistema
 
-[Ver captura: Acesso ao sistema](docs/sistema/imagens/login.png)
+<img src="docs/sistema/imagens/login.png" alt="Acesso ao sistema" width="760">
 
-Tela única de login; as permissões dependem da conta.
-
----
-
-## 20. Tela — página inicial
-
-[Ver captura: Página inicial](docs/sistema/imagens/inicio.png)
-
-Busca de produtos por nome ou código de barras e atalhos.
+Tela única de login. As permissões dependem da conta.
 
 ---
 
-## 21. Tela — cadastro de produtos
+## 37. Tela: página inicial
 
-[Ver captura: Cadastro de produtos](docs/sistema/imagens/produtos.png)
+<img src="docs/sistema/imagens/inicio.png" alt="Página inicial" width="760">
 
----
-
-## 22. Tela — entrada e saída de materiais
-
-![Entrada e saída de materiais](docs/sistema/imagens/estoque.png)
-
-A saída usa o custo médio do lote; saldo e validade são revalidados antes de gravar.
+Busca de produtos por nome ou código de barras, e atalhos.
 
 ---
 
-## 23. Tela — histórico de movimentações
+## 38. Tela: cadastro de produtos
 
-![Histórico de movimentações](docs/sistema/imagens/historico.png)
+<img src="docs/sistema/imagens/produtos.png" alt="Cadastro de produtos" width="760">
 
-Filtros e paginação.
+Exclusão recusada quando há vínculos a preservar.
 
 ---
 
-## 24. Tela — pedidos de compra
+## 39. Tela: entrada e saída de materiais
 
-[Ver captura: Pedidos de compra](docs/sistema/imagens/pedidos.png)
+<img src="docs/sistema/imagens/estoque.png" alt="Entrada e saída de materiais" width="760">
+
+A saída usa o custo médio do lote. Saldo e validade são revalidados antes de gravar.
+
+---
+
+## 40. Tela: histórico de movimentações
+
+<img src="docs/sistema/imagens/historico.png" alt="Histórico de movimentações" width="760">
+
+Cada linha identifica **responsável, setor, quantidade e valor**. Filtros e paginação.
+
+---
+
+## 41. Tela: pedidos de compra
+
+<img src="docs/sistema/imagens/pedidos.png" alt="Pedidos de compra" width="760">
 
 Itens, confirmação, recebimento e auditoria de status.
 
 ---
 
-## 25. Tela — relatórios
+## 42. Tela: relatórios
 
-![Relatórios](docs/sistema/imagens/relatorios.png)
+<img src="docs/sistema/imagens/relatorios.png" alt="Relatórios" width="760">
 
-Filtros, paginação e exportação CSV.
-
-*Capturas feitas com dados fictícios em base isolada.*
+Filtros, paginação e exportação CSV. *Capturas com dados fictícios em base isolada.*
 
 ---
 
-## 26. Banco de dados — modelo relacional
+## 43. Demonstração pela interface (1/2)
 
-24 tabelas. A descrição de cada coluna está no dicionário de dados, nas próximas seções.
+| # | Faça | Resultado | Conceito |
+|---|---|---|---|
+| 1 | Início: buscar `Papel` | Produto com saldo e localização | Junções |
+| 2 | Relatórios → **Estoque mínimo** | "Papel A4 branco" abaixo do mínimo | View `vw_relatorio_estoque_minimo` |
+| 3 | Estoque: **saída maior que o saldo** | *Saldo insuficiente*, nada gravado | **Encapsulamento** |
+| 4 | Estoque: **saída válida** | Saldo diminui, custo médio aplicado | Transação única |
+| 5 | **Histórico** | Saída com responsável e setor | Rastreabilidade |
+
+---
+
+## 44. Demonstração pela interface (2/2)
+
+| # | Faça | Resultado | Conceito |
+|---|---|---|---|
+| 6 | **Reenviar** o mesmo formulário | Nenhum lançamento novo | **Idempotência** (chave UUID) |
+| 7 | Pedidos: confirmar e **receber parte** | Estado `PARCIAL`, saldo aumenta | Diagrama de estados |
+| 8 | Detalhe do pedido | Estado anterior → novo, quem e quando | Tabela `auditoria_pedido` |
+| 9 | Relatórios: **Saídas por período** e CSV | Tabela paginada e arquivo | **Polimorfismo** |
+
+Preparar o ambiente com dados fictícios: slide [73](#73-como-executar-modo-demonstração-e-testes).
+
+---
+
+## 45. Banco de dados: modelo relacional
+
+24 tabelas. Leitura: **apoio → produto → lote → movimentação** e **fornecedor → pedido → item**.
 
 ```mermaid
 erDiagram
@@ -445,123 +752,39 @@ erDiagram
 
 ---
 
-## 27. Banco de dados — normalização
+## 46. Banco de dados: normalização
 
-- **1FN:** um valor por coluna. Telefones, e-mails e endereços do fornecedor ficam em tabelas próprias.
-- **2FN:** em `produto_fornecedor`, o preço de aquisição depende de produto **e** fornecedor.
-- **3FN:** produto referencia categoria, unidade e localização; endereço referencia CEP, bairro, cidade e estado. Alterar um nome exige atualizar um único registro.
-- **Redundâncias deliberadas:** `produto.estoque_atual`, `lote.quantidade`, `lote.custo_medio` e `itempedido.quantidade_recebida` são atualizados pelas procedures, na mesma transação da movimentação, que também conferem a consistência entre o saldo do produto e a soma dos lotes.
-- `saldo_inicial_migracao` é uma fotografia do saldo anterior à migração e não representa o saldo atual.
-
----
-
-## 28. Dicionário de dados — cadastros de apoio
-
-Legenda: `?` aceita NULL · **PK** chave primária · **FK→** chave estrangeira · **UQ** único.
-
-| Tabela | Finalidade | Colunas |
-|---|---|---|
-| `categoria` | Categorias de produtos | `id` int **PK** · `nome` varchar(60) **UQ** · `descricao` varchar(255)? |
-| `unidade_medida` | Unidades de medida (sigla e nome) | `id` int **PK** · `sigla` varchar(10) **UQ** · `nome` varchar(50) |
-| `localizacao` | Posição física: galpão, corredor, prateleira | `id` int **PK** · `galpao` varchar(50) · `corredor` varchar(30) · `prateleira` varchar(30) · `posicao` varchar(30) |
-| `setor` | Setores de destino das saídas | `id` int **PK** · `nome` varchar(100) **UQ** · `centro_custo` varchar(10) **UQ** |
-| `usuario` | Contas de acesso, perfil e situação | `id` int **PK** · `nome` varchar(60) · `senha` varchar(255) · `login` varchar(60) **UQ** · `ativo` boolean · `nivel_acesso` varchar(20) |
-| `preferencia_usuario` | Tema e densidade escolhidos por usuário | `id_usuario` int **PK** **FK→**usuario · `tema` varchar(10) · `densidade` varchar(12) |
-| `configuracao_sistema` | Nome da organização (linha única) | `id` smallint **PK** · `nome_organizacao` varchar(80) |
+- **1FN:** um valor por coluna. Telefones, e-mails e endereços do fornecedor em tabelas próprias.
+- **2FN:** em `produto_fornecedor`, o preço depende de produto **e** fornecedor.
+- **3FN:** produto referencia categoria, unidade e localização, e o endereço referencia CEP, bairro, cidade e estado. Mudar um nome exige **um único** UPDATE.
+- **Redundância deliberada:** `produto.estoque_atual`, `lote.quantidade`, `lote.custo_medio` e `itempedido.quantidade_recebida` são atualizados pelas procedures **na mesma transação** da movimentação, que também conferem produto × soma dos lotes.
+- `saldo_inicial_migracao` é uma fotografia anterior à migração, não o saldo atual.
 
 ---
 
-## 29. Dicionário de dados — fornecedores e endereços
+## 47. Scripts de criação: migrações Flyway
 
-| Tabela | Finalidade | Colunas |
-|---|---|---|
-| `fornecedor` | Fornecedores (CNPJ único) | `id` int **PK** · `cnpj` varchar(14) **UQ** · `nome` varchar(100) · `descricao` varchar(500) |
-| `telefone_fornecedor` | Telefones do fornecedor | `id` int **PK** · `tipo` varchar(20) · `numero` varchar(20) · `id_fornecedor` int **FK→**fornecedor |
-| `email_fornecedor` | E-mails do fornecedor | `id_fornecedor` int **FK→**fornecedor · `id` int **PK** · `email` varchar(100) |
-| `endereco_fornecedor` | Endereços do fornecedor | `id` int **PK** · `numero` varchar(20)? · `complemento` varchar(50)? · `codigo_cep` char(8) **FK→**cep · `id_fornecedor` int **FK→**fornecedor |
-| `estado` | Estados | `id` int **PK** · `nome` varchar(50) · `sigla` char(2) **UQ** |
-| `cidade` | Cidades de um estado | `id` int **PK** · `nome` varchar(100) · `id_estado` int **FK→**estado |
-| `bairro` | Bairros de uma cidade | `id` int **PK** · `nome` varchar(100) · `id_cidade` int **FK→**cidade |
-| `cep` | CEPs de um bairro | `codigo_cep` char(8) **PK** · `logradouro` varchar(120) · `id_bairro` int **FK→**bairro |
-
----
-
-## 30. Dicionário de dados — produtos e estoque
-
-| Tabela | Finalidade | Colunas |
-|---|---|---|
-| `produto` | Produtos, saldo atual e estoque mínimo | `id` int **PK** · `nome` varchar(100) · `descricao` varchar(255) · `codigo_barras` varchar(50) **UQ** · `estoque_atual` numeric(14,3) · `estoque_minimo` numeric(14,3) · `id_categoria` int **FK→**categoria · `id_unidade_medida` int **FK→**unidade_medida · `id_localizacao` int **FK→**localizacao |
-| `produto_fornecedor` | Vínculo N:N produto e fornecedor, com preço | `id_produto` int **PK** **FK→**produto · `id_fornecedor` int **PK** **FK→**fornecedor · `preco_unitario_aquisicao` numeric(10,2) · `codigo_referencia_fornecedor` varchar(50) |
-| `lote` | Lotes: validade, saldo e custo médio | `id` int **PK** · `numero_lote` varchar(50) · `data_de_vencimento` date? · `quantidade` numeric(14,3) · `data_fabricacao` date? · `id_localizacao` int **FK→**localizacao · `id_produto` int **FK→**produto · `custo_medio` numeric(14,6)? |
-| `movimentacao` | Entradas e saídas (histórico imutável) | `id` int **PK** · `data_movimentacao` timestamp · `quantidade` numeric(14,3) · `tipo` char(1) · `id_lote` int **FK→**lote · `id_usuario` int **FK→**usuario · `id_setor` int **FK→**setor · `valor_unitario_movimentado` numeric(10,2) · `chave_operacao` uuid? **UQ** · `id_item_pedido` int? **FK→**itempedido |
-
----
-
-## 31. Dicionário de dados — compras e auditoria
-
-| Tabela | Finalidade | Colunas |
-|---|---|---|
-| `pedido` | Pedidos de compra e seu estado | `id` int **PK** · `data_pedido` timestamp · `status` varchar(20) · `id_fornecedor` int **FK→**fornecedor · `legado` boolean |
-| `itempedido` | Itens do pedido e quantidade recebida | `id` int **PK** · `quantidade` numeric(14,3) · `preco_unitario` numeric(10,2) · `id_pedido` int **FK→**pedido · `id_produto` int **FK→**produto · `quantidade_recebida` numeric(14,3) |
-| `auditoria_pedido` | Histórico imutável das mudanças de estado | `id` bigint **PK** · `id_pedido` int **FK→**pedido · `id_usuario` int **FK→**usuario · `instante` timestamptz · `estado_anterior` varchar(20)? · `estado_novo` varchar(20) |
-| `auditoria_custo_inicial` | Custo inicial definido por lote (imutável) | `id` bigint **PK** · `id_lote` int **FK→**lote **UQ** · `id_usuario` int **FK→**usuario · `custo` numeric(14,6) · `instante` timestamptz |
-| `saldo_inicial_migracao` | Fotografia do saldo anterior à migração | `id_lote` int **PK** · `quantidade` numeric(14,3)? · `custo_medio` numeric(14,6)? · `instante` timestamptz? |
-
-[Dicionário de dados completo](docs/banco-de-dados/dicionario-atual.md).
-
----
-
-## 32. Scripts de criação — migrações Flyway
-
-| Tema de banco de dados | Onde ver no projeto |
-|---|---|
-| Modelo lógico normalizado e dicionário | Seções 26–31. Explique por que contatos ficam separados e por que o preço depende do par produto–fornecedor. |
-| Criação de tabelas, constraints, índices e views | Seções 32–37. Mostre a V1, um índice parcial da V5 e uma view da V6. |
-| Relatórios com junções e views | Seções 45–50. Escolha Saídas por período e acompanhe as junções do lote ao produto e ao setor. |
-| Dois ou mais triggers e duas procedures | Seções 38–41. Mostre os triggers de proteção e auditoria e explique entrada e saída. |
-| Usuários, grupos e privilégios | Seções 42–43. Compare o grupo da aplicação com o grupo de leitura de relatórios. |
-| Backup e restauração | Seção 44. Mostre a conferência do dump e a evidência da restauração em base separada. |
-
-Em instalação nova, basta uma base vazia: o Flyway aplica as migrações ao iniciar a aplicação.
+Em instalação nova basta uma **base vazia**: o Flyway aplica tudo ao iniciar a aplicação.
 
 | Script | Conteúdo |
 |---|---|
-| `sql/01_create_database.sql` | Criação do banco |
-| `V1__estrutura_base.sql` | Tabelas, chaves, constraints e comentários |
-| `V2__operacoes_estoque_e_auditoria.sql` | Tipos, procedures, triggers, auditoria e views de apoio |
-| `V3__auditoria_custo_inicial.sql` | Proteção do histórico de custo inicial |
-| `V4__configuracoes.sql` | Preferências por usuário e configuração da organização |
-| `V5__indices_consultas.sql` | Índices para as consultas |
-| `V6__views_relatorios.sql` | Cinco views de relatório com junções |
-| `sql/08_acessos.sql` | Usuários, grupos e privilégios |
+| [`V1__estrutura_base`](src/main/resources/db/migration/V1__estrutura_base.sql) | Tabelas, chaves, constraints |
+| [`V2__operacoes_estoque_e_auditoria`](src/main/resources/db/migration/V2__operacoes_estoque_e_auditoria.sql) | `numeric(14,3)`, procedures, triggers, views de apoio |
+| [`V3__auditoria_custo_inicial`](src/main/resources/db/migration/V3__auditoria_custo_inicial.sql) | Proteção do custo inicial |
+| [`V4__configuracoes`](src/main/resources/db/migration/V4__configuracoes.sql) | Preferências e organização |
+| [`V5__indices_consultas`](src/main/resources/db/migration/V5__indices_consultas.sql) | Índices |
+| [`V6__views_relatorios`](src/main/resources/db/migration/V6__views_relatorios.sql) | Cinco views de relatório |
+| [`sql/08_acessos.sql`](sql/08_acessos.sql) | Usuários, grupos e privilégios |
 
-```sql
--- Cria uma base acadêmica nova; recusa se já existir, sem apagar dados.
-CREATE DATABASE pince;
-```
-
-[Migrações Flyway](src/main/resources/db/migration/) · [Scripts SQL](sql/).
+`sql/01` a `sql/05` são o esquema acadêmico anterior e **não** rodam sobre a base atual.
 
 ---
 
-## 33. Scripts de criação — tabelas (V1)
+## 48. Scripts de criação: tabelas (V1)
 
-Trecho de `produto` e `movimentacao`. A migração V2 passa as quantidades para `numeric(14,3)` e acrescenta `custo_medio`, `chave_operacao` e `id_item_pedido`.
+Trecho de `movimentacao`. A V2 troca `int4` por `numeric(14,3)`.
 
 ```sql
-CREATE TABLE produto (
-    id SERIAL NOT NULL,
-    nome varchar(100) NOT NULL,
-    descricao varchar(255) NOT NULL,
-    codigo_barras varchar(50) NOT NULL UNIQUE,
-    estoque_atual int4 NOT NULL,
-    estoque_minimo int4 NOT NULL,
-    id_categoria int4 NOT NULL,
-    id_unidade_medida int4 NOT NULL,
-    id_localizacao int4 NOT NULL,
-    CONSTRAINT produto_pkey PRIMARY KEY (id)
-);
-
 CREATE TABLE movimentacao (
     id SERIAL NOT NULL,
     data_movimentacao timestamp NOT NULL,
@@ -574,59 +797,58 @@ CREATE TABLE movimentacao (
     CONSTRAINT movimentacao_pkey PRIMARY KEY (id)
 );
 ```
-
 ---
 
-## 34. Scripts de criação — constraints
+## 49. Scripts de criação: constraints
 
-PK, FK, `UNIQUE` (`fornecedor.cnpj`, `produto.codigo_barras`, `movimentacao.chave_operacao`), `CHECK` e `NOT NULL`.
+PK, FK, `UNIQUE`, `CHECK` e `NOT NULL`: **o banco recusa dado inválido mesmo se a aplicação falhar**.
 
 ```sql
 ALTER TABLE cidade ADD CONSTRAINT cidade_fkey_estado FOREIGN KEY (id_estado) REFERENCES estado (id);
-ALTER TABLE bairro ADD CONSTRAINT bairro_fkey_cidade FOREIGN KEY (id_cidade) REFERENCES cidade (id);
-ALTER TABLE cep ADD CONSTRAINT cep_fkey_bairro FOREIGN KEY (id_bairro) REFERENCES bairro (id);
--- ...
 ALTER TABLE produto ADD CONSTRAINT produto_saldos_check CHECK (estoque_atual >= 0 AND estoque_minimo >= 0);
 ALTER TABLE lote ADD CONSTRAINT lote_quantidade_check CHECK (quantidade >= 0);
 ALTER TABLE lote ADD CONSTRAINT lote_datas_check CHECK (data_de_vencimento >= data_fabricacao);
 ALTER TABLE movimentacao ADD CONSTRAINT movimentacao_quantidade_check CHECK (quantidade > 0);
-ALTER TABLE pedido ADD CONSTRAINT pedido_status_check CHECK (status IN ('ABERTO', 'PENDENTE', 'PARCIAL', 'RECEBIDO', 'CANCELADO'));
-ALTER TABLE usuario ADD CONSTRAINT usuario_login_check CHECK (login = lower(btrim(login)) AND length(login) > 0);
+ALTER TABLE pedido ADD CONSTRAINT pedido_status_check
+  CHECK (status IN ('ABERTO','PENDENTE','PARCIAL','RECEBIDO','CANCELADO'));
 ```
+
+`UNIQUE` em `fornecedor.cnpj`, `produto.codigo_barras` e `movimentacao.chave_operacao`.
 
 ---
 
-## 35. Scripts de criação — índices (V5)
+## 50. Scripts de criação: índices (V5)
+
+Pensados para as consultas dos relatórios. Os dois primeiros são **parciais**: indexam só as saídas.
 
 ```sql
-CREATE INDEX idx_movimento_lote_data ON public.movimentacao(id_lote, data_movimentacao);
 CREATE INDEX idx_saida_data ON public.movimentacao(data_movimentacao, id) WHERE tipo = 'S';
 CREATE INDEX idx_saida_setor_data ON public.movimentacao(id_setor, data_movimentacao) WHERE tipo = 'S';
-CREATE INDEX idx_telefone_fornecedor ON public.telefone_fornecedor(id_fornecedor);
+CREATE INDEX idx_movimento_lote_data ON public.movimentacao(id_lote, data_movimentacao);
 CREATE INDEX idx_produto_fornecedor_inverso ON public.produto_fornecedor(id_fornecedor, id_produto);
 ```
 
-Além dos índices de chaves e `UNIQUE`, a V5 confere `idx_lote_produto`, `idx_itempedido_pedido` e `idx_produto_categoria`, e interrompe a migração se a definição divergir.
+A V5 também confere `idx_lote_produto`, `idx_itempedido_pedido` e `idx_produto_categoria`, e **interrompe a migração** se a definição divergir.
 
 ---
 
-## 36. Views dos relatórios
+## 51. Views dos relatórios
 
-A migração V6 cria uma view por relatório, já com junções e nomes descritivos. A conta `pince_leitor` acessa só estas views, sem privilégio sobre as tabelas.
+A V6 cria **uma view por relatório**, já com junções e nomes descritivos. A conta `pince_leitor` acessa só estas views.
 
 | View | Relatório | Tabelas unidas |
 |---|---|---|
-| `vw_relatorio_estoque_minimo` | Estoque abaixo do mínimo | produto, categoria, unidade_medida, localizacao |
-| `vw_relatorio_saidas` | Saídas por período | movimentacao, lote, produto, categoria, unidade_medida, setor, usuario |
-| `vw_relatorio_produtos_fornecedores` | Produtos e fornecedores | produto, categoria, produto_fornecedor, fornecedor, telefone_fornecedor |
-| `vw_relatorio_consumo_categoria` | Consumo por categoria e unidade | agrega `vw_relatorio_saidas` |
-| `vw_relatorio_pedidos` | Acompanhamento de compras | pedido, fornecedor, itempedido |
+| `vw_relatorio_estoque_minimo` | Estoque abaixo do mínimo | produto, categoria, unidade, localização |
+| `vw_relatorio_saidas` | Saídas por período | movimentação, lote, produto, categoria, unidade, setor, usuário |
+| `vw_relatorio_produtos_fornecedores` | Produtos e fornecedores | produto, categoria, produto_fornecedor, fornecedor, telefone |
+| `vw_relatorio_consumo_categoria` | Consumo por categoria | agrega `vw_relatorio_saidas` |
+| `vw_relatorio_pedidos` | Compras | pedido, fornecedor, itempedido |
 
-Mais quatro views de apoio da V2 (`vw_estoque_minimo`, `vw_saidas`, `vw_produtos_fornecedores`, `vw_consumo_categoria`) alimentam a aplicação.
+Mais quatro views de apoio na V2.
 
 ---
 
-## 37. Views — exemplo (relatório 1)
+## 52. Views: exemplo (relatório 1)
 
 ```sql
 CREATE VIEW public.vw_relatorio_estoque_minimo AS
@@ -644,180 +866,145 @@ JOIN public.categoria c ON c.id = p.id_categoria
 JOIN public.unidade_medida um ON um.id = p.id_unidade_medida
 JOIN public.localizacao l ON l.id = p.id_localizacao
 WHERE p.estoque_atual < p.estoque_minimo;
-
-COMMENT ON VIEW public.vw_relatorio_estoque_minimo IS
-    'Relatório 1: produtos abaixo do estoque mínimo, com categoria, unidade e localização.';
 ```
 
 ---
 
-## 38. Triggers
+## 53. Triggers
 
-Quatro triggers protegem o histórico e auditam estados, sem repetir a atualização de saldos feita pelas procedures.
+**Por que no banco?** É o único ponto por onde *todo* acesso passa: `psql`, scripts ou outra aplicação.
 
 | Trigger | Tabela e momento | Função |
 |---|---|---|
 | `movimento_imutavel` | `movimentacao`, antes de `UPDATE`/`DELETE` | Impede alterar ou excluir movimentações |
 | `auditoria_imutavel` | `auditoria_pedido`, antes de `UPDATE`/`DELETE` | Impede alterar ou excluir a auditoria |
-| `custo_inicial_imutavel` | `auditoria_custo_inicial`, antes de `UPDATE`/`DELETE` | Impede alterar ou excluir a auditoria de custo |
-| `pedido_auditoria` | `pedido`, depois de `INSERT` ou `UPDATE` do status | Exige responsável ativo, valida a transição e grava a auditoria |
+| `custo_inicial_imutavel` | `auditoria_custo_inicial`, antes de `UPDATE`/`DELETE` | Impede alterar ou excluir o custo auditado |
+| `pedido_auditoria` | `pedido`, depois de `INSERT`/`UPDATE` do status | Exige responsável ativo, valida a transição e grava a auditoria |
 
 ---
 
-## 39. Triggers — código
+## 54. Triggers: imutabilidade do histórico
 
 ```sql
 CREATE FUNCTION proteger_historico() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN RAISE EXCEPTION 'Historico nao pode ser alterado ou excluido'; END $$;
-CREATE TRIGGER movimento_imutavel BEFORE UPDATE OR DELETE ON movimentacao FOR EACH ROW EXECUTE FUNCTION proteger_historico();
-CREATE TRIGGER auditoria_imutavel BEFORE UPDATE OR DELETE ON auditoria_pedido FOR EACH ROW EXECUTE FUNCTION proteger_historico();
 
-CREATE FUNCTION auditar_pedido() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE autor integer;
-BEGIN
- IF TG_OP='UPDATE' AND OLD.status=NEW.status THEN RETURN NEW; END IF;
- autor:=nullif(current_setting('pince.usuario_id',true),'')::integer;
- IF autor IS NULL OR NOT EXISTS(SELECT 1 FROM usuario WHERE id=autor AND ativo) THEN
-  RAISE EXCEPTION 'Responsavel ativo obrigatorio para alterar pedido';
- END IF;
- IF TG_OP='UPDATE' AND NOT ((OLD.status='ABERTO' AND NEW.status IN ('PENDENTE','CANCELADO'))
-  OR (OLD.status='PENDENTE' AND NEW.status IN ('PARCIAL','RECEBIDO','CANCELADO'))
-  OR (OLD.status='PARCIAL' AND NEW.status='RECEBIDO')) THEN RAISE EXCEPTION 'Transicao de pedido invalida'; END IF;
- INSERT INTO auditoria_pedido(id_pedido,id_usuario,estado_anterior,estado_novo)
- VALUES(NEW.id,autor,CASE WHEN TG_OP='UPDATE' THEN OLD.status ELSE NULL END,NEW.status);
- RETURN NEW;
-END $$;
-CREATE TRIGGER pedido_auditoria AFTER INSERT OR UPDATE OF status ON pedido FOR EACH ROW EXECUTE FUNCTION auditar_pedido();
+CREATE TRIGGER movimento_imutavel BEFORE UPDATE OR DELETE ON movimentacao
+  FOR EACH ROW EXECUTE FUNCTION proteger_historico();
+CREATE TRIGGER auditoria_imutavel BEFORE UPDATE OR DELETE ON auditoria_pedido
+  FOR EACH ROW EXECUTE FUNCTION proteger_historico();
 ```
 
+Qualquer `UPDATE` ou `DELETE` falha com a mesma mensagem, **inclusive pelo `psql`**.
+
+A função `auditar_pedido`, que valida a transição de estado e grava a auditoria, está na [V2](src/main/resources/db/migration/V2__operacoes_estoque_e_auditoria.sql).
 ---
 
-## 40. Stored procedures
+## 55. Stored procedures
 
-`registrar_entrada` e `registrar_saida` executam a regra central do estoque de forma atômica. Ambas:
+`registrar_entrada` e `registrar_saida` executam a regra central do estoque, de forma **atômica**:
 
-1. tratam reenvios pela `chave_operacao` (trava consultiva), sem duplicar o lançamento;
-2. verificam usuário ativo e setor existente;
-3. bloqueiam produto e lote (`FOR UPDATE`);
-4. conferem o saldo do produto contra a soma dos lotes;
-5. atualizam lote e produto e inserem a movimentação, **na mesma transação**.
+1. Tratam reenvio pela `chave_operacao`, sem duplicar.
+2. Verificam usuário ativo e setor existente.
+3. **Bloqueiam** produto e lote (`FOR UPDATE`): duas retiradas simultâneas **se enfileiram**.
+4. Conferem o saldo do produto contra a soma dos lotes.
+5. Atualizam lote e produto e inserem a movimentação, **na mesma transação**.
 
-A entrada recalcula o custo médio e atualiza o item do pedido. A saída recusa saldo insuficiente, lote vencido e lote sem custo inicial. O Java as chama com `CALL registrar_saida(?,?,?,?,?)` e `CALL registrar_entrada(?,?,?,?,?,?,?)`.
+A entrada recalcula o **custo médio**. A saída recusa saldo insuficiente, lote vencido e lote sem custo inicial.
 
 ---
 
-## 41. Stored procedures — registrar_saida
-
-Use a saída para mostrar a persistência transacional. A procedure atualiza os saldos e registra o movimento na mesma transação. O trigger atua sobre tentativas posteriores de alterar ou excluir o histórico.
-
-
+## 56. Stored procedures: registrar_saida (trechos)
 
 ```sql
-CREATE PROCEDURE registrar_saida(p_lote integer,p_usuario integer,p_setor integer,p_quantidade numeric,p_chave uuid)
-LANGUAGE plpgsql AS $$
-DECLARE produto_id integer; saldo numeric; custo numeric; validade date; anterior movimentacao%ROWTYPE;
+CREATE PROCEDURE registrar_saida(p_lote integer, p_usuario integer, p_setor integer,
+                                 p_quantidade numeric, p_chave uuid) LANGUAGE plpgsql AS $$
 BEGIN
- IF p_chave IS NULL OR p_quantidade IS NULL OR p_quantidade<=0 OR p_quantidade<>round(p_quantidade,3) THEN RAISE EXCEPTION 'Quantidade ou chave invalidas'; END IF;
+ -- 1. mesma chave? devolve o já gravado ou recusa se os dados diferem
  PERFORM pg_advisory_xact_lock(hashtextextended(p_chave::text,0));
- SELECT * INTO anterior FROM movimentacao WHERE chave_operacao=p_chave;
- IF FOUND THEN
-  IF anterior.tipo<>'S' OR anterior.id_lote IS DISTINCT FROM p_lote OR anterior.id_usuario IS DISTINCT FROM p_usuario
-   OR anterior.id_setor IS DISTINCT FROM p_setor OR anterior.quantidade IS DISTINCT FROM p_quantidade
-  THEN RAISE EXCEPTION 'Chave reutilizada com dados diferentes'; END IF;
-  RETURN;
- END IF;
- IF NOT EXISTS(SELECT 1 FROM usuario WHERE id=p_usuario AND ativo) THEN RAISE EXCEPTION 'Usuario inativo'; END IF;
- IF NOT EXISTS(SELECT 1 FROM setor WHERE id=p_setor) THEN RAISE EXCEPTION 'Setor inexistente'; END IF;
- SELECT id_produto INTO produto_id FROM lote WHERE id=p_lote;
- IF produto_id IS NULL THEN RAISE EXCEPTION 'Lote inexistente'; END IF;
+ ...
+ -- 2. bloqueia produto e lote
  PERFORM 1 FROM produto WHERE id=produto_id FOR UPDATE;
- SELECT quantidade,custo_medio,data_de_vencimento INTO saldo,custo,validade FROM lote WHERE id=p_lote FOR UPDATE;
- IF custo IS NULL THEN RAISE EXCEPTION 'Informe o custo inicial do lote antes de movimentar'; END IF;
+ SELECT quantidade,custo_medio,data_de_vencimento INTO saldo,custo,validade
+   FROM lote WHERE id=p_lote FOR UPDATE;
+ -- 3. regras de negócio
  IF saldo<p_quantidade THEN RAISE EXCEPTION 'Saldo insuficiente'; END IF;
  IF validade<current_date THEN RAISE EXCEPTION 'Lote vencido'; END IF;
- IF (SELECT estoque_atual FROM produto WHERE id=produto_id)<>(SELECT coalesce(sum(quantidade),0) FROM lote WHERE id_produto=produto_id)
- THEN RAISE EXCEPTION 'Saldo de produto e lotes divergente'; END IF;
+ -- 4. grava tudo na mesma transação
  UPDATE lote SET quantidade=quantidade-p_quantidade WHERE id=p_lote;
  UPDATE produto SET estoque_atual=estoque_atual-p_quantidade WHERE id=produto_id;
- INSERT INTO movimentacao(data_movimentacao,quantidade,tipo,id_lote,id_usuario,id_setor,valor_unitario_movimentado,chave_operacao)
- VALUES(localtimestamp,p_quantidade,'S',p_lote,p_usuario,p_setor,round(custo,2),p_chave);
+ INSERT INTO movimentacao(...) VALUES(...);
 END $$;
 ```
 
+Completa em [V2](src/main/resources/db/migration/V2__operacoes_estoque_e_auditoria.sql). Testes: `entradaSaidaEIdempotencia`, `saldoInsuficienteNaoGrava`, `procedureFazRollbackQuandoSetorInvalido`.
 ---
 
-## 42. Usuários, grupos e privilégios
+## 57. Usuários, grupos e privilégios
+
+Princípio do **menor privilégio**.
 
 | Papel | Tipo | Privilégios |
 |---|---|---|
-| `pince_execucao` | Grupo | `SELECT/INSERT/UPDATE/DELETE` nos cadastros; só `SELECT` e `INSERT` em movimentações e auditorias; `EXECUTE` nas procedures; `SELECT` nas views |
+| `pince_execucao` | Grupo | Escrita nos cadastros, só `SELECT` e `INSERT` em movimentações e auditorias, `EXECUTE` nas procedures |
 | `pince_relatorios` | Grupo | Somente `SELECT` nas views |
-| `pince_app` | Usuário | Membro de `pince_execucao`; usado pela aplicação |
-| `pince_leitor` | Usuário | Membro de `pince_relatorios`; consulta de relatórios |
-
-Nenhum papel é superusuário e o grupo `PUBLIC` perde os privilégios do schema. `pince_app` não cria tabelas nem apaga movimentações; `pince_leitor` não lê a tabela de usuários. As migrações usam uma conexão administrativa separada da aplicação.
-
----
-
-## 43. Usuários, grupos e privilégios — script
+| `pince_app` | Usuário | Membro de `pince_execucao`, usado pela aplicação |
+| `pince_leitor` | Usuário | Membro de `pince_relatorios`, para consulta de relatórios |
 
 ```sql
 GRANT pince_execucao TO pince_app;
 GRANT pince_relatorios TO pince_leitor;
-
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-GRANT USAGE ON SCHEMA public TO pince_execucao, pince_relatorios;
-REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC;
-REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM PUBLIC;
-REVOKE EXECUTE ON ALL ROUTINES IN SCHEMA public FROM PUBLIC;
-
--- ...
-GRANT SELECT, UPDATE ON public.configuracao_sistema TO pince_execucao;
-GRANT SELECT, INSERT ON public.movimentacao, public.auditoria_pedido,
-  public.auditoria_custo_inicial TO pince_execucao;
-GRANT SELECT ON public.saldo_inicial_migracao TO pince_execucao;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO pince_execucao;
-
-GRANT SELECT ON public.vw_estoque_minimo, public.vw_saidas,
-  public.vw_produtos_fornecedores, public.vw_consumo_categoria
-TO pince_execucao, pince_relatorios;
+GRANT SELECT, INSERT ON public.movimentacao, public.auditoria_pedido TO pince_execucao;
 ```
 
-[Script completo de acessos](sql/08_acessos.sql).
-
+`pince_app` **não cria tabelas nem apaga movimentações**. `pince_leitor` **não lê a tabela `usuario`**. Script completo: [sql/08_acessos.sql](sql/08_acessos.sql).
 ---
 
-## 44. Backup e restauração
+## 58. Backup e restauração
 
 | Item | Configuração |
 |---|---|
-| Escopo | Schema `public` (tabelas, views, procedures, triggers, índices e histórico do Flyway) |
-| Tipo | Backup lógico com `pg_dump --format=custom --no-owner --no-acl` |
-| Frequência | Diária às 20h e antes de cada migração ou carga de dados |
-| Destino | Pasta local protegida (ignorada pelo Git) e segunda cópia semanal externa |
-| Integridade | `pg_restore --list` após o dump e SHA256 em arquivo separado |
+| Escopo | Schema `public`: tabelas, views, procedures, triggers, índices e histórico do Flyway |
+| Tipo | Lógico, `pg_dump --format=custom --no-owner --no-acl` |
+| Frequência | Diária às 20h e antes de cada migração |
+| Integridade | `pg_restore --list` e SHA256 |
 | Retenção | 7 diários e 4 semanais |
 | RPO / RTO | 24 horas / 1 hora |
-| Restauração | Sempre em base nova `pince_restore_*`; ensaio mensal e após cada migração |
+| Restauração | Sempre em base nova `pince_restore_*`, com ensaio mensal |
 
 ```bash
-# Backup e restauração (macOS/Linux, banco compartilhado)
 scripts/backup-supabase.sh
 PINCE_RESTORE_DESCARTAR=1 scripts/restaurar-supabase.sh .local-backups/supabase/ARQUIVO.dump
-
-# Agendamento diário (crontab -e)
-0 20 * * * cd /caminho/para/pince && scripts/backup-supabase.sh >> .local-backups/supabase/backup.log 2>&1
 ```
 
-No Windows: `scripts/backup.ps1`, `scripts/restaurar-backup.ps1` e `scripts/agendar-backup.ps1`.
-
-**Demonstração integrada.** Registre uma saída de um lote válido e compare o saldo antes e depois. Mostre na seção 41 onde a procedure atualiza produto e lote e grava a movimentação. Na seção 39, aponte o trigger que protege o histórico. Na seção 47, mostre como o SELECT recupera o produto, o setor e o responsável. Feche explicando quais views o leitor pode consultar e por que a restauração é ensaiada em outra base.
-
-[Evidências de privilégios](docs/banco-de-dados/evidencias-acessos.md) · [Ensaio de restauração](docs/banco-de-dados/backup-restore.md)
+Windows: `scripts/backup.ps1`, `restaurar-backup.ps1`, `agendar-backup.ps1`. [Ensaio de restauração](docs/banco-de-dados/backup-restore.md).
 
 ---
 
-## 45. Relatórios — visão geral
+## 59. Demonstração: o banco protege sozinho
+
+Mesmo **sem passar pela aplicação**, as regras continuam valendo:
+
+```sql
+-- 1) Alterar o histórico  →  trigger movimento_imutavel
+UPDATE movimentacao SET quantidade = 1 WHERE id = (SELECT min(id) FROM movimentacao);
+-- ERROR:  Historico nao pode ser alterado ou excluido
+
+-- 2) Chamar a procedure direto  →  a regra de saldo vale
+CALL registrar_saida(<id_lote>, <id_usuario>, <id_setor>, 999999, gen_random_uuid());
+-- ERROR:  Saldo insuficiente
+
+-- 3) Conectado como pince_leitor  →  tabelas fechadas, views abertas
+SELECT * FROM usuario;                          -- ERROR:  permission denied
+SELECT * FROM vw_relatorio_saidas LIMIT 5;      -- funciona
+```
+
+O passo 3 exige as contas de [`sql/08_acessos.sql`](sql/08_acessos.sql).
+
+---
+
+## 60. Relatórios: visão geral
 
 Quatro relatórios na interface e um quinto como view, todos com junções e views.
 
@@ -826,50 +1013,41 @@ Quatro relatórios na interface e um quinto como view, todos com junções e vie
 | 1. Estoque mínimo | Quais produtos precisam de reposição? |
 | 2. Saídas por período | Que materiais saíram, quando e para qual setor? |
 | 3. Produtos e fornecedores | Quem fornece cada produto e a que preço? |
-| 4. Consumo por categoria | Quanto cada categoria consumiu, sem somar unidades incompatíveis? |
+| 4. Consumo por categoria | Quanto cada categoria consumiu, sem somar unidades diferentes? |
 | 5. Pedidos de compra | Qual o total e o percentual recebido de cada pedido? |
 
-A seção 47 mostra o SELECT de saídas por período. Os demais SELECTs e as consultas sobre as views da V6 estão no [script de relatórios](sql/07_relatorios_atuais.sql).
+Todos os SELECTs: [sql/07_relatorios_atuais.sql](sql/07_relatorios_atuais.sql).
 
 ---
 
-## 46. Relatório 1 — estoque abaixo do mínimo
-
-Sobre a view V6:
-
-[Consulta completa](sql/07_relatorios_atuais.sql)
-
----
-
-## 47. Relatório 2 — saídas por período
+## 61. Relatório 1: estoque abaixo do mínimo
 
 ```sql
--- 2. Saídas por período (sem filtro nesta execução exploratória).
-SELECT m.id, p.nome, c.nome, u.nome, m.quantidade,
-       to_char(m.data_movimentacao,'DD/MM/YYYY HH24:MI:SS'), s.nome,
-       round(m.quantidade*m.valor_unitario_movimentado,2)
-FROM public.vw_saidas m
-JOIN public.lote l ON l.id=m.id_lote
-JOIN public.produto p ON p.id=l.id_produto
-JOIN public.categoria c ON c.id=p.id_categoria
-JOIN public.usuario u ON u.id=m.id_usuario
-JOIN public.setor s ON s.id=m.id_setor
-WHERE m.tipo='S'
-ORDER BY m.data_movimentacao DESC, m.id DESC;
+SELECT produto, categoria, unidade, localizacao,
+       estoque_atual, estoque_minimo, quantidade_faltante
+FROM public.vw_relatorio_estoque_minimo
+ORDER BY quantidade_faltante DESC, categoria, produto;
 ```
 
-Sobre a view V6, por período e por setor:
+A view faz as 4 junções e a consulta fica com **4 linhas**.
+
+---
+
+## 62. Relatório 2: saídas por período
+
+A view reúne 7 tabelas. Período com início inclusivo e fim exclusivo.
 
 ```sql
--- 2. Saídas de um período (início inclusivo, fim exclusivo) por setor.
 SELECT to_char(data_movimentacao, 'DD/MM/YYYY HH24:MI') AS data,
        produto, numero_lote, setor, responsavel, quantidade, valor_total
 FROM public.vw_relatorio_saidas
 WHERE data_movimentacao >= date_trunc('month', current_date)
   AND data_movimentacao <  date_trunc('month', current_date) + interval '1 month'
 ORDER BY data_movimentacao DESC, id_movimentacao DESC;
+```
 
--- 2b. Total gasto por setor e centro de custo (agregação sobre a view).
+```sql
+-- Total gasto por setor e centro de custo
 SELECT setor, centro_custo, count(*) AS saidas, sum(valor_total) AS valor_total
 FROM public.vw_relatorio_saidas
 GROUP BY setor, centro_custo
@@ -878,113 +1056,145 @@ ORDER BY valor_total DESC;
 
 ---
 
-## 48. Relatório 3 — produtos e fornecedores
+## 63. Relatórios 3, 4 e 5
 
-Sobre a view V6, destacando o menor preço de cada produto:
+```sql
+-- 3. Produtos e fornecedores, com o menor preço destacado (função de janela)
+SELECT produto, fornecedor, preco_unitario_aquisicao,
+       preco_unitario_aquisicao = min(preco_unitario_aquisicao)
+           OVER (PARTITION BY id_produto) AS menor_preco
+FROM public.vw_relatorio_produtos_fornecedores;
 
-[Consulta completa](sql/07_relatorios_atuais.sql)
+-- 4. Consumo por categoria e unidade (unidades diferentes não são somadas)
+SELECT categoria, unidade, movimentos, quantidade, valor_total
+FROM public.vw_relatorio_consumo_categoria
+ORDER BY valor_total DESC;
+
+-- 5. Pedidos em andamento e percentual recebido
+SELECT id_pedido, status, fornecedor, valor_total, percentual_recebido
+FROM public.vw_relatorio_pedidos
+WHERE status IN ('ABERTO', 'PENDENTE', 'PARCIAL');
+```
+---
+
+## 64. UML: casos de uso
+
+<img src="docs/diagramas/png/casos-de-uso.png" alt="Diagrama de casos de uso" width="760">
+
+Operador e gestor herdam os casos comuns de usuário, e o administrador reúne os dois.
 
 ---
 
-## 49. Relatório 4 — consumo por categoria e unidade
+## 65. UML: sequência: registrar saída
 
-Sobre a view V6:
+<img src="docs/diagramas/png/sequencia-registrar-saida.png" alt="Sequência: registrar saída" width="760">
 
-[Consulta completa](sql/07_relatorios_atuais.sql)
-
----
-
-## 50. Relatório 5 — pedidos de compra
-
-[Consulta completa](sql/07_relatorios_atuais.sql)
+O Java valida para informar o erro e a procedure **revalida sob bloqueio**.
 
 ---
 
-## 51. UML — casos de uso
+## 66. UML: sequência: receber pedido
 
-![Diagrama de casos de uso](docs/diagramas/png/casos-de-uso.png)
+<img src="docs/diagramas/png/sequencia-receber-pedido.png" alt="Sequência: receber pedido" width="760">
 
-Operador e gestor herdam os casos comuns de usuário; o administrador reúne as permissões dos dois.
-
----
-
-## 52. UML — sequência: registrar saída
-
-![Sequência: registrar saída](docs/diagramas/png/sequencia-registrar-saida.png)
-
-O Java valida antes para informar o erro; a procedure `registrar_saida` revalida sob bloqueio.
+Reenvio com a mesma chave não duplica a entrada nem altera o status.
 
 ---
 
-## 53. UML — sequência: receber pedido
+## 67. UML: sequência: relatório e CSV
 
-[Abrir diagrama: Sequência: receber pedido]](docs/diagramas/png/sequencia-receber-pedido.png)
-
-Um reenvio com a mesma chave não duplica a entrada nem altera o status.
+<img src="docs/diagramas/png/sequencia-relatorio.png" alt="Sequência: relatório" width="760">
 
 ---
 
-## 54. UML — sequência: relatório e CSV
+## 68. UML: atividades: registrar movimentação
 
-[Abrir diagrama: Sequência: relatório]](docs/diagramas/png/sequencia-relatorio.png)
-
----
-
-## 55. UML — atividades: registrar movimentação
-
-[Abrir diagrama: Atividades: registrar movimentação]](docs/diagramas/png/atividades-registrar-movimentacao.png)
+<img src="docs/diagramas/png/atividades-registrar-movimentacao.png" alt="Atividades: registrar movimentação" width="760">
 
 Raias: Operador, Sistema e Banco de dados.
 
 ---
 
-## 56. UML — atividades: pedido de compra
+## 69. UML: atividades: pedido de compra
 
-[Abrir diagrama: Atividades: pedido de compra]](docs/diagramas/png/atividades-pedido-compra.png)
-
----
-
-## 57. UML — estados do pedido de compra
-
-[Abrir diagrama: Estados do pedido de compra]](docs/diagramas/png/estados-pedido-compra.png)
-
-`ABERTO`, `PENDENTE`, `PARCIAL`, `RECEBIDO` e `CANCELADO`. Itens só são editáveis em `ABERTO`; cada mudança de estado é auditada pelo trigger `pedido_auditoria`.
+<img src="docs/diagramas/png/atividades-pedido-compra.png" alt="Atividades: pedido de compra" width="760">
 
 ---
 
-## 58. UML — classes
+## 70. UML: estados do pedido de compra
 
-[Abrir diagrama: Diagrama de classes]](docs/diagramas/png/classes.png)
+<img src="docs/diagramas/png/estados-pedido-compra.png" alt="Estados do pedido de compra" width="760">
 
-Recorte das classes de domínio, serviços e relatórios. `Relatorio` é abstrata e suas quatro especializações são usadas pelo `RelatorioService` pelo contrato comum.
+`ABERTO`, `PENDENTE`, `PARCIAL`, `RECEBIDO`, `CANCELADO`. Cada mudança é auditada pelo trigger `pedido_auditoria`.
 
 ---
 
-## 59. Como executar
+## 71. UML: classes
 
-1. JDK 21 e PostgreSQL; base vazia chamada `pince`.
-2. Conexão em `application-local.properties` (ignorado pelo Git) ou variáveis de ambiente.
-3. Primeiro administrador pelas variáveis `PINCE_ADMIN_LOGIN` e `PINCE_ADMIN_SENHA`.
+<img src="docs/diagramas/png/classes.png" alt="Diagrama de classes" width="760">
 
-```bash
-./mvnw spring-boot:run        # Linux/macOS
-.\mvnw.cmd spring-boot:run    # Windows
+Recorte das classes de domínio, serviços e relatórios. Fontes PlantUML: [docs/diagramas](docs/diagramas/modelos-software.md).
+
+---
+
+## 72. Como executar
+
+1. JDK 21 e PostgreSQL, com uma base **vazia** chamada `pince` (o Flyway cria as tabelas).
+2. Conexão em `application-local.properties` (ignorado pelo Git):
+
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/pince
+spring.datasource.username=<USUARIO>
+spring.datasource.password=<SENHA>
+spring.flyway.url=jdbc:postgresql://localhost:5432/pince
+spring.flyway.user=<USUARIO>
+spring.flyway.password=<SENHA>
 ```
 
-A aplicação abre em <http://localhost:8080> com login obrigatório.
+3. Primeiro administrador e execução:
 
-Consulte o [guia de execução](docs/guias/execucao.md) para configurar a aplicação.
+```powershell
+$env:PINCE_ADMIN_LOGIN='admin'
+$env:PINCE_ADMIN_SENHA='uma-senha-com-10-ou-mais-caracteres'
+.\mvnw.cmd spring-boot:run          # Linux/macOS: ./mvnw spring-boot:run
+```
+
+Abra <http://localhost:8080>. Guia completo: [docs/guias/execucao.md](docs/guias/execucao.md).
 
 ---
 
-## 60. Referências
+## 73. Como executar: modo demonstração e testes
 
-ANDERSON, David J. **Kanban**: successful evolutionary change for your technology business. Sequim: Blue Hole Press, 2010.
+Modo **sem login, com dados fictícios**. Use uma base **separada**: este perfil grava dados reais.
 
-ELMASRI, Ramez; NAVATHE, Shamkant B. **Sistemas de banco de dados**. 7. ed. São Paulo: Pearson, 2018.
+```powershell
+# Terminal 1: sobe a aplicação (o Flyway cria as tabelas)
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=demonstracao"
 
-FOWLER, Martin. **UML essencial**: um breve guia para a linguagem-padrão de modelagem de objetos. 3. ed. Porto Alegre: Bookman, 2005.
+# Terminal 2: com a aplicação no ar, carrega os dados fictícios
+psql -X -h localhost -U postgres -d pince -v ON_ERROR_STOP=1 -f sql/06_dados_demonstracao.sql
+```
 
-SOMMERVILLE, Ian. **Engenharia de software**. 10. ed. São Paulo: Pearson, 2018.
+A carga cria `PINCE-DEMO-1` a `5`, fornecedores, lotes, setores e pedidos nos cinco estados. Pode ser repetida sem duplicar.
 
-ALVES, Roberson Junior Fernandes. **bd2-exemplo-hotel**: exemplo de trabalho final de Banco de Dados II (Hotel Paraíso). GitHub, [s. d.]. Disponível em: https://github.com/robersonjfa/bd2-exemplo-hotel. Acesso em: 1 dez. 2026.
+```powershell
+.\mvnw.cmd '-Dtest=DominioTest,ProducaoConfigTest' test   # sem banco
+.\mvnw.cmd verify                                          # completa: exige base DESCARTÁVEL
+```
+
+---
+
+## 74. Documentação complementar
+
+| Assunto | Documento |
+|---|---|
+| Atendimento ao enunciado | [Conferência dos requisitos](docs/entrega/conferencia-requisitos.md) |
+| Testes e limites | [Validação](docs/entrega/validacao-final.md) |
+| Requisitos e rastreabilidade | [Requisitos](docs/requisitos/requisitos.md) |
+| Execução e testes | [Guia de execução](docs/guias/execucao.md) |
+| Código | [Estrutura do projeto](docs/guias/estrutura-projeto.md) |
+| Interface | [Telas e capturas](docs/sistema/telas.md) |
+| UML | [Diagramas e fontes](docs/diagramas/modelos-software.md) |
+| Banco | [Modelo](docs/banco-de-dados/diagrama.md), [dicionário](docs/banco-de-dados/dicionario-atual.md), [evolução](docs/banco-de-dados/evolucao-banco.md) |
+| Operação do banco | [Acessos](docs/banco-de-dados/evidencias-acessos.md), [backup](docs/banco-de-dados/backup-restore.md) |
+| Processo | [Planejamento Kanban](docs/planejamento/planejamento-kanban.md) |

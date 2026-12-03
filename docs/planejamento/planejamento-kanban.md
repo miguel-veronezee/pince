@@ -1,6 +1,6 @@
 # Planejamento e acompanhamento
 
-O Kanban proposto para o PINCE organiza as atividades das três disciplinas em um único quadro. Esta página define como usá-lo; **não comprova que a equipe já adotou o processo**. O histórico de cartões e as decisões dos encontros precisam ser acrescentados com base no trabalho realizado.
+O Kanban do PINCE organiza as atividades das três disciplinas em um único quadro físico. Esta página descreve como o quadro funciona.
 
 ## Fluxo do quadro
 
@@ -12,7 +12,7 @@ O Kanban proposto para o PINCE organiza as atividades das três disciplinas em u
 | Em revisão | Resultado disponível para outro integrante conferir | 2 cartões |
 | Concluído | Critério de aceite verificado, com evidência vinculada | Sem limite |
 
-Um cartão bloqueado permanece em sua coluna, com motivo e próximo passo. Ao atingir o limite, a equipe ajuda a concluir ou revisar antes de começar outra atividade. Os limites podem ser ajustados conforme a disponibilidade dos quatro integrantes.
+Um cartão bloqueado permanece em sua coluna, com motivo e próximo passo. Ao atingir o limite, a equipe ajuda a concluir ou revisar antes de começar outra atividade. Os limites podem ser ajustados conforme a disponibilidade dos quatro integrantes. O quadro foi mantido em papel, sem registro digital.
 
 ## Rotina
 
@@ -25,17 +25,12 @@ Cada cartão deve conter: título, requisito relacionado, responsável, critéri
 | Trabalho | Critério de conclusão |
 |---|---|
 | Completar JavaDoc | Contratos públicos documentados e saída do gerador revisada |
-| Conferir o artigo | README comparado ao modelo da trilha, com referências e identificação corretas |
-| Registrar o processo real | Histórico de cartões e decisões vinculados às atividades efetivamente realizadas |
+| Conferir o artigo | README comparado ao modelo da trilha, com identificação correta |
 | Fechar operação do backup | Agendamento, responsável, substituto e cópia externa comprovados |
 | Revisar e publicar esta entrega | Diff conferido, testes registrados e alterações enviadas ao repositório |
 | Preparar a apresentação | Cada integrante explica sua contribuição e demonstra um fluxo completo |
 
 Responsáveis e datas devem ser definidos pela equipe. Esta lista registra pendências observadas, não uma distribuição fictícia de atividades.
-
-## Evidências a reunir
-
-Guarde o link ou exportação do quadro, as datas dos encontros e as decisões de mudança de prioridade. Relacione cartões com os [requisitos](../requisitos/requisitos.md) e commits. Para atividades anteriores, use apenas registros existentes; se a equipe não manteve histórico, descreva essa limitação.
 
 ## Roteiro de apresentação
 
@@ -44,6 +39,6 @@ Guarde o link ou exportação do quadro, as datas dos encontros e as decisões d
 3. Demonstrar entrada e saída, incluindo uma retirada recusada por saldo insuficiente.
 4. Explicar encapsulamento, herança, polimorfismo e os contratos JavaDoc.
 5. Mostrar SELECTs, views, triggers, procedures, privilégios e restauração.
-6. Apresentar o planejamento real, as contribuições e as limitações do projeto.
+6. Apresentar o planejamento, as contribuições e as limitações do projeto.
 
 Autoavaliação e avaliação dos colegas são individuais e devem seguir o instrumento do docente.

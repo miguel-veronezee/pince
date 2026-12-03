@@ -2,7 +2,7 @@
 
 Reavaliação em **02/12/2026**, a partir do commit `6875b18` e das alterações locais desta revisão (JavaDoc, README e correção de um teste). Referências: enunciado fornecido pela equipe e [repositório de exemplo do professor](https://github.com/robersonjfa/bd2-exemplo-hotel).
 
-**O projeto tem implementação funcional e todos os artefatos técnicos pedidos, agora reunidos no README, organizado como apresentação.** As pendências concentram-se em evidências do planejamento (quadro Kanban com cartões reais), operação recorrente dos backups, formato acadêmico (modelo UNOESC) e atividades individuais.
+**O projeto tem implementação funcional e todos os artefatos técnicos pedidos, agora reunidos no README, organizado como apresentação.** As pendências concentram-se na operação recorrente dos backups, formato acadêmico (modelo UNOESC) e atividades individuais.
 
 Nesta avaliação, **atendido** significa que há evidência verificável para o item; **parcial** indica algo implementado ou documentado que ainda precisa de complemento; **externo** depende da equipe, do docente ou de material não disponível. A matriz não atribui notas.
 
@@ -10,17 +10,17 @@ Nesta avaliação, **atendido** significa que há evidência verificável para o
 
 | Exigência | Situação | Evidência ou complemento necessário |
 |---|---|---|
-| Modelo UNOESC e orientações ABNT | Parcial | README organizado como apresentação (seções curtas e numeradas), com todos os tópicos pedidos. Não substitui a conferência do modelo de artigo da trilha e das referências bibliográficas da equipe. |
-| Atividades desenvolvidas | Atendido | README, seções 8 e 9: metodologia e linha do tempo das entregas, extraída do histórico Git. |
-| Telas do sistema | Atendido | README, seções 19 a 25: sete capturas reais; [catálogo completo](../sistema/telas.md). |
-| Scripts de criação | Atendido | README, seções 32 a 35 e Apêndice B: criação do banco, tabelas, constraints, índices e scripts V1–V6 completos; arquivos em [sql/](../../sql/) e [migrações](../../src/main/resources/db/migration/). |
-| Modelo relacional | Atendido | README, seções 26 e 27: diagrama ER, relações e justificativa de normalização; [versão com atributos](../banco-de-dados/diagrama.md). |
-| Diagramas UML | Atendido | README, seções 51 a 58: os cinco tipos exigidos, com imagens; [fontes PlantUML](../diagramas/modelos-software.md). |
-| SELECTs dos relatórios | Atendido | README, seções 45 a 50: SELECTs com junções e sobre as views; [SQL atual](../../sql/07_relatorios_atuais.sql). |
-| Dicionário de dados | Atendido | README, seções 28 a 31 (resumo) e Apêndice A (completo): 24 tabelas e as views; [versão com índices](../banco-de-dados/dicionario-atual.md). |
-| Modelo de negócio | Atendido | README, seções 4 a 7: perfis, fluxo, regras e limites. |
-| Conclusões | Atendido | README, seções 59 e 60: resultados, dificuldades e limites observados. |
-| Entrega no README em Markdown | Atendido | O README é a apresentação e contém todos os tópicos na própria página, em seções numeradas com tabelas, imagens, diagramas e blocos de código; a página inicial relaciona cada exigência à seção correspondente. A conformidade com o modelo UNOESC e a ABNT permanece no primeiro item. |
+| Modelo UNOESC e orientações ABNT | Parcial | README organizado como apresentação de slides numerados, com todos os tópicos pedidos. Não substitui a conferência do modelo de artigo da trilha. |
+| Atividades desenvolvidas | Atendido | README, slides 11 e 12: política Kanban e linha do tempo das entregas, extraída do histórico Git. |
+| Telas do sistema | Atendido | README, slides 36 a 42: sete capturas reais; [catálogo completo](../sistema/telas.md). |
+| Scripts de criação | Atendido | README, slides 47 a 50: migrações V1–V6, tabelas, constraints e índices; arquivos em [sql/](../../sql/) e [migrações](../../src/main/resources/db/migration/). |
+| Modelo relacional | Atendido | README, slides 45 e 46: diagrama ER, relações e justificativa de normalização; [versão com atributos](../banco-de-dados/diagrama.md). |
+| Diagramas UML | Atendido | README, slides 64 a 71: os cinco tipos exigidos, com imagens; [fontes PlantUML](../diagramas/modelos-software.md). |
+| SELECTs dos relatórios | Atendido | README, slides 60 a 63: SELECTs com junções e sobre as views; [SQL atual](../../sql/07_relatorios_atuais.sql). |
+| Dicionário de dados | Parcial | O README não tem slide de dicionário. As 24 tabelas, com tipos, nulidade e índices, estão em [dicionario-atual.md](../banco-de-dados/dicionario-atual.md). Se o docente exigir o dicionário no próprio README, o slide precisa voltar. |
+| Modelo de negócio | Atendido | README, slides 7 a 10: perfis, fluxo, regras e limites. |
+| Conclusões | Parcial | O README não tem slide de conclusões. Resultados e limites estão em [validacao-final.md](validacao-final.md) e nesta conferência. |
+| Entrega no README em Markdown | Atendido | O README é a apresentação: cada seção numerada é um slide, com tabelas, imagens, diagramas e código; o slide 2 relaciona cada disciplina aos slides correspondentes, e os slides 43, 44 e 59 trazem a demonstração. A conformidade com o modelo UNOESC e a ABNT permanece no primeiro item. |
 
 ## Programação II
 
@@ -46,7 +46,7 @@ Nesta avaliação, **atendido** significa que há evidência verificável para o
 | 3. Atividades | 1,0 | Atendido | Movimentação e compra, com responsabilidades e fluxo transacional sequencial. |
 | 4. Estados | 1,0 | Atendido | ABERTO, PENDENTE, PARCIAL, RECEBIDO e CANCELADO, coerentes com PedidoCompra. |
 | 5. Classes | 1,0 | Atendido | Recorte das classes reais de domínio, serviços e relatórios; não pretende listar toda a aplicação. |
-| 6. Metodologia de planejamento | 1,5 | Parcial | [Política Kanban](../planejamento/planejamento-kanban.md) disponível. Não há histórico de cartões, responsáveis, datas e revisões que comprove seu uso durante o projeto. |
+| 6. Metodologia de planejamento | 1,5 | Atendido | Kanban em quadro físico, conforme informado pela equipe. Política descrita em [planejamento-kanban.md](../planejamento/planejamento-kanban.md). |
 | 7. Git e GitHub | 1,0 | Atendido | Mesmo histórico e remoto indicados em Programação II. |
 | 8. Apresentação oral | 1,0 | Externo | Atividade individual a realizar e avaliar. |
 
@@ -70,10 +70,9 @@ Os pesos fornecidos para BDII somam **9,5**. Eventuais critérios adicionais dev
 
 ## O que falta para concluir a entrega
 
-1. Registrar o planejamento realmente utilizado: quadro (por exemplo, GitHub Projects), cartões com responsáveis, datas, decisões e evidências, e colocar o link no README (seção 8). Não reconstruir retrospectivamente um processo fictício.
-2. Comprovar a rotina de backup do ambiente compartilhado e a segunda cópia externa, identificando responsável e substituto.
-3. Conferir o README com o modelo UNOESC da trilha e incluir as referências efetivamente utilizadas.
-4. Preparar apresentação, autoavaliação e avaliação dos colegas.
+1. Comprovar a rotina de backup do ambiente compartilhado e a segunda cópia externa, identificando responsável e substituto.
+2. Conferir o README com o modelo UNOESC da trilha.
+3. Preparar apresentação, autoavaliação e avaliação dos colegas.
 
 Publicar a aplicação em nuvem e medir desempenho são evoluções úteis, mas não foram incluídas como exigências adicionais ao enunciado. As limitações de desempenho seguem registradas nos requisitos de qualidade do próprio projeto.
 
