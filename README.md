@@ -4,13 +4,6 @@
 
 Ciência da Computação · UNOESC São Miguel do Oeste · 2026
 
-| Integrante | Matrícula |
-|---|---|
-| André Gabriel Sikorski Boeno | 438957 |
-| Ismael Stefanello Signor | 453522 |
-| Matheus Guaresi Furlan | 448865 |
-| Miguel Veroneze Rodrigues | 446131 |
-
 > Controle de almoxarifado: produtos, lotes, entradas, saídas e compras, com o responsável e o setor registrados em cada movimentação.
 
 Repositório: [miguel-veronezee/pince](https://github.com/miguel-veronezee/pince)
