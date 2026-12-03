@@ -1203,9 +1203,11 @@ A carga cria `PINCE-DEMO-1` a `5`, fornecedores, lotes, setores e pedidos nos ci
 
 ## 👥 Integrantes
 
-| Integrante | Matrícula | GitHub |
-|---|---|---|
-| 👨‍💻 **André Gabriel Sikorski Boeno** | `438957` | [@andresikorski](https://github.com/andrebuenosc) |
-| 👨‍💻 **Ismael Stefanello Signor** | `453522` | [@ismaelsignor](https://github.com/ssismael) |
-| 👨‍💻 **Matheus Guaresi Furlan** | `448865` | [@matheusfurlan](https://github.com/MatheusGFurlan) |
-| 👨‍💻 **Miguel Veroneze Rodrigues** | `446131` | [@miguel-veronezee](https://github.com/miguel-veronezee) |
+| Foto | Integrante | Matrícula | GitHub |
+| :---: |---|---|---|
+| <img src="https://github.com/USUARIO_ANDRE.png" width="45"> | **André Gabriel Sikorski Boeno** | `438957` | [@USUARIO_ANDRE](https://github.com/andrebuenosc) |
+| <img src="https://github.com/USUARIO_ISMAEL.png" width="45"> | **Ismael Stefanello Signor** | `453522` | [@USUARIO_ISMAEL]
+(https://github.com/ssismae)|
+| <img src="https://github.com/USUARIO_MATHEUS.png" width="45"> | **Matheus Guaresi Furlan** | `448865` | [@USUARIO_MATHEUS](https://github.com/MatheusGFurlan) |
+| <img src="https://github.com/miguel-veronezee.png" width="45"> | **Miguel Veroneze Rodrigues** | `446131` | [@miguel-veronezee](https://github.com/miguel-veronezee)|
+
