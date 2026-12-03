@@ -163,7 +163,7 @@ A especificação completa (perfil, regras e critério de aceite de cada requisi
 | RNF19, RNF20 | Operações negadas sem autorização; consultas parametrizadas; credenciais fora do código |
 | RNF21 | Auditoria preservada: alteração e exclusão barradas por triggers |
 | RNF22 | Recuperação por backup e restauração testada |
-| RNF26 | Decimais sem perda de precisão (`BigDecimal` e `NUMERIC`) |
+| RNF26 | Decimais sem perda de precisão (`Decimal` e `NUMERIC`) |
 
 Metas de desempenho (RNF05) dependem de volume e tempo definidos pelo cliente e não foram medidas.
 
@@ -209,9 +209,9 @@ Para demonstrar encapsulamento, acompanhe o que acontece quando uma retirada sup
 ```java
 /** Encapsula o saldo: não existe setter que permita contornar entrada e saída. */
 public final class SaldoEstoque {
-  private BigDecimal quantidade;
+  private Decimal quantidade;
 
-  public void retirar(BigDecimal saida) {
+  public void retirar(Decimal saida) {
     Validacao.quantidade(saida, false);
     if (saida.compareTo(quantidade) > 0)
       throw new RegraNegocioException("Saldo insuficiente para a retirada.");
@@ -305,12 +305,14 @@ public void confirmar() {
 
 - PostgreSQL, com a estrutura criada e evoluída pelo **Flyway** (migrações V1 a V6).
 - Operações de saldo em **uma transação**: o Java valida e chama `registrar_entrada` ou `registrar_saida`, que revalidam sob bloqueio de linhas.
-- Valores com `BigDecimal` em Java e `NUMERIC` no banco.
+- O tipo `Decimal` guarda um inteiro e uma escala em Java. O PostgreSQL continua armazenando os valores como `NUMERIC`.
 
 **Do Java ao PostgreSQL.** Na saída, o serviço chama a procedure com parâmetros JDBC na mesma transação. O responsável vem da sessão autenticada.
 
 ```java
-jdbc.update("CALL registrar_saida(?,?,?,?,?)", lote, usuario.id(), setor, quantidade, chave);
+jdbc.update(
+    "CALL registrar_saida(?,?,?,?,?)",
+    lote, usuario.id(), setor, DecimalJdbc.parametro(quantidade), chave);
 ```
 
 [EstoqueService.java](src/main/java/br/edu/unoesc/pince/estoque/EstoqueService.java) · [Procedure na seção 41](#41-stored-procedures--registrar_saida)

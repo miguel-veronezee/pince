@@ -2,8 +2,9 @@ package br.edu.unoesc.pince.compra;
 
 import br.edu.unoesc.pince.Pagina;
 import br.edu.unoesc.pince.dominio.*;
+import br.edu.unoesc.pince.dominio.Decimal;
+import br.edu.unoesc.pince.persistencia.DecimalJdbc;
 import br.edu.unoesc.pince.seguranca.Acesso;
-import java.math.BigDecimal;
 import java.util.*;
 import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -42,7 +43,7 @@ public class CompraService {
    * @throws RegraNegocioException se os valores ou o vínculo de fornecimento forem inválidos
    */
   @Transactional
-  public int criar(int fornecedor, int produto, BigDecimal quantidade, BigDecimal preco) {
+  public int criar(int fornecedor, int produto, Decimal quantidade, Decimal preco) {
     autor();
     validarItem(fornecedor, produto, quantidade, preco);
     int id =
@@ -55,13 +56,13 @@ public class CompraService {
         "INSERT INTO itempedido(id_pedido,id_produto,quantidade,preco_unitario) VALUES(?,?,?,?)",
         id,
         produto,
-        quantidade,
-        preco);
+        DecimalJdbc.parametro(quantidade),
+        DecimalJdbc.parametro(preco));
     return id;
   }
 
-  private void validarItem(int fornecedor, int produto, BigDecimal quantidade, BigDecimal preco) {
-    new PedidoCompra.Item(produto, quantidade, preco, BigDecimal.ZERO);
+  private void validarItem(int fornecedor, int produto, Decimal quantidade, Decimal preco) {
+    new PedidoCompra.Item(produto, quantidade, preco, Decimal.ZERO);
     Validacao.identificador(fornecedor, "Fornecedor");
     if (jdbc.queryForObject(
             "SELECT count(*) FROM produto_fornecedor WHERE id_produto=? AND id_fornecedor=?",
@@ -96,8 +97,7 @@ public class CompraService {
    * @throws RegraNegocioException se o pedido não for editável ou o produto não for do fornecedor
    */
   @Transactional
-  public void salvarItem(
-      int pedido, Integer item, int produto, BigDecimal quantidade, BigDecimal preco) {
+  public void salvarItem(int pedido, Integer item, int produto, Decimal quantidade, Decimal preco) {
     autor();
     var p = bloquear(pedido);
     editavel(p);
@@ -107,14 +107,14 @@ public class CompraService {
           "INSERT INTO itempedido(id_pedido,id_produto,quantidade,preco_unitario) VALUES(?,?,?,?)",
           pedido,
           produto,
-          quantidade,
-          preco);
+          DecimalJdbc.parametro(quantidade),
+          DecimalJdbc.parametro(preco));
     else if (jdbc.update(
             "UPDATE itempedido SET id_produto=?,quantidade=?,preco_unitario=? WHERE id=? AND"
                 + " id_pedido=?",
             produto,
-            quantidade,
-            preco,
+            DecimalJdbc.parametro(quantidade),
+            DecimalJdbc.parametro(preco),
             item,
             pedido)
         == 0) throw new RegraNegocioException("Item não pertence ao pedido.");
@@ -125,7 +125,8 @@ public class CompraService {
    *
    * @param pedido pedido alterado
    * @param item item removido
-   * @throws RegraNegocioException se o pedido não for editável, tiver apenas este item ou o item não lhe pertencer
+   * @throws RegraNegocioException se o pedido não for editável, tiver apenas este item ou o item
+   *     não lhe pertencer
    */
   @Transactional
   public void excluirItem(int pedido, int item) {
@@ -144,9 +145,9 @@ public class CompraService {
             (r, n) ->
                 new PedidoCompra.Item(
                     r.getInt("id_produto"),
-                    r.getBigDecimal("quantidade"),
-                    r.getBigDecimal("preco_unitario"),
-                    r.getBigDecimal("quantidade_recebida")),
+                    Decimal.de(r.getString("quantidade")),
+                    Decimal.de(r.getString("preco_unitario")),
+                    Decimal.de(r.getString("quantidade_recebida"))),
             id);
     return new PedidoCompra(PedidoCompra.Status.valueOf(status), itens);
   }
@@ -185,7 +186,7 @@ public class CompraService {
    * @throws RegraNegocioException se vínculos, quantidade ou estado impedirem o recebimento
    */
   @Transactional
-  public void receber(int id, int item, int lote, int setor, BigDecimal quantidade, UUID chave) {
+  public void receber(int id, int item, int lote, int setor, Decimal quantidade, UUID chave) {
     autor();
     var usuario = acesso.atual();
     Validacao.quantidade(quantidade, false);
@@ -209,9 +210,9 @@ public class CompraService {
       if (Boolean.TRUE.equals(p.get("legado"))
           || !Set.of("PENDENTE", "PARCIAL").contains(p.get("status")))
         throw new RegraNegocioException("Pedido não está disponível para recebimento.");
-      if (((BigDecimal) linha.get("quantidade_recebida"))
+      if ((Decimal.de(linha.get("quantidade_recebida")))
               .add(quantidade)
-              .compareTo((BigDecimal) linha.get("quantidade"))
+              .compareTo(Decimal.de(linha.get("quantidade")))
           > 0) throw new RegraNegocioException("Quantidade maior que o saldo pendente do item.");
       if (jdbc.queryForObject(
               "SELECT count(*) FROM lote WHERE id=? AND id_produto=?",
@@ -225,7 +226,7 @@ public class CompraService {
         lote,
         usuario.id(),
         setor,
-        quantidade,
+        DecimalJdbc.parametro(quantidade),
         linha.get("preco_unitario"),
         chave,
         item);

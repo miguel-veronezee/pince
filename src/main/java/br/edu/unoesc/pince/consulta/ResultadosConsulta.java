@@ -1,6 +1,6 @@
 package br.edu.unoesc.pince.consulta;
 
-import java.math.BigDecimal;
+import br.edu.unoesc.pince.dominio.Decimal;
 import java.time.LocalDateTime;
 
 /** Projeções de leitura, sem representar entidades persistentes. */
@@ -19,12 +19,7 @@ public final class ResultadosConsulta {
    * @param unidade sigla da unidade de medida
    */
   public record Produto(
-      Integer id,
-      String nome,
-      String categoria,
-      BigDecimal saldo,
-      BigDecimal minimo,
-      String unidade) {
+      Integer id, String nome, String categoria, Decimal saldo, Decimal minimo, String unidade) {
     /**
      * @return {@code true} se o saldo está abaixo do mínimo
      */
@@ -58,8 +53,8 @@ public final class ResultadosConsulta {
       LocalDateTime data,
       String produto,
       String tipo,
-      BigDecimal quantidade,
-      BigDecimal valorUnitario,
+      Decimal quantidade,
+      Decimal valorUnitario,
       String setor) {
     /**
      * @return {@code Entrada}, {@code Saída} ou o código original

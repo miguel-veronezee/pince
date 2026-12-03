@@ -51,7 +51,7 @@ package "Segurança" {
 
 package "Domínio (regras de negócio)" {
   class SaldoEstoque {
-    - quantidade : BigDecimal
+    - quantidade : Decimal
     + adicionar(entrada)
     + retirar(saida)
     + abaixoDoMinimo(minimo) : boolean
@@ -59,17 +59,17 @@ package "Domínio (regras de negócio)" {
   class PedidoCompra {
     - status : Status
     - itens : List<Item>
-    + total() : BigDecimal
+    + total() : Decimal
     + confirmar()
     + cancelar()
     + atualizarRecebimento()
   }
   class Item <<record>> {
     + produto : int
-    + quantidade : BigDecimal
-    + preco : BigDecimal
-    + recebida : BigDecimal
-    + subtotal() : BigDecimal
+    + quantidade : Decimal
+    + preco : Decimal
+    + recebida : Decimal
+    + subtotal() : Decimal
   }
   enum Status <<enumeration>> {
     ABERTO

@@ -9,9 +9,9 @@ import br.edu.unoesc.pince.cadastro.*;
 import br.edu.unoesc.pince.compra.CompraService;
 import br.edu.unoesc.pince.consulta.ConsultaRepository;
 import br.edu.unoesc.pince.dominio.*;
+import br.edu.unoesc.pince.dominio.Decimal;
 import br.edu.unoesc.pince.estoque.EstoqueService;
 import br.edu.unoesc.pince.seguranca.*;
-import java.math.BigDecimal;
 import java.util.*;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.*;
@@ -38,16 +38,16 @@ class FluxosIntegrationTest {
   private static final java.text.DecimalFormatSymbols BR =
       java.text.DecimalFormatSymbols.getInstance(Locale.of("pt", "BR"));
 
-  /** Converte um número no formato brasileiro dos relatórios (1.234,50) em BigDecimal. */
-  private static BigDecimal decimalBr(String texto) {
-    return new BigDecimal(texto.replace(".", "").replace(',', '.'));
+  /** Converte um número no formato brasileiro dos relatórios (1.234,50) em Decimal. */
+  private static Decimal decimalBr(String texto) {
+    return Decimal.valueOf(texto.replace(".", "").replace(',', '.'));
   }
 
   /** Reproduz o formato brasileiro aplicado pelo serviço aos valores numéricos dos relatórios. */
-  private static String formatarBr(BigDecimal valor) {
+  private static String formatarBr(Decimal valor) {
     var formato = new java.text.DecimalFormat(valor.scale() == 2 ? "#,##0.00" : "#,##0.###", BR);
     formato.setRoundingMode(java.math.RoundingMode.HALF_UP);
-    return formato.format(valor);
+    return valor.formatar(formato);
   }
 
   @Test
@@ -72,10 +72,8 @@ class FluxosIntegrationTest {
   void parametrosInvalidosSaoRecusadosSemGravar() {
     assertThrows(
         RegraNegocioException.class,
-        () ->
-            estoque.movimentar(
-                null, lote, setor, BigDecimal.ONE, BigDecimal.ONE, UUID.randomUUID()));
-    int pedido = compras.criar(fornecedor, produto, BigDecimal.ONE, BigDecimal.ONE);
+        () -> estoque.movimentar(null, lote, setor, Decimal.ONE, Decimal.ONE, UUID.randomUUID()));
+    int pedido = compras.criar(fornecedor, produto, Decimal.ONE, Decimal.ONE);
     assertThrows(RegraNegocioException.class, () -> compras.transicionar(pedido, null));
     assertEquals("ABERTO", compras.detalhe(pedido).get("status"));
     assertEquals(0, saldo().signum());
@@ -83,7 +81,7 @@ class FluxosIntegrationTest {
 
   @Test
   void detalheDoPedidoRenderizaItensEAuditoria() throws Exception {
-    int pedido = compras.criar(fornecedor, produto, BigDecimal.ONE, BigDecimal.ONE);
+    int pedido = compras.criar(fornecedor, produto, Decimal.ONE, Decimal.ONE);
     SecurityContextHolder.clearContext();
     var autenticacao =
         mvc.perform(post("/login").with(csrf()).param("username", login).param("password", senha))
@@ -191,8 +189,9 @@ class FluxosIntegrationTest {
     SecurityContextHolder.clearContext();
   }
 
-  BigDecimal saldo() {
-    return jdbc.queryForObject("SELECT quantidade FROM lote WHERE id=?", BigDecimal.class, lote);
+  Decimal saldo() {
+    return Decimal.de(
+        jdbc.queryForObject("SELECT quantidade FROM lote WHERE id=?", String.class, lote));
   }
 
   @Test
@@ -200,19 +199,20 @@ class FluxosIntegrationTest {
     UUID chave = UUID.randomUUID();
     long id =
         estoque.movimentar(
-            "E", lote, setor, new BigDecimal("10.500"), new BigDecimal("2.50"), chave);
+            "E", lote, setor, Decimal.valueOf("10.500"), Decimal.valueOf("2.50"), chave);
     assertEquals(
         id,
         estoque.movimentar(
-            "E", lote, setor, new BigDecimal("10.500"), new BigDecimal("2.50"), chave));
-    estoque.movimentar("S", lote, setor, new BigDecimal("0.500"), null, UUID.randomUUID());
-    assertEquals(0, saldo().compareTo(BigDecimal.TEN));
+            "E", lote, setor, Decimal.valueOf("10.500"), Decimal.valueOf("2.50"), chave));
+    estoque.movimentar("S", lote, setor, Decimal.valueOf("0.500"), null, UUID.randomUUID());
+    assertEquals(0, saldo().compareTo(Decimal.TEN));
     assertEquals(
         0,
         saldo()
             .compareTo(
-                jdbc.queryForObject(
-                    "SELECT estoque_atual FROM produto WHERE id=?", BigDecimal.class, produto)));
+                Decimal.de(
+                    jdbc.queryForObject(
+                        "SELECT estoque_atual FROM produto WHERE id=?", String.class, produto))));
     assertEquals(
         2L,
         jdbc.queryForObject("SELECT count(*) FROM movimentacao WHERE id_lote=?", Long.class, lote));
@@ -222,7 +222,7 @@ class FluxosIntegrationTest {
   void saldoInsuficienteNaoGrava() {
     assertThrows(
         RegraNegocioException.class,
-        () -> estoque.movimentar("S", lote, setor, BigDecimal.ONE, null, UUID.randomUUID()));
+        () -> estoque.movimentar("S", lote, setor, Decimal.ONE, null, UUID.randomUUID()));
     assertEquals(0, saldo().signum());
     assertEquals(
         0L,
@@ -239,25 +239,25 @@ class FluxosIntegrationTest {
                 lote,
                 usuario,
                 -1,
-                BigDecimal.ONE,
-                BigDecimal.ONE,
+                Decimal.ONE,
+                Decimal.ONE,
                 UUID.randomUUID()));
   }
 
   @Test
   void recebimentoParcialIntegralEAuditoria() {
-    int pedido = compras.criar(fornecedor, produto, BigDecimal.TEN, new BigDecimal("2.50"));
+    int pedido = compras.criar(fornecedor, produto, Decimal.TEN, Decimal.valueOf("2.50"));
     compras.transicionar(pedido, "confirmar");
     int item =
         jdbc.queryForObject("SELECT id FROM itempedido WHERE id_pedido=?", Integer.class, pedido);
     UUID primeira = UUID.randomUUID();
-    compras.receber(pedido, item, lote, setor, new BigDecimal("4"), primeira);
+    compras.receber(pedido, item, lote, setor, Decimal.valueOf("4"), primeira);
     assertEquals("PARCIAL", compras.detalhe(pedido).get("status"));
-    compras.receber(pedido, item, lote, setor, new BigDecimal("4"), primeira);
-    assertEquals(0, saldo().compareTo(new BigDecimal("4")));
-    compras.receber(pedido, item, lote, setor, new BigDecimal("6"), UUID.randomUUID());
+    compras.receber(pedido, item, lote, setor, Decimal.valueOf("4"), primeira);
+    assertEquals(0, saldo().compareTo(Decimal.valueOf("4")));
+    compras.receber(pedido, item, lote, setor, Decimal.valueOf("6"), UUID.randomUUID());
     assertEquals("RECEBIDO", compras.detalhe(pedido).get("status"));
-    assertEquals(0, saldo().compareTo(BigDecimal.TEN));
+    assertEquals(0, saldo().compareTo(Decimal.TEN));
     assertEquals(4, compras.auditoria(pedido).size());
     assertThrows(RegraNegocioException.class, () -> compras.transicionar(pedido, "cancelar"));
   }
@@ -273,9 +273,7 @@ class FluxosIntegrationTest {
     jdbc.update("UPDATE usuario SET ativo=false WHERE id=?", usuario);
     assertThrows(
         org.springframework.security.access.AccessDeniedException.class,
-        () ->
-            estoque.movimentar(
-                "E", lote, setor, BigDecimal.ONE, BigDecimal.ONE, UUID.randomUUID()));
+        () -> estoque.movimentar("E", lote, setor, Decimal.ONE, Decimal.ONE, UUID.randomUUID()));
   }
 
   @Test
@@ -307,7 +305,7 @@ class FluxosIntegrationTest {
   @org.springframework.transaction.annotation.Transactional(
       propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
   void retiradasConcorrentesNaoGeramSaldoNegativo() throws Exception {
-    estoque.movimentar("E", lote, setor, BigDecimal.TEN, BigDecimal.ONE, UUID.randomUUID());
+    estoque.movimentar("E", lote, setor, Decimal.TEN, Decimal.ONE, UUID.randomUUID());
     var executor = java.util.concurrent.Executors.newFixedThreadPool(2);
     var largada = new java.util.concurrent.CountDownLatch(1);
     java.util.concurrent.Callable<Boolean> retirar =
@@ -315,7 +313,7 @@ class FluxosIntegrationTest {
           autenticar();
           try {
             largada.await();
-            estoque.movimentar("S", lote, setor, new BigDecimal("7"), null, UUID.randomUUID());
+            estoque.movimentar("S", lote, setor, Decimal.valueOf("7"), null, UUID.randomUUID());
             return true;
           } catch (RegraNegocioException | org.springframework.dao.DataAccessException ex) {
             return false;
@@ -331,7 +329,7 @@ class FluxosIntegrationTest {
           (a.get(20, java.util.concurrent.TimeUnit.SECONDS) ? 1 : 0)
               + (b.get(20, java.util.concurrent.TimeUnit.SECONDS) ? 1 : 0);
       assertEquals(1, sucessos);
-      assertEquals(0, saldo().compareTo(new BigDecimal("3")));
+      assertEquals(0, saldo().compareTo(Decimal.valueOf("3")));
       assertEquals(
           2L,
           jdbc.queryForObject(
@@ -344,10 +342,10 @@ class FluxosIntegrationTest {
   @Test
   void reenvioComDadosDiferentesERecusado() {
     var chave = UUID.randomUUID();
-    estoque.movimentar("E", lote, setor, BigDecimal.ONE, BigDecimal.ONE, chave);
+    estoque.movimentar("E", lote, setor, Decimal.ONE, Decimal.ONE, chave);
     assertThrows(
         org.springframework.dao.DataAccessException.class,
-        () -> estoque.movimentar("E", lote, setor, BigDecimal.TEN, BigDecimal.ONE, chave));
+        () -> estoque.movimentar("E", lote, setor, Decimal.TEN, Decimal.ONE, chave));
   }
 
   @Test
@@ -383,25 +381,27 @@ class FluxosIntegrationTest {
   @Test
   void viewsDeRelatorioComJuncoesConferemComOsRelatorios() {
     String abaixoDoMinimo =
-        "SELECT count(*) FROM vw_relatorio_estoque_minimo WHERE id_produto=? AND quantidade_faltante=1";
+        "SELECT count(*) FROM vw_relatorio_estoque_minimo WHERE id_produto=? AND"
+            + " quantidade_faltante=1";
     assertEquals(1, jdbc.queryForObject(abaixoDoMinimo, Integer.class, produto));
-    estoque.movimentar("E", lote, setor, BigDecimal.TEN, new BigDecimal("2.50"), UUID.randomUUID());
-    estoque.movimentar("S", lote, setor, new BigDecimal("3"), null, UUID.randomUUID());
+    estoque.movimentar("E", lote, setor, Decimal.TEN, Decimal.valueOf("2.50"), UUID.randomUUID());
+    estoque.movimentar("S", lote, setor, Decimal.valueOf("3"), null, UUID.randomUUID());
     assertEquals(0, jdbc.queryForObject(abaixoDoMinimo, Integer.class, produto));
     var saida =
         jdbc.queryForMap(
-            "SELECT produto,setor,quantidade,valor_total FROM vw_relatorio_saidas WHERE id_produto=?",
+            "SELECT produto,setor,quantidade,valor_total FROM vw_relatorio_saidas WHERE"
+                + " id_produto=?",
             produto);
     assertEquals("Teste", saida.get("produto"));
-    assertEquals(0, new BigDecimal("3").compareTo((BigDecimal) saida.get("quantidade")));
-    assertEquals(0, new BigDecimal("7.50").compareTo((BigDecimal) saida.get("valor_total")));
+    assertEquals(0, Decimal.valueOf("3").compareTo(Decimal.de(saida.get("quantidade"))));
+    assertEquals(0, Decimal.valueOf("7.50").compareTo(Decimal.de(saida.get("valor_total"))));
     var consumo =
         jdbc.queryForMap(
             "SELECT c.movimentos,c.quantidade,c.valor_total FROM vw_relatorio_consumo_categoria c"
                 + " JOIN produto p ON p.id_categoria=c.id_categoria WHERE p.id=?",
             produto);
     assertEquals(1L, ((Number) consumo.get("movimentos")).longValue());
-    assertEquals(0, new BigDecimal("7.50").compareTo((BigDecimal) consumo.get("valor_total")));
+    assertEquals(0, Decimal.valueOf("7.50").compareTo(Decimal.de(consumo.get("valor_total"))));
     assertEquals(
         1,
         jdbc.queryForObject(
@@ -414,18 +414,19 @@ class FluxosIntegrationTest {
 
   @Test
   void viewsPreservamTotaisEFiltrosDeSaidaEConsumo() {
-    estoque.movimentar("E", lote, setor, BigDecimal.TEN, new BigDecimal("2.50"), UUID.randomUUID());
-    estoque.movimentar("S", lote, setor, new BigDecimal("3"), null, UUID.randomUUID());
+    estoque.movimentar("E", lote, setor, Decimal.TEN, Decimal.valueOf("2.50"), UUID.randomUUID());
+    estoque.movimentar("S", lote, setor, Decimal.valueOf("3"), null, UUID.randomUUID());
     var filtro = new br.edu.unoesc.pince.relatorio.FiltroRelatorio(null, null, produto, setor);
     var saidas = relatorios.gerar("saidas", filtro, 1);
     assertEquals(1L, saidas.totalRegistros());
     assertEquals(
-        0, new BigDecimal("7.50").compareTo(decimalBr(saidas.registros().getFirst().get(7))));
+        0, Decimal.valueOf("7.50").compareTo(decimalBr(saidas.registros().getFirst().get(7))));
     var consumo = relatorios.gerar("consumo", filtro, 1);
     assertEquals(1L, consumo.totalRegistros());
-    assertEquals(0, new BigDecimal("3").compareTo(decimalBr(consumo.registros().getFirst().get(5))));
     assertEquals(
-        0, new BigDecimal("7.50").compareTo(decimalBr(consumo.registros().getFirst().get(4))));
+        0, Decimal.valueOf("3").compareTo(decimalBr(consumo.registros().getFirst().get(5))));
+    assertEquals(
+        0, Decimal.valueOf("7.50").compareTo(decimalBr(consumo.registros().getFirst().get(4))));
 
     var foraDoPeriodo =
         new br.edu.unoesc.pince.relatorio.FiltroRelatorio(
@@ -467,7 +468,7 @@ class FluxosIntegrationTest {
                     if (rs.getString(i) == null) {
                       linha.add("");
                     } else if (tipo == java.sql.Types.NUMERIC || tipo == java.sql.Types.DECIMAL) {
-                      linha.add(formatarBr(rs.getBigDecimal(i)));
+                      linha.add(formatarBr(Decimal.de(rs.getString(i))));
                     } else {
                       linha.add(rs.getString(i));
                     }

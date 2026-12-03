@@ -1,8 +1,9 @@
 package br.edu.unoesc.pince.cadastro;
 
 import br.edu.unoesc.pince.dominio.*;
+import br.edu.unoesc.pince.dominio.Decimal;
+import br.edu.unoesc.pince.persistencia.DecimalJdbc;
 import br.edu.unoesc.pince.seguranca.Acesso;
-import java.math.BigDecimal;
 import java.util.*;
 import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -10,8 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Gerencia o vínculo entre produtos e fornecedores, incluindo o preço de aquisição e o código
- * de referência usado pelo fornecedor.
+ * Gerencia o vínculo entre produtos e fornecedores, incluindo o preço de aquisição e o código de
+ * referência usado pelo fornecedor.
  *
  * <p>Todas as operações exigem o perfil de operador (ou superior).
  */
@@ -65,11 +66,11 @@ public class VinculoService {
    * @param fornecedor identificador do fornecedor
    * @param preco preço unitário de aquisição, não negativo e com até duas casas decimais
    * @param referencia código do produto no catálogo do fornecedor (até 50 caracteres)
-   * @throws br.edu.unoesc.pince.dominio.RegraNegocioException se algum dado for inválido ou se
-   *     o produto ou o fornecedor não existir
+   * @throws br.edu.unoesc.pince.dominio.RegraNegocioException se algum dado for inválido ou se o
+   *     produto ou o fornecedor não existir
    */
   @Transactional
-  public void salvar(int produto, int fornecedor, BigDecimal preco, String referencia) {
+  public void salvar(int produto, int fornecedor, Decimal preco, String referencia) {
     acesso.exigir("OPERADOR");
     Validacao.identificador(produto, "Produto");
     Validacao.identificador(fornecedor, "Fornecedor");
@@ -88,7 +89,7 @@ public class VinculoService {
             + " preco_unitario_aquisicao=excluded.preco_unitario_aquisicao,codigo_referencia_fornecedor=excluded.codigo_referencia_fornecedor",
         produto,
         fornecedor,
-        preco,
+        DecimalJdbc.parametro(preco),
         referencia);
   }
 }

@@ -1,10 +1,8 @@
 package br.edu.unoesc.pince.dominio;
 
-import java.math.BigDecimal;
-
 /** Encapsula o saldo: não existe setter que permita contornar entrada e saída. */
 public final class SaldoEstoque {
-  private BigDecimal quantidade;
+  private Decimal quantidade;
 
   /**
    * Reconstrói um saldo existente, inclusive quando está zerado.
@@ -12,14 +10,14 @@ public final class SaldoEstoque {
    * @param quantidade saldo não negativo, compatível com numeric(14,3)
    * @throws RegraNegocioException se o saldo for nulo, negativo ou exceder a precisão
    */
-  public SaldoEstoque(BigDecimal quantidade) {
+  public SaldoEstoque(Decimal quantidade) {
     this.quantidade = Validacao.quantidade(quantidade, true);
   }
 
   /**
    * @return quantidade disponível, sem permitir alteração direta do estado
    */
-  public BigDecimal getQuantidade() {
+  public Decimal getQuantidade() {
     return quantidade;
   }
 
@@ -29,7 +27,7 @@ public final class SaldoEstoque {
    * @param entrada quantidade positiva, com até três casas decimais
    * @throws RegraNegocioException se a entrada ou o saldo resultante exceder os limites
    */
-  public void adicionar(BigDecimal entrada) {
+  public void adicionar(Decimal entrada) {
     Validacao.quantidade(entrada, false);
     quantidade = Validacao.quantidade(quantidade.add(entrada), true);
   }
@@ -40,7 +38,7 @@ public final class SaldoEstoque {
    * @param saida quantidade positiva, com até três casas decimais
    * @throws RegraNegocioException se a quantidade for inválida ou superar o disponível
    */
-  public void retirar(BigDecimal saida) {
+  public void retirar(Decimal saida) {
     Validacao.quantidade(saida, false);
     if (saida.compareTo(quantidade) > 0)
       throw new RegraNegocioException("Saldo insuficiente para a retirada.");
@@ -54,7 +52,7 @@ public final class SaldoEstoque {
    * @return verdadeiro quando o saldo é estritamente menor que o mínimo
    * @throws RegraNegocioException se o mínimo for inválido
    */
-  public boolean abaixoDoMinimo(BigDecimal minimo) {
+  public boolean abaixoDoMinimo(Decimal minimo) {
     return quantidade.compareTo(Validacao.quantidade(minimo, true)) < 0;
   }
 }

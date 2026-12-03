@@ -2,6 +2,7 @@ package br.edu.unoesc.pince.cadastro;
 
 import br.edu.unoesc.pince.Pagina;
 import br.edu.unoesc.pince.dominio.RegraNegocioException;
+import br.edu.unoesc.pince.persistencia.DecimalJdbc;
 import java.util.*;
 import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -68,14 +69,15 @@ public class CadastroRepository {
   /**
    * Insere (quando {@code id} é nulo) ou atualiza um registro.
    *
-   * <p>Saldos de produtos e lotes novos começam em zero; só as procedures de movimentação os alteram.
+   * <p>Saldos de produtos e lotes novos começam em zero; só as procedures de movimentação os
+   * alteram.
    *
    * @param tipo cadastro alterado
    * @param id chave do registro, ou {@code null} para inclusão
    * @param valores colunas e valores já validados
    */
   public void salvar(TipoCadastro tipo, Object id, LinkedHashMap<String, Object> valores) {
-    var args = new ArrayList<>(valores.values());
+    var args = new ArrayList<>(valores.values().stream().map(DecimalJdbc::parametro).toList());
     if (id == null) {
       if (tipo == TipoCadastro.PRODUTO) {
         valores.put("estoque_atual", 0);

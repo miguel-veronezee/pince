@@ -1,6 +1,7 @@
 package br.edu.unoesc.pince.relatorio;
 
 import br.edu.unoesc.pince.Pagina;
+import br.edu.unoesc.pince.dominio.Decimal;
 import br.edu.unoesc.pince.dominio.RegraNegocioException;
 import br.edu.unoesc.pince.seguranca.Acesso;
 import java.nio.charset.StandardCharsets;
@@ -74,10 +75,10 @@ public class RelatorioService {
       java.text.DecimalFormatSymbols.getInstance(Locale.of("pt", "BR"));
 
   /** Números decimais saem no padrão brasileiro, na tela e no CSV (Excel em português). */
-  static String formatar(java.math.BigDecimal valor, int escala) {
+  static String formatar(Decimal valor, int escala) {
     var formato = new java.text.DecimalFormat(escala == 2 ? "#,##0.00" : "#,##0.###", BR);
     formato.setRoundingMode(java.math.RoundingMode.HALF_UP);
-    return formato.format(valor);
+    return valor.formatar(formato);
   }
 
   private List<List<String>> executar(
@@ -93,7 +94,7 @@ public class RelatorioService {
           for (int i = 1; i <= relatorio.getColunas().size(); i++) {
             int tipo = meta.getColumnType(i);
             if (tipo == java.sql.Types.NUMERIC || tipo == java.sql.Types.DECIMAL) {
-              var numero = rs.getBigDecimal(i);
+              var numero = Decimal.de(rs.getString(i));
               linha.add(numero == null ? "" : formatar(numero, numero.scale()));
             } else {
               String valor = rs.getString(i);

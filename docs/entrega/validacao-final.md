@@ -11,7 +11,7 @@ Base: commit 6875b18 e alterações locais (JavaDoc, README e um teste). Ambient
 | JavaDoc | `javadoc -Xdoclint:all -protected` sem avisos de comentário ausente; restam avisos de estilo (construtores padrão implícitos e comentários só com `@return`) |
 | Empacotamento | Não verificado: o JAR em target/ estava aberto por instâncias da aplicação em execução, e o `repackage` não conseguiu renomeá-lo |
 
-O erro do teste decorria do commit 43bcd54 (01/12/2026), que passou a formatar os números dos relatórios no padrão brasileiro (`7,50`) na tela e no CSV. O teste ainda lia o valor com `new BigDecimal("7,50")`, que falha, e comparava as linhas do relatório com valores no formato do banco (`7.50`). A correção foi apenas no teste: ele converte o formato brasileiro e aplica a mesma formatação às linhas esperadas. O comportamento da aplicação não foi alterado. Uma execução anterior, feita antes de a base de teste existir na instância temporária, falhou em massa (41 erros); foi erro de preparação do ambiente, não do código.
+O erro do teste decorria do commit 43bcd54 (01/12/2026), que passou a formatar os números dos relatórios no padrão brasileiro (`7,50`) na tela e no CSV. O teste ainda tentava ler o valor brasileiro diretamente como decimal e comparava as linhas do relatório com valores no formato do banco (`7.50`). A correção foi apenas no teste: ele converte o formato brasileiro e aplica a mesma formatação às linhas esperadas. O comportamento da aplicação não foi alterado. Uma execução anterior, feita antes de a base de teste existir na instância temporária, falhou em massa (41 erros); foi erro de preparação do ambiente, não do código.
 
 ## Revisão de 01/12/2026
 

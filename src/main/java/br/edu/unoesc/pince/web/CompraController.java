@@ -1,8 +1,8 @@
 package br.edu.unoesc.pince.web;
 
 import br.edu.unoesc.pince.compra.CompraService;
+import br.edu.unoesc.pince.dominio.Decimal;
 import br.edu.unoesc.pince.estoque.EstoqueService;
-import java.math.BigDecimal;
 import java.util.UUID;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -68,8 +68,8 @@ public class CompraController {
   public String criar(
       @RequestParam int fornecedor,
       @RequestParam int produto,
-      @RequestParam BigDecimal quantidade,
-      @RequestParam BigDecimal preco,
+      @RequestParam Decimal quantidade,
+      @RequestParam Decimal preco,
       RedirectAttributes flash) {
     int id = compras.criar(fornecedor, produto, quantidade, preco);
     flash.addFlashAttribute(
@@ -90,8 +90,8 @@ public class CompraController {
     model.addAttribute("pedido", pedido);
     var itens = compras.itens(id);
     for (var i : itens) {
-      var quantidade = (BigDecimal) i.get("quantidade");
-      var pendente = quantidade.subtract((BigDecimal) i.get("quantidade_recebida"));
+      var quantidade = Decimal.de(i.get("quantidade"));
+      var pendente = quantidade.subtract(Decimal.de(i.get("quantidade_recebida")));
       i.put("quantidadeCampo", fmt.campo(quantidade));
       i.put("precoCampo", fmt.campo(i.get("preco_unitario")));
       i.put("pendente", pendente.signum() > 0);
@@ -101,9 +101,7 @@ public class CompraController {
     model.addAttribute("itens", itens);
     model.addAttribute(
         "total",
-        itens.stream()
-            .map(i -> (BigDecimal) i.get("subtotal"))
-            .reduce(BigDecimal.ZERO, BigDecimal::add));
+        itens.stream().map(i -> Decimal.de(i.get("subtotal"))).reduce(Decimal.ZERO, Decimal::add));
     model.addAttribute("auditoria", compras.auditoria(id));
     var produtos = compras.produtosDoFornecedor((Integer) pedido.get("id_fornecedor"));
     produtos.forEach(p -> p.put("precoCampo", fmt.campo(p.get("preco"))));
@@ -130,8 +128,8 @@ public class CompraController {
       @PathVariable int id,
       @RequestParam(required = false) Integer item,
       @RequestParam int produto,
-      @RequestParam BigDecimal quantidade,
-      @RequestParam BigDecimal preco,
+      @RequestParam Decimal quantidade,
+      @RequestParam Decimal preco,
       RedirectAttributes flash) {
     compras.salvarItem(id, item, produto, quantidade, preco);
     flash.addFlashAttribute("mensagem", item == null ? "Item adicionado." : "Item atualizado.");
@@ -147,8 +145,7 @@ public class CompraController {
    * @return redirecionamento para o detalhe do pedido
    */
   @PostMapping("/{id}/itens/excluir")
-  public String excluir(
-      @PathVariable int id, @RequestParam int item, RedirectAttributes flash) {
+  public String excluir(@PathVariable int id, @RequestParam int item, RedirectAttributes flash) {
     compras.excluirItem(id, item);
     flash.addFlashAttribute("mensagem", "Item removido do pedido.");
     return "redirect:/pedidos/" + id;
@@ -163,8 +160,7 @@ public class CompraController {
    * @return redirecionamento para o detalhe do pedido
    */
   @PostMapping("/{id}/status")
-  public String status(
-      @PathVariable int id, @RequestParam String acao, RedirectAttributes flash) {
+  public String status(@PathVariable int id, @RequestParam String acao, RedirectAttributes flash) {
     compras.transicionar(id, acao);
     flash.addFlashAttribute(
         "mensagem",
@@ -192,7 +188,7 @@ public class CompraController {
       @RequestParam int item,
       @RequestParam int lote,
       @RequestParam int setor,
-      @RequestParam BigDecimal quantidade,
+      @RequestParam Decimal quantidade,
       @RequestParam UUID chave,
       RedirectAttributes flash) {
     compras.receber(id, item, lote, setor, quantidade, chave);

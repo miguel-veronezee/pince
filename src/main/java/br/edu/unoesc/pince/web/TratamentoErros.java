@@ -1,11 +1,11 @@
 package br.edu.unoesc.pince.web;
 
+import br.edu.unoesc.pince.dominio.Decimal;
 import br.edu.unoesc.pince.dominio.RegraNegocioException;
 import br.edu.unoesc.pince.dominio.Validacao;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.beans.PropertyEditorSupport;
-import java.math.BigDecimal;
 import java.net.URI;
 import java.sql.SQLException;
 import java.util.Map;
@@ -21,8 +21,8 @@ import org.springframework.web.servlet.support.RequestContextUtils;
 
 /**
  * Converte falhas em mensagens legíveis. Em envios de formulário feitos pela própria aplicação, o
- * usuário volta à página de origem com a mensagem e os campos preenchidos; nas demais requisições
- * é exibida a página de erro.
+ * usuário volta à página de origem com a mensagem e os campos preenchidos; nas demais requisições é
+ * exibida a página de erro.
  */
 @ControllerAdvice
 public class TratamentoErros {
@@ -52,7 +52,7 @@ public class TratamentoErros {
   @InitBinder
   public void numeros(WebDataBinder binder) {
     binder.registerCustomEditor(
-        BigDecimal.class,
+        Decimal.class,
         new PropertyEditorSupport() {
           @Override
           public void setAsText(String texto) {
@@ -71,7 +71,8 @@ public class TratamentoErros {
    * @return template ou redirecionamento com a mensagem
    */
   @ExceptionHandler({RegraNegocioException.class, IllegalArgumentException.class})
-  public String regra(RuntimeException ex, HttpServletRequest req, HttpServletResponse res, Model model) {
+  public String regra(
+      RuntimeException ex, HttpServletRequest req, HttpServletResponse res, Model model) {
     return responder(ex.getMessage(), HttpStatus.BAD_REQUEST, req, res, model);
   }
 
@@ -85,7 +86,8 @@ public class TratamentoErros {
    * @return template ou redirecionamento com a mensagem
    */
   @ExceptionHandler(DataAccessException.class)
-  public String banco(DataAccessException ex, HttpServletRequest req, HttpServletResponse res, Model model) {
+  public String banco(
+      DataAccessException ex, HttpServletRequest req, HttpServletResponse res, Model model) {
     return responder(mensagemBanco(ex), HttpStatus.CONFLICT, req, res, model);
   }
 
@@ -100,7 +102,10 @@ public class TratamentoErros {
    */
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)
   public String formato(
-      MethodArgumentTypeMismatchException ex, HttpServletRequest req, HttpServletResponse res, Model model) {
+      MethodArgumentTypeMismatchException ex,
+      HttpServletRequest req,
+      HttpServletResponse res,
+      Model model) {
     String mensagem =
         ex.getMostSpecificCause() instanceof RegraNegocioException regra
             ? regra.getMessage()
@@ -176,7 +181,11 @@ public class TratamentoErros {
   }
 
   private String responder(
-      String mensagem, HttpStatus status, HttpServletRequest req, HttpServletResponse res, Model model) {
+      String mensagem,
+      HttpStatus status,
+      HttpServletRequest req,
+      HttpServletResponse res,
+      Model model) {
     String origem = origem(req);
     if (origem != null) {
       var flash = RequestContextUtils.getOutputFlashMap(req);

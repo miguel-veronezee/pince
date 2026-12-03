@@ -2,6 +2,7 @@ package br.edu.unoesc.pince.consulta;
 
 import br.edu.unoesc.pince.Pagina;
 import br.edu.unoesc.pince.consulta.ResultadosConsulta.*;
+import br.edu.unoesc.pince.dominio.Decimal;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -16,9 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Leitura paginada das consultas da tela inicial.
  *
- * <p>As consultas executam em transação somente leitura com isolamento {@code REPEATABLE_READ},
- * de modo que a contagem total e a página lida enxerguem os mesmos dados. Os valores informados
- * pelo usuário são sempre enviados como parâmetros JDBC.
+ * <p>As consultas executam em transação somente leitura com isolamento {@code REPEATABLE_READ}, de
+ * modo que a contagem total e a página lida enxerguem os mesmos dados. Os valores informados pelo
+ * usuário são sempre enviados como parâmetros JDBC.
  */
 @Repository
 @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -70,8 +71,8 @@ public class ConsultaRepository {
                 rs.getInt("id"),
                 rs.getString("nome"),
                 rs.getString("categoria"),
-                rs.getBigDecimal("estoque_atual"),
-                rs.getBigDecimal("estoque_minimo"),
+                Decimal.de(rs.getString("estoque_atual")),
+                Decimal.de(rs.getString("estoque_minimo")),
                 rs.getString("sigla")));
   }
 
@@ -140,8 +141,8 @@ public class ConsultaRepository {
                 rs.getTimestamp("data_movimentacao").toLocalDateTime(),
                 rs.getString("produto"),
                 rs.getString("tipo"),
-                rs.getBigDecimal("quantidade"),
-                rs.getBigDecimal("valor_unitario_movimentado"),
+                Decimal.de(rs.getString("quantidade")),
+                Decimal.de(rs.getString("valor_unitario_movimentado")),
                 rs.getString("setor")));
   }
 
@@ -188,7 +189,10 @@ public class ConsultaRepository {
     return new Pagina<>(registros, atual, tamanho, total);
   }
 
-  /** Prepara o termo para {@code ILIKE}, escapando {@code %}, {@code _} e o próprio caractere de escape. */
+  /**
+   * Prepara o termo para {@code ILIKE}, escapando {@code %}, {@code _} e o próprio caractere de
+   * escape.
+   */
   private String termo(String texto) {
     return "%" + texto.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
   }

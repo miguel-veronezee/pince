@@ -1,6 +1,5 @@
 package br.edu.unoesc.pince.dominio;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /** Validações executadas no servidor, independentemente do conteúdo enviado pelo HTML. */
@@ -58,7 +57,7 @@ public final class Validacao {
    * @return o próprio valor, após validação
    * @throws RegraNegocioException se o valor violar sinal, precisão ou escala
    */
-  public static BigDecimal quantidade(BigDecimal valor, boolean permiteZero) {
+  public static Decimal quantidade(Decimal valor, boolean permiteZero) {
     return decimal(valor, "Quantidade", 14, 3, permiteZero);
   }
 
@@ -69,7 +68,7 @@ public final class Validacao {
    * @return o valor original, sem arredondamento
    * @throws RegraNegocioException se for nulo ou incompatível com os limites
    */
-  public static BigDecimal dinheiro(BigDecimal valor) {
+  public static Decimal dinheiro(Decimal valor) {
     return decimal(valor, "Valor", 10, 2, true);
   }
 
@@ -85,14 +84,14 @@ public final class Validacao {
    * @return o valor original
    * @throws RegraNegocioException se for nulo, negativo ou exceder os limites
    */
-  public static BigDecimal decimal(
-      BigDecimal valor, String campo, int precisao, int escala, boolean permiteZero) {
+  public static Decimal decimal(
+      Decimal valor, String campo, int precisao, int escala, boolean permiteZero) {
     if (valor == null || valor.signum() < 0 || (!permiteZero && valor.signum() == 0)) {
       throw new RegraNegocioException(
           campo + (permiteZero ? " não pode ter valor negativo." : " deve ser maior que zero."));
     }
     if (valor.stripTrailingZeros().scale() > escala
-        || valor.compareTo(BigDecimal.TEN.pow(precisao - escala)) >= 0) {
+        || valor.compareTo(Decimal.TEN.pow(precisao - escala)) >= 0) {
       throw new RegraNegocioException(
           campo + " excede o tamanho ou as " + escala + " casas decimais permitidas.");
     }
@@ -108,12 +107,12 @@ public final class Validacao {
    * @return número convertido ou null quando vazio
    * @throws RegraNegocioException se o texto não representar um número
    */
-  public static BigDecimal numero(String texto, String campo) {
+  public static Decimal numero(String texto, String campo) {
     if (texto == null || texto.isBlank()) return null;
     String limpo = texto.replace("R$", "").replaceAll("\\s", "");
     if (limpo.contains(",")) limpo = limpo.replace(".", "").replace(',', '.');
     try {
-      return new BigDecimal(limpo);
+      return Decimal.valueOf(limpo);
     } catch (NumberFormatException ex) {
       throw new RegraNegocioException(
           campo + " possui formato inválido. Use números como 10 ou 10,5.");

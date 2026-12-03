@@ -5,7 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import java.math.BigDecimal;
+import br.edu.unoesc.pince.dominio.Decimal;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
@@ -154,10 +154,11 @@ class DemonstracaoIntegrationTest {
         .andExpect(redirectedUrl("/historico?lote=" + lote));
     assertEquals(
         0,
-        new BigDecimal("5")
+        Decimal.valueOf("5")
             .compareTo(
-                jdbc.queryForObject(
-                    "SELECT estoque_atual FROM produto WHERE id=?", BigDecimal.class, produto)));
+                Decimal.de(
+                    jdbc.queryForObject(
+                        "SELECT estoque_atual FROM produto WHERE id=?", String.class, produto))));
     assertEquals(
         "demonstracao.local",
         jdbc.queryForObject(

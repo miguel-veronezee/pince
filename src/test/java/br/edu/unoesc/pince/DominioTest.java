@@ -4,27 +4,39 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import br.edu.unoesc.pince.cadastro.CadastroService;
 import br.edu.unoesc.pince.dominio.*;
+import br.edu.unoesc.pince.dominio.Decimal;
 import br.edu.unoesc.pince.relatorio.*;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class DominioTest {
   @Test
+  void decimalPreservaPrecisaoEArredondaApenasNaApresentacao() {
+    var valor = Decimal.valueOf("99999999999.995").add(Decimal.valueOf("0.010"));
+    assertEquals("100000000000.005", valor.toString());
+    var formato =
+        new java.text.DecimalFormat(
+            "#,##0.00",
+            java.text.DecimalFormatSymbols.getInstance(java.util.Locale.of("pt", "BR")));
+    assertEquals("100.000.000.000,01", valor.formatar(formato));
+    assertEquals("5.2500", Decimal.valueOf("2.50").multiply(Decimal.valueOf("2.10")).toString());
+  }
+
+  @Test
   void pedidoSemRecebimentoContinuaPendente() {
     var pedido =
         new PedidoCompra(
             PedidoCompra.Status.PENDENTE,
-            List.of(new PedidoCompra.Item(1, BigDecimal.TEN, BigDecimal.ONE, BigDecimal.ZERO)));
+            List.of(new PedidoCompra.Item(1, Decimal.TEN, Decimal.ONE, Decimal.ZERO)));
     pedido.atualizarRecebimento();
     assertEquals(PedidoCompra.Status.PENDENTE, pedido.getStatus());
   }
 
   @Test
   void recebimentoConsideraTodosOsItens() {
-    var completo = new PedidoCompra.Item(1, BigDecimal.TEN, BigDecimal.ONE, BigDecimal.TEN);
-    var pendente = new PedidoCompra.Item(2, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ZERO);
+    var completo = new PedidoCompra.Item(1, Decimal.TEN, Decimal.ONE, Decimal.TEN);
+    var pendente = new PedidoCompra.Item(2, Decimal.ONE, Decimal.ONE, Decimal.ZERO);
     var parcial = new PedidoCompra(PedidoCompra.Status.PENDENTE, List.of(completo, pendente));
     parcial.atualizarRecebimento();
     assertEquals(PedidoCompra.Status.PARCIAL, parcial.getStatus());
@@ -35,26 +47,26 @@ class DominioTest {
 
   @Test
   void saldoEncapsuladoNaoAceitaRetiradaInvalida() {
-    var saldo = new SaldoEstoque(new BigDecimal("1.500"));
-    saldo.retirar(new BigDecimal("0.250"));
-    assertEquals(0, saldo.getQuantidade().compareTo(new BigDecimal("1.250")));
-    assertThrows(RegraNegocioException.class, () -> saldo.retirar(new BigDecimal("2")));
-    assertEquals(0, saldo.getQuantidade().compareTo(new BigDecimal("1.250")));
+    var saldo = new SaldoEstoque(Decimal.valueOf("1.500"));
+    saldo.retirar(Decimal.valueOf("0.250"));
+    assertEquals(0, saldo.getQuantidade().compareTo(Decimal.valueOf("1.250")));
+    assertThrows(RegraNegocioException.class, () -> saldo.retirar(Decimal.valueOf("2")));
+    assertEquals(0, saldo.getQuantidade().compareTo(Decimal.valueOf("1.250")));
   }
 
   @Test
   void recusaEscalaSemArredondarSilenciosamente() {
     assertThrows(
-        RegraNegocioException.class, () -> Validacao.quantidade(new BigDecimal("0.0001"), false));
-    assertThrows(RegraNegocioException.class, () -> Validacao.dinheiro(new BigDecimal("1.001")));
-    assertThrows(RegraNegocioException.class, () -> Validacao.quantidade(BigDecimal.ZERO, false));
+        RegraNegocioException.class, () -> Validacao.quantidade(Decimal.valueOf("0.0001"), false));
+    assertThrows(RegraNegocioException.class, () -> Validacao.dinheiro(Decimal.valueOf("1.001")));
+    assertThrows(RegraNegocioException.class, () -> Validacao.quantidade(Decimal.ZERO, false));
   }
 
   @Test
   void cicloDeVidaPedido() {
-    var item = new PedidoCompra.Item(1, BigDecimal.TEN, new BigDecimal("2.50"), BigDecimal.ZERO);
+    var item = new PedidoCompra.Item(1, Decimal.TEN, Decimal.valueOf("2.50"), Decimal.ZERO);
     var pedido = new PedidoCompra(PedidoCompra.Status.ABERTO, List.of(item));
-    assertEquals(0, pedido.total().compareTo(new BigDecimal("25.00")));
+    assertEquals(0, pedido.total().compareTo(Decimal.valueOf("25.00")));
     pedido.confirmar();
     assertEquals(PedidoCompra.Status.PENDENTE, pedido.getStatus());
     pedido.cancelar();
@@ -66,7 +78,7 @@ class DominioTest {
     var pedido =
         new PedidoCompra(
             PedidoCompra.Status.PARCIAL,
-            List.of(new PedidoCompra.Item(1, BigDecimal.TEN, BigDecimal.ONE, BigDecimal.ONE)));
+            List.of(new PedidoCompra.Item(1, Decimal.TEN, Decimal.ONE, Decimal.ONE)));
     assertThrows(RegraNegocioException.class, pedido::cancelar);
   }
 

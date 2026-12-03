@@ -1,9 +1,9 @@
 package br.edu.unoesc.pince.web;
 
 import br.edu.unoesc.pince.cadastro.VinculoService;
+import br.edu.unoesc.pince.dominio.Decimal;
 import br.edu.unoesc.pince.estoque.EstoqueService;
 import br.edu.unoesc.pince.seguranca.Acesso;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -65,8 +65,8 @@ public class OperacaoController {
       @RequestParam String tipo,
       @RequestParam Integer lote,
       @RequestParam Integer setor,
-      @RequestParam BigDecimal quantidade,
-      @RequestParam(required = false) BigDecimal valor,
+      @RequestParam Decimal quantidade,
+      @RequestParam(required = false) Decimal valor,
       @RequestParam UUID chave,
       RedirectAttributes flash) {
     long id = estoque.movimentar(tipo, lote, setor, quantidade, valor, chave);
@@ -135,7 +135,7 @@ public class OperacaoController {
    */
   @PostMapping("/custos-iniciais")
   public String custo(
-      @RequestParam Integer lote, @RequestParam BigDecimal custo, RedirectAttributes flash) {
+      @RequestParam Integer lote, @RequestParam Decimal custo, RedirectAttributes flash) {
     estoque.definirCusto(lote, custo);
     flash.addFlashAttribute("mensagem", "Custo inicial registrado.");
     return "redirect:/custos-iniciais";
@@ -162,8 +162,8 @@ public class OperacaoController {
         linhas.stream()
             .filter(
                 v ->
-                    ((BigDecimal) v.get("estoque_atual"))
-                            .compareTo((BigDecimal) v.get("estoque_minimo"))
+                    (Decimal.de(v.get("estoque_atual")))
+                            .compareTo(Decimal.de(v.get("estoque_minimo")))
                         < 0)
             .map(v -> v.get("id_produto"))
             .distinct()
@@ -187,7 +187,7 @@ public class OperacaoController {
   public String vincular(
       @RequestParam int produto,
       @RequestParam int fornecedor,
-      @RequestParam BigDecimal preco,
+      @RequestParam Decimal preco,
       @RequestParam String referencia,
       RedirectAttributes flash) {
     vinculos.salvar(produto, fornecedor, preco, referencia);

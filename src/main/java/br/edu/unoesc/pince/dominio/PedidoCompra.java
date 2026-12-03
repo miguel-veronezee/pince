@@ -1,6 +1,5 @@
 package br.edu.unoesc.pince.dominio;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 /** Reúne os itens de uma compra e controla as transições permitidas para o pedido. */
@@ -27,7 +26,7 @@ public final class PedidoCompra {
    * @param preco preço unitário não negativo, com até duas casas decimais
    * @param recebida quantidade já recebida, entre zero e a quantidade pedida
    */
-  public record Item(int produto, BigDecimal quantidade, BigDecimal preco, BigDecimal recebida) {
+  public record Item(int produto, Decimal quantidade, Decimal preco, Decimal recebida) {
     /**
      * Valida quantidades e preço antes de compor o pedido.
      *
@@ -45,7 +44,7 @@ public final class PedidoCompra {
     /**
      * @return valor total pedido para este item, sem arredondamento adicional
      */
-    public BigDecimal subtotal() {
+    public Decimal subtotal() {
       return quantidade.multiply(preco);
     }
   }
@@ -74,8 +73,8 @@ public final class PedidoCompra {
   /**
    * @return soma dos subtotais pedidos, ou zero para uma lista vazia
    */
-  public BigDecimal total() {
-    return itens.stream().map(Item::subtotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+  public Decimal total() {
+    return itens.stream().map(Item::subtotal).reduce(Decimal.ZERO, Decimal::add);
   }
 
   /**

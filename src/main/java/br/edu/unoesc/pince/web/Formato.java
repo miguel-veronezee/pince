@@ -1,6 +1,6 @@
 package br.edu.unoesc.pince.web;
 
-import java.math.BigDecimal;
+import br.edu.unoesc.pince.dominio.Decimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -14,8 +14,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * Formatação brasileira usada pelos templates como {@code ${@fmt.quantidade(x)}}: vírgula
- * decimal, ponto de milhar e datas dd/MM/aaaa.
+ * Formatação brasileira usada pelos templates como {@code ${@fmt.quantidade(x)}}: vírgula decimal,
+ * ponto de milhar e datas dd/MM/aaaa.
  */
 @Component("fmt")
 public class Formato {
@@ -38,12 +38,12 @@ public class Formato {
     return formato;
   }
 
-  private static BigDecimal decimal(Object valor) {
+  private static Decimal decimal(Object valor) {
     if (valor == null) return null;
-    if (valor instanceof BigDecimal b) return b;
-    if (valor instanceof Number n) return new BigDecimal(n.toString());
+    if (valor instanceof Decimal b) return b;
+    if (valor instanceof Number n) return Decimal.valueOf(n.toString());
     try {
-      return new BigDecimal(valor.toString().trim());
+      return Decimal.valueOf(valor.toString().trim());
     } catch (NumberFormatException ex) {
       return null;
     }
@@ -57,7 +57,7 @@ public class Formato {
    */
   public String quantidade(Object valor) {
     var numero = decimal(valor);
-    return numero == null ? texto(valor) : padrao("#,##0.###").format(numero);
+    return numero == null ? texto(valor) : numero.formatar(padrao("#,##0.###"));
   }
 
   /**
@@ -68,7 +68,7 @@ public class Formato {
    */
   public String dinheiro(Object valor) {
     var numero = decimal(valor);
-    return numero == null ? texto(valor) : padrao("#,##0.00").format(numero);
+    return numero == null ? texto(valor) : numero.formatar(padrao("#,##0.00"));
   }
 
   /**
@@ -79,7 +79,7 @@ public class Formato {
    */
   public String campo(Object valor) {
     var numero = decimal(valor);
-    return numero == null ? "" : padrao("0.######").format(numero);
+    return numero == null ? "" : numero.formatar(padrao("0.######"));
   }
 
   /**

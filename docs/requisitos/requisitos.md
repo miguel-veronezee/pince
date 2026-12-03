@@ -168,7 +168,7 @@ Relatórios: gestor e administrador, páginas de 20 linhas. Rota: `/relatorios`.
 | RNF09 | Impedir lotes de produtos inexistentes | Chave estrangeira `lote.id_produto`. |
 | RNF12 | Manter o banco na Terceira Forma Normal | Modelo normalizado; redundâncias de saldo justificadas e mantidas pelas procedures. |
 | RNF25 | Evitar gravação parcial, perda de atualização e saldo negativo em concorrência | Bloqueio de linhas (`FOR UPDATE`), trava consultiva e `CHECK (quantidade >= 0)`. Testes de concorrência. |
-| RNF26 | Representar valores sem perda de precisão | `BigDecimal` em Java e `NUMERIC` no PostgreSQL. |
+| RNF26 | Representar valores sem perda de precisão | `Decimal` em Java e `NUMERIC` no PostgreSQL. |
 | RNF05 | Consultas e relatórios em tempo adequado | Índices e views criados na migração V5 e V6. A meta de resposta e o volume dependem do cliente e **não foram medidos**. |
 | RNF06 | Suportar acesso simultâneo | Controle transacional e idempotência; testado com operações concorrentes, sem teste de carga. |
 

@@ -64,7 +64,7 @@ Itens só são editáveis em ABERTO. Receber grava entrada de estoque, quantidad
 
 ![Classes](classes.svg)
 
-`Item` e `Status` são tipos internos de `PedidoCompra`; `ConsultaRelatorio` é interno de `Relatorio`; `UsuarioAtual` é interno de `Acesso`. O construtor de PedidoCompra aceita lista vazia, mas confirmar exige itens; CompraService cria o primeiro item junto do pedido. Quantidades e valores são BigDecimal. `Relatorio` é abstrata e as quatro especializações são usadas por `RelatorioService` pelo contrato comum `preparar(filtro)` (herança e polimorfismo). O modelo é um recorte: controllers aparecem só com suas dependências. Consulte as tabelas no [modelo relacional](../banco-de-dados/diagrama.md).
+`Item` e `Status` são tipos internos de `PedidoCompra`; `ConsultaRelatorio` é interno de `Relatorio`; `UsuarioAtual` é interno de `Acesso`. O construtor de PedidoCompra aceita lista vazia, mas confirmar exige itens; CompraService cria o primeiro item junto do pedido. Quantidades e valores são Decimal. `Relatorio` é abstrata e as quatro especializações são usadas por `RelatorioService` pelo contrato comum `preparar(filtro)` (herança e polimorfismo). O modelo é um recorte: controllers aparecem só com suas dependências. Consulte as tabelas no [modelo relacional](../banco-de-dados/diagrama.md).
 
 ## Como regenerar
 

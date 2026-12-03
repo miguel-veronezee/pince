@@ -2,8 +2,9 @@ package br.edu.unoesc.pince.estoque;
 
 import br.edu.unoesc.pince.Pagina;
 import br.edu.unoesc.pince.dominio.*;
+import br.edu.unoesc.pince.dominio.Decimal;
+import br.edu.unoesc.pince.persistencia.DecimalJdbc;
 import br.edu.unoesc.pince.seguranca.Acesso;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import javax.sql.DataSource;
@@ -142,12 +143,7 @@ public class EstoqueService {
    */
   @Transactional
   public long movimentar(
-      String tipo,
-      Integer lote,
-      Integer setor,
-      BigDecimal quantidade,
-      BigDecimal valor,
-      UUID chave) {
+      String tipo, Integer lote, Integer setor, Decimal quantidade, Decimal valor, UUID chave) {
     var usuario = acesso.exigir("OPERADOR");
     validar(lote, setor, quantidade, chave);
     if (!"E".equals(tipo) && !"S".equals(tipo)) throw new RegraNegocioException("Tipo inválido.");
@@ -164,7 +160,7 @@ public class EstoqueService {
       if (l.get("custo_medio") == null)
         throw new RegraNegocioException(
             "O administrador precisa informar o custo inicial deste lote.");
-      var saldo = new SaldoEstoque((BigDecimal) l.get("quantidade"));
+      var saldo = new SaldoEstoque(Decimal.de(l.get("quantidade")));
       if (tipo.equals("S")) {
         saldo.retirar(quantidade);
         if (l.get("data_de_vencimento") != null
@@ -180,16 +176,22 @@ public class EstoqueService {
           lote,
           usuario.id(),
           setor,
-          quantidade,
-          valor,
+          DecimalJdbc.parametro(quantidade),
+          DecimalJdbc.parametro(valor),
           chave);
     else
-      jdbc.update("CALL registrar_saida(?,?,?,?,?)", lote, usuario.id(), setor, quantidade, chave);
+      jdbc.update(
+          "CALL registrar_saida(?,?,?,?,?)",
+          lote,
+          usuario.id(),
+          setor,
+          DecimalJdbc.parametro(quantidade),
+          chave);
     return jdbc.queryForObject(
         "SELECT id FROM movimentacao WHERE chave_operacao=?", Long.class, chave);
   }
 
-  private void validar(Integer lote, Integer setor, BigDecimal quantidade, UUID chave) {
+  private void validar(Integer lote, Integer setor, Decimal quantidade, UUID chave) {
     Validacao.identificador(lote, "Lote");
     Validacao.identificador(setor, "Setor");
     Validacao.quantidade(quantidade, false);
@@ -207,7 +209,7 @@ public class EstoqueService {
    * @throws RegraNegocioException se o lote não existir, já tiver custo ou o valor for inválido
    */
   @Transactional
-  public void definirCusto(Integer lote, BigDecimal custo) {
+  public void definirCusto(Integer lote, Decimal custo) {
     var usuario = acesso.exigir("ADMINISTRADOR");
     Validacao.identificador(lote, "Lote");
     Validacao.dinheiro(custo);
@@ -215,12 +217,12 @@ public class EstoqueService {
     if (dados.isEmpty() || dados.getFirst().get("custo_medio") != null)
       throw new RegraNegocioException(
           "Somente lote sem custo inicial pode receber esta definição.");
-    jdbc.update("UPDATE lote SET custo_medio=? WHERE id=?", custo, lote);
+    jdbc.update("UPDATE lote SET custo_medio=? WHERE id=?", DecimalJdbc.parametro(custo), lote);
     jdbc.update(
         "INSERT INTO auditoria_custo_inicial(id_lote,id_usuario,custo) VALUES(?,?,?)",
         lote,
         usuario.id(),
-        custo);
+        DecimalJdbc.parametro(custo));
   }
 
   /**

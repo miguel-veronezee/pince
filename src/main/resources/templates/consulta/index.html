@@ -181,7 +181,7 @@
                       <td th:text="${m.descricaoTipo()}"></td>
                       <td class="number" th:text="${@fmt.quantidade(m.quantidade)}"></td>
                       <td
-                        th:text="${#numbers.formatDecimal(m.valorUnitario, 1, 'POINT', 2, 'COMMA')}"
+                        th:text="${@fmt.dinheiro(m.valorUnitario)}"
                       ></td>
                       <td th:text="${m.setor ?: '-'}"></td>
                     </tr>
