@@ -8,8 +8,6 @@ Controle de almoxarifado: produtos, lotes, entradas, saídas e compras, com o re
 
 Repositório: [miguel-veronezee/pince](https://github.com/miguel-veronezee/pince)
 
-
-
 ---
 
 ## 1. O problema
@@ -48,23 +46,11 @@ flowchart LR
     R -.define o que construir.-> B
 ```
 
-Se uma camada for contornada, a seguinte ainda barra a operação. A demonstração mostra isso funcionando ([65](#65-demonstração-o-banco-protege-sozinho)).
+Se uma camada for contornada, a seguinte ainda barra a operação. A demonstração mostra isso funcionando ([54](#54-demonstração-o-banco-protege-sozinho)).
 
 ---
 
-## 4. O PINCE em números
-
-| | |
-|---|---|
-| **24** tabelas em 3FN | **2** stored procedures |
-| **4** triggers | **9** views |
-| **6** migrações versionadas (Flyway) | **5** relatórios, com exportação CSV |
-| **3** perfis na aplicação · **2** grupos de privilégio no banco | **5** tipos de diagrama UML |
-| **53** testes automatizados (02/12/2026) | Java 21 · Spring Boot · PostgreSQL |
-
----
-
-## 5. Modelo de negócio: perfis
+## 4. Modelo de negócio: perfis
 
 | Perfil | O que faz |
 |---|---|
@@ -77,7 +63,7 @@ A permissão é checada nos **serviços Java**, não só escondida na tela.
 
 ---
 
-## 6. Modelo de negócio: fluxo operacional
+## 5. Modelo de negócio: fluxo operacional
 
 ```mermaid
 flowchart LR
@@ -94,7 +80,7 @@ flowchart LR
 
 ---
 
-## 7. Modelo de negócio: regras principais
+## 6. Modelo de negócio: regras e limites
 
 - Quantidades positivas, com até **3 casas decimais**. Valores monetários nunca são negativos.
 - Saída exige **saldo suficiente, custo conhecido e lote não vencido**.
@@ -103,17 +89,13 @@ flowchart LR
 - **Movimentações e auditorias não podem ser alteradas nem excluídas.**
 - O estoque mínimo sinaliza a reposição, mas **não** cria pedido sozinho.
 
----
-
-## 8. Modelo de negócio: limites do escopo
-
 **Fora do escopo:** venda, faturamento, devolução, transferência entre lotes e cancelamento do saldo pendente de um pedido parcialmente recebido.
 
 **Não medido:** redução de custos ou de desperdícios.
 
 ---
 
-## 9. Planejamento: método Kanban
+## 7. Planejamento: método Kanban
 
 Quadro físico único para as três disciplinas. Cada cartão tem requisito, responsável, critério de aceite, datas, revisor e evidência.
 
@@ -131,7 +113,7 @@ Detalhes: [planejamento-kanban.md](docs/planejamento/planejamento-kanban.md).
 
 ---
 
-## 10. Planejamento: versionamento e tempo de desenvolvimento
+## 8. Planejamento: versionamento e tempo de desenvolvimento
 
 Repositório: [miguel-veronezee/pince](https://github.com/miguel-veronezee/pince) · 27 commits, de 12/11 a 02/12/2026, em 8 dias com atividade.
 
@@ -144,7 +126,7 @@ Repositório: [miguel-veronezee/pince](https://github.com/miguel-veronezee/pince
 
 ---
 
-## 11. Requisitos funcionais
+## 9. Requisitos funcionais
 
 | Área | Funcionalidades | Requisitos |
 |---|---|---|
@@ -159,13 +141,13 @@ Cada RF tem regra e **critério de aceite**: [requisitos.md](docs/requisitos/req
 
 ---
 
-## 12. Requisitos não funcionais: e onde cada um é garantido
+## 10. Requisitos não funcionais: e onde cada um é garantido
 
 | ID | Requisito | Garantia |
 |---|---|---|
 | RNF04 | Integridade referencial | Chaves estrangeiras |
 | RNF07, RNF25 | Sem saldo negativo nem perda de atualização em concorrência | `FOR UPDATE` nas procedures |
-| RNF12 | Terceira Forma Normal | Slide [52](#52-banco-de-dados-normalização) |
+| RNF12 | Terceira Forma Normal | Slide [43](#43-banco-de-dados-normalização) |
 | RNF18 | Senhas somente como hash | BCrypt, custo 12 |
 | RNF19, RNF20 | Acesso negado sem autorização e consultas parametrizadas | `Acesso.exigir`, `JdbcTemplate` com `?` |
 | RNF21 | Auditoria preservada | Triggers de imutabilidade |
@@ -176,13 +158,7 @@ Desempenho (RNF05): **não medido**.
 
 ---
 
-## 13. Arquitetura
-
-<img src="docs/diagramas/png/componentes.png" alt="Arquitetura em componentes" width="760">
-
----
-
-## 14. UML: casos de uso
+## 11. UML: casos de uso
 
 <img src="docs/diagramas/png/casos-de-uso.png" alt="Diagrama de casos de uso" width="760">
 
@@ -190,7 +166,7 @@ Operador e gestor herdam os casos comuns de usuário, e o administrador reúne o
 
 ---
 
-## 15. UML: sequência: registrar saída
+## 12. UML: sequência: registrar saída
 
 <img src="docs/diagramas/png/sequencia-registrar-saida.png" alt="Sequência: registrar saída" width="760">
 
@@ -198,21 +174,7 @@ O Java valida para informar o erro e a procedure **revalida sob bloqueio**.
 
 ---
 
-## 16. UML: sequência: receber pedido
-
-<img src="docs/diagramas/png/sequencia-receber-pedido.png" alt="Sequência: receber pedido" width="760">
-
-Reenvio com a mesma chave não duplica a entrada nem altera o status.
-
----
-
-## 17. UML: sequência: relatório e CSV
-
-<img src="docs/diagramas/png/sequencia-relatorio.png" alt="Sequência: relatório" width="760">
-
----
-
-## 18. UML: atividades: registrar movimentação
+## 13. UML: atividades: registrar movimentação
 
 <img src="docs/diagramas/png/atividades-registrar-movimentacao.png" alt="Atividades: registrar movimentação" width="760">
 
@@ -220,13 +182,7 @@ Raias: Operador, Sistema e Banco de dados.
 
 ---
 
-## 19. UML: atividades: pedido de compra
-
-<img src="docs/diagramas/png/atividades-pedido-compra.png" alt="Atividades: pedido de compra" width="760">
-
----
-
-## 20. UML: estados do pedido de compra
+## 14. UML: estados do pedido de compra
 
 <img src="docs/diagramas/png/estados-pedido-compra.png" alt="Estados do pedido de compra" width="760">
 
@@ -234,15 +190,7 @@ Raias: Operador, Sistema e Banco de dados.
 
 ---
 
-## 21. UML: classes
-
-<img src="docs/diagramas/png/classes.png" alt="Diagrama de classes" width="760">
-
-Recorte das classes de domínio, serviços e relatórios. Fontes PlantUML: [docs/diagramas](docs/diagramas/modelos-software.md).
-
----
-
-## 22. Tecnologias
+## 15. Tecnologias
 
 | Tecnologia | Uso |
 |---|---|
@@ -256,7 +204,13 @@ Recorte das classes de domínio, serviços e relatórios. Fontes PlantUML: [docs
 
 ---
 
-## 23. Arquitetura: pacotes
+## 16. Arquitetura
+
+<img src="docs/diagramas/png/componentes.png" alt="Arquitetura em componentes" width="760">
+
+---
+
+## 17. Arquitetura: pacotes
 
 | Pacote (`br.edu.unoesc.pince`) | Responsabilidade |
 |---|---|
@@ -269,7 +223,7 @@ Persistência com `JdbcTemplate`, **sem entidades JPA**: o SQL é visível e as 
 
 ---
 
-## 24. Programação orientada a objetos: encapsulamento
+## 18. Programação orientada a objetos: encapsulamento
 
 `SaldoEstoque` guarda a quantidade **privada e sem *setter***. O estado só muda por `adicionar` e `retirar`, que validam e **preservam o saldo se falharem**.
 
@@ -290,20 +244,7 @@ public final class SaldoEstoque {
 
 ---
 
-## 25. Encapsulamento: na prática
-
-**Experimente:** em **Estoque**, registre uma saída **maior que o saldo**.
-
-| O que acontece | Por quê |
-|---|---|
-| Mensagem *Saldo insuficiente* | `retirar` recusa antes de alterar o atributo privado |
-| Nada é gravado | A procedure revalida e a transação não conclui |
-
-Testes: `saldoEncapsuladoNaoAceitaRetiradaInvalida`, `cicloDeVidaPedido`, `pedidoParcialNaoPodeCancelar` ([DominioTest](src/test/java/br/edu/unoesc/pince/DominioTest.java)).
-
----
-
-## 26. Validação no servidor
+## 19. Validação no servidor
 
 A tela também valida, mas **o servidor nunca confia no HTML**.
 
@@ -329,7 +270,7 @@ Testes: `validacaoCadastroNaoDependeDoHtml`, `cnpjAceitaExemploOficialERecusaDig
 
 ---
 
-## 27. O tipo Decimal: dinheiro sem erro de arredondamento
+## 20. O tipo Decimal: dinheiro sem erro de arredondamento
 
 `double` erra contas simples (`0.1 + 0.2`). O `Decimal` do projeto é um **record** com um inteiro (`BigInteger`) e uma escala, e implementa `Comparable`.
 
@@ -346,7 +287,7 @@ Decimal.valueOf("2.50").multiply(Decimal.valueOf("2.10")).toString();   // "5.25
 
 ---
 
-## 28. Tratamento de exceções
+## 21. Tratamento de exceções
 
 A regra lança `RegraNegocioException` (não verificada) e **um único ponto** a transforma em mensagem para o usuário.
 
@@ -370,7 +311,7 @@ O usuário volta ao formulário com os campos preenchidos. **Senha e token CSRF 
 
 ---
 
-## 29. Transações com @Transactional
+## 22. Transações com @Transactional
 
 ```java
 @Transactional
@@ -389,24 +330,7 @@ public long movimentar(String tipo, Integer lote, Integer setor,
 
 ---
 
-## 30. Persistência e transações
-
-O Java valida (para dar uma mensagem clara) e chama a procedure, que **revalida sob bloqueio** na mesma transação. O responsável vem da **sessão autenticada**, nunca do formulário.
-
-```java
-jdbc.update(
-    "CALL registrar_saida(?,?,?,?,?)",
-    lote, usuario.id(), setor, DecimalJdbc.parametro(quantidade), chave);
-```
-
-- **Flyway** cria e evolui o esquema (V1 a V6).
-- **`Decimal`** (inteiro + escala) no Java e `NUMERIC` no banco: sem `double` para dinheiro e quantidades.
-
-Arquivo: [EstoqueService](src/main/java/br/edu/unoesc/pince/estoque/EstoqueService.java).
-
----
-
-## 31. Segurança em Java: autenticação
+## 23. Segurança em Java: autenticação
 
 ```java
 @Bean
@@ -423,7 +347,7 @@ Testes: `loginCsrfELogout`, `usuarioDesativadoPerdeSessao`.
 
 ---
 
-## 32. Segurança em Java: autorização por perfil
+## 24. Segurança em Java: autorização por perfil
 
 ```java
 public UsuarioAtual exigir(String... perfis) {
@@ -448,7 +372,7 @@ Testes: `operadorNaoGerenciaUsuarios`, `contaDesativadaNaoOpera`.
 
 ---
 
-## 33. Testes automatizados (JUnit 5)
+## 25. Testes automatizados (JUnit 5)
 
 ```java
 @Test
@@ -472,7 +396,7 @@ void saldoEncapsuladoNaoAceitaRetiradaInvalida() {
 
 ---
 
-## 34. JavaDoc e convenções Java
+## 26. JavaDoc e convenções Java
 
 - Classes, construtores e métodos públicos documentados com `@param`, `@return` e `@throws`.
 - `javadoc -Xdoclint:all -protected`: nenhum elemento público sem comentário.
@@ -493,47 +417,7 @@ public void confirmar() { /* ... */ }
 
 ---
 
-## 35. Tela: acesso ao sistema
-
-<img src="docs/sistema/imagens/login.png" alt="Acesso ao sistema" width="760">
-
-Tela única de login. As permissões dependem da conta.
-
----
-
-## 36. Tela: página inicial
-
-<img src="docs/sistema/imagens/inicio.png" alt="Página inicial" width="760">
-
-Busca de produtos por nome ou código de barras, e atalhos.
-
----
-
-## 37. Tela: cadastro de produtos
-
-<img src="docs/sistema/imagens/produtos.png" alt="Cadastro de produtos" width="760">
-
-Exclusão recusada quando há vínculos a preservar.
-
----
-
-## 38. Tela: entrada e saída de materiais
-
-<img src="docs/sistema/imagens/estoque.png" alt="Entrada e saída de materiais" width="760">
-
-A saída usa o custo médio do lote. Saldo e validade são revalidados antes de gravar.
-
----
-
-## 39. Tela: histórico de movimentações
-
-<img src="docs/sistema/imagens/historico.png" alt="Histórico de movimentações" width="760">
-
-Cada linha identifica **responsável, setor, quantidade e valor**. Filtros e paginação.
-
----
-
-## 40. Demonstração pela interface (1/2)
+## 27. Demonstração pela interface
 
 | # | Faça | Resultado | Conceito |
 |---|---|---|---|
@@ -542,10 +426,16 @@ Cada linha identifica **responsável, setor, quantidade e valor**. Filtros e pag
 | 3 | Estoque: **saída maior que o saldo** | *Saldo insuficiente*, nada gravado | **Encapsulamento** |
 | 4 | Estoque: **saída válida** | Saldo diminui, custo médio aplicado | Transação única |
 | 5 | **Histórico** | Saída com responsável e setor | Rastreabilidade |
+| 6 | **Reenviar** o mesmo formulário | Nenhum lançamento novo | **Idempotência** (chave UUID) |
+| 7 | Pedidos: confirmar e **receber parte** | Estado `PARCIAL`, saldo aumenta | Diagrama de estados |
+| 8 | Detalhe do pedido | Estado anterior → novo, quem e quando | Tabela `auditoria_pedido` |
+| 9 | Relatórios: **Saídas por período** e CSV | Tabela paginada e arquivo | **Polimorfismo** |
+
+Preparar o ambiente com dados fictícios: slide [58](#58-como-executar-modo-demonstração-e-testes).
 
 ---
 
-## 41. Programação orientada a objetos: herança e polimorfismo
+## 28. Programação orientada a objetos: herança e polimorfismo
 
 ```mermaid
 classDiagram
@@ -564,7 +454,7 @@ classDiagram
 
 ---
 
-## 42. Polimorfismo: no código
+## 29. Polimorfismo: no código
 
 ```java
 public abstract class Relatorio {
@@ -589,7 +479,15 @@ Também usados: enums com comportamento (`TipoCadastro`, `PedidoCompra.Status`),
 
 ---
 
-## 43. Injeção de dependências
+## 30. UML: classes
+
+<img src="docs/diagramas/png/classes.png" alt="Diagrama de classes" width="760">
+
+Recorte das classes de domínio, serviços e relatórios. Fontes PlantUML: [docs/diagramas](docs/diagramas/modelos-software.md).
+
+---
+
+## 31. Injeção de dependências
 
 O Spring cria os objetos e entrega as dependências pelo **construtor**. As classes não usam `new` para os serviços.
 
@@ -606,11 +504,11 @@ public RelatorioService(List<Relatorio> relatorios, DataSource ds, Acesso acesso
 ```
 
 - Atributos `final`: a dependência não troca depois de criada.
-- `List<Relatorio>` recebe **todas as subclasses** anotadas com `@Component`: é assim que o polimorfismo do slide [42](#42-polimorfismo-no-código) funciona.
+- `List<Relatorio>` recebe **todas as subclasses** anotadas com `@Component`: é assim que o polimorfismo do slide [29](#29-polimorfismo-no-código) funciona.
 
 ---
 
-## 44. Programação orientada a objetos: records e imutabilidade
+## 32. Programação orientada a objetos: records e imutabilidade
 
 ```java
 public record Item(int produto, Decimal quantidade, Decimal preco, Decimal recebida) {
@@ -632,7 +530,7 @@ public record Item(int produto, Decimal quantidade, Decimal preco, Decimal receb
 
 ---
 
-## 45. Enumerações com comportamento
+## 33. Enumerações com comportamento
 
 `PedidoCompra.Status` define as 5 etapas do pedido. `TipoCadastro` é um **catálogo fechado**: cada constante carrega tabela, rótulo, perfil exigido e os campos com limites.
 
@@ -650,7 +548,7 @@ UNIDADE("unidade_medida", "Unidades de medida", true, true, "ADMINISTRADOR",
 
 ---
 
-## 46. Streams e expressões lambda
+## 34. Streams e expressões lambda
 
 ```java
 public Decimal total() {
@@ -671,7 +569,7 @@ status = itens.stream().allMatch(i -> i.recebida().compareTo(i.quantidade()) == 
 
 ---
 
-## 47. Recursos adicionais
+## 35. Recursos adicionais
 
 - **Exportação CSV**: UTF-8, até 10.000 linhas, protegida contra injeção de fórmula em planilha.
 - **Preferências** por usuário: tema claro/escuro e densidade da tabela.
@@ -682,7 +580,31 @@ status = itens.stream().allMatch(i -> i.recebida().compareTo(i.quantidade()) == 
 
 ---
 
-## 48. Tela: pedidos de compra
+## 36. Tela: cadastro de produtos
+
+<img src="docs/sistema/imagens/produtos.png" alt="Cadastro de produtos" width="760">
+
+Exclusão recusada quando há vínculos a preservar.
+
+---
+
+## 37. Tela: entrada e saída de materiais
+
+<img src="docs/sistema/imagens/estoque.png" alt="Entrada e saída de materiais" width="760">
+
+A saída usa o custo médio do lote. Saldo e validade são revalidados antes de gravar.
+
+---
+
+## 38. Tela: histórico de movimentações
+
+<img src="docs/sistema/imagens/historico.png" alt="Histórico de movimentações" width="760">
+
+Cada linha identifica **responsável, setor, quantidade e valor**. Filtros e paginação.
+
+---
+
+## 39. Tela: pedidos de compra
 
 <img src="docs/sistema/imagens/pedidos.png" alt="Pedidos de compra" width="760">
 
@@ -690,7 +612,23 @@ Itens, confirmação, recebimento e auditoria de status.
 
 ---
 
-## 49. Tela: relatórios
+## 40. Relatórios: visão geral
+
+Quatro relatórios na interface e um quinto como view, todos com junções e views.
+
+| Relatório | Pergunta respondida |
+|---|---|
+| 1. Estoque mínimo | Quais produtos precisam de reposição? |
+| 2. Saídas por período | Que materiais saíram, quando e para qual setor? |
+| 3. Produtos e fornecedores | Quem fornece cada produto e a que preço? |
+| 4. Consumo por categoria | Quanto cada categoria consumiu, sem somar unidades diferentes? |
+| 5. Pedidos de compra | Qual o total e o percentual recebido de cada pedido? |
+
+Todos os SELECTs: [sql/07_relatorios_atuais.sql](sql/07_relatorios_atuais.sql).
+
+---
+
+## 41. Tela: relatórios
 
 <img src="docs/sistema/imagens/relatorios.png" alt="Relatórios" width="760">
 
@@ -698,20 +636,7 @@ Filtros, paginação e exportação CSV. *Capturas com dados fictícios em base 
 
 ---
 
-## 50. Demonstração pela interface (2/2)
-
-| # | Faça | Resultado | Conceito |
-|---|---|---|---|
-| 6 | **Reenviar** o mesmo formulário | Nenhum lançamento novo | **Idempotência** (chave UUID) |
-| 7 | Pedidos: confirmar e **receber parte** | Estado `PARCIAL`, saldo aumenta | Diagrama de estados |
-| 8 | Detalhe do pedido | Estado anterior → novo, quem e quando | Tabela `auditoria_pedido` |
-| 9 | Relatórios: **Saídas por período** e CSV | Tabela paginada e arquivo | **Polimorfismo** |
-
-Preparar o ambiente com dados fictícios: slide [71](#71-como-executar-modo-demonstração-e-testes).
-
----
-
-## 51. Banco de dados: modelo relacional
+## 42. Banco de dados: modelo relacional
 
 24 tabelas. Leitura: **apoio → produto → lote → movimentação** e **fornecedor → pedido → item**.
 
@@ -770,7 +695,7 @@ erDiagram
 
 ---
 
-## 52. Banco de dados: normalização
+## 43. Banco de dados: normalização
 
 - **1FN:** um valor por coluna. Telefones, e-mails e endereços do fornecedor em tabelas próprias.
 - **2FN:** em `produto_fornecedor`, o preço depende de produto **e** fornecedor.
@@ -780,7 +705,7 @@ erDiagram
 
 ---
 
-## 53. Scripts de criação: migrações Flyway
+## 44. Scripts de criação: migrações Flyway
 
 Em instalação nova basta uma **base vazia**: o Flyway aplica tudo ao iniciar a aplicação.
 
@@ -798,7 +723,7 @@ Em instalação nova basta uma **base vazia**: o Flyway aplica tudo ao iniciar a
 
 ---
 
-## 54. Scripts de criação: tabelas (V1)
+## 45. Scripts de criação: tabelas (V1)
 
 Trecho de `movimentacao`. A V2 troca `int4` por `numeric(14,3)`.
 
@@ -818,7 +743,7 @@ CREATE TABLE movimentacao (
 
 ---
 
-## 55. Scripts de criação: constraints
+## 46. Scripts de criação: constraints
 
 PK, FK, `UNIQUE`, `CHECK` e `NOT NULL`: **o banco recusa dado inválido mesmo se a aplicação falhar**.
 
@@ -836,7 +761,7 @@ ALTER TABLE pedido ADD CONSTRAINT pedido_status_check
 
 ---
 
-## 56. Scripts de criação: índices (V5)
+## 47. Scripts de criação: índices (V5)
 
 Pensados para as consultas dos relatórios. Os dois primeiros são **parciais**: indexam só as saídas.
 
@@ -851,7 +776,7 @@ A V5 também confere `idx_lote_produto`, `idx_itempedido_pedido` e `idx_produto_
 
 ---
 
-## 57. Views dos relatórios
+## 48. Views dos relatórios
 
 A V6 cria **uma view por relatório**, já com junções e nomes descritivos. A conta `pince_leitor` acessa só estas views.
 
@@ -867,29 +792,7 @@ Mais quatro views de apoio na V2.
 
 ---
 
-## 58. Views: exemplo (relatório 1)
-
-```sql
-CREATE VIEW public.vw_relatorio_estoque_minimo AS
-SELECT p.id AS id_produto,
-       p.codigo_barras,
-       p.nome AS produto,
-       c.nome AS categoria,
-       um.sigla AS unidade,
-       concat_ws(' / ', l.galpao, l.corredor, l.prateleira, l.posicao) AS localizacao,
-       p.estoque_atual,
-       p.estoque_minimo,
-       p.estoque_minimo - p.estoque_atual AS quantidade_faltante
-FROM public.produto p
-JOIN public.categoria c ON c.id = p.id_categoria
-JOIN public.unidade_medida um ON um.id = p.id_unidade_medida
-JOIN public.localizacao l ON l.id = p.id_localizacao
-WHERE p.estoque_atual < p.estoque_minimo;
-```
-
----
-
-## 59. Triggers
+## 49. Triggers
 
 **Por que no banco?** É o único ponto por onde *todo* acesso passa: `psql`, scripts ou outra aplicação.
 
@@ -902,25 +805,7 @@ WHERE p.estoque_atual < p.estoque_minimo;
 
 ---
 
-## 60. Triggers: imutabilidade do histórico
-
-```sql
-CREATE FUNCTION proteger_historico() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN RAISE EXCEPTION 'Historico nao pode ser alterado ou excluido'; END $$;
-
-CREATE TRIGGER movimento_imutavel BEFORE UPDATE OR DELETE ON movimentacao
-  FOR EACH ROW EXECUTE FUNCTION proteger_historico();
-CREATE TRIGGER auditoria_imutavel BEFORE UPDATE OR DELETE ON auditoria_pedido
-  FOR EACH ROW EXECUTE FUNCTION proteger_historico();
-```
-
-Qualquer `UPDATE` ou `DELETE` falha com a mesma mensagem, **inclusive pelo `psql`**.
-
-A função `auditar_pedido`, que valida a transição de estado e grava a auditoria, está na [V2](src/main/resources/db/migration/V2__operacoes_estoque_e_auditoria.sql).
-
----
-
-## 61. Stored procedures
+## 50. Stored procedures
 
 `registrar_entrada` e `registrar_saida` executam a regra central do estoque, de forma **atômica**:
 
@@ -934,7 +819,7 @@ A entrada recalcula o **custo médio**. A saída recusa saldo insuficiente, lote
 
 ---
 
-## 62. Stored procedures: registrar_saida (trechos)
+## 51. Stored procedures: registrar_saida (trechos)
 
 ```sql
 CREATE PROCEDURE registrar_saida(p_lote integer, p_usuario integer, p_setor integer,
@@ -961,7 +846,7 @@ Completa em [V2](src/main/resources/db/migration/V2__operacoes_estoque_e_auditor
 
 ---
 
-## 63. Usuários, grupos e privilégios
+## 52. Usuários, grupos e privilégios
 
 Princípio do **menor privilégio**.
 
@@ -983,7 +868,7 @@ GRANT SELECT, INSERT ON public.movimentacao, public.auditoria_pedido TO pince_ex
 
 ---
 
-## 64. Backup e restauração
+## 53. Backup e restauração
 
 | Item | Configuração |
 |---|---|
@@ -1004,7 +889,7 @@ Windows: `scripts/backup.ps1`, `restaurar-backup.ps1`, `agendar-backup.ps1`. [En
 
 ---
 
-## 65. Demonstração: o banco protege sozinho
+## 54. Demonstração: o banco protege sozinho
 
 Mesmo **sem passar pela aplicação**, as regras continuam valendo:
 
@@ -1026,36 +911,7 @@ O passo 3 exige as contas de [`sql/08_acessos.sql`](sql/08_acessos.sql).
 
 ---
 
-## 66. Relatórios: visão geral
-
-Quatro relatórios na interface e um quinto como view, todos com junções e views.
-
-| Relatório | Pergunta respondida |
-|---|---|
-| 1. Estoque mínimo | Quais produtos precisam de reposição? |
-| 2. Saídas por período | Que materiais saíram, quando e para qual setor? |
-| 3. Produtos e fornecedores | Quem fornece cada produto e a que preço? |
-| 4. Consumo por categoria | Quanto cada categoria consumiu, sem somar unidades diferentes? |
-| 5. Pedidos de compra | Qual o total e o percentual recebido de cada pedido? |
-
-Todos os SELECTs: [sql/07_relatorios_atuais.sql](sql/07_relatorios_atuais.sql).
-
----
-
-## 67. Relatório 1: estoque abaixo do mínimo
-
-```sql
-SELECT produto, categoria, unidade, localizacao,
-       estoque_atual, estoque_minimo, quantidade_faltante
-FROM public.vw_relatorio_estoque_minimo
-ORDER BY quantidade_faltante DESC, categoria, produto;
-```
-
-A view faz as 4 junções e a consulta fica com **4 linhas**.
-
----
-
-## 68. Relatório 2: saídas por período
+## 55. Relatório 2: saídas por período
 
 A view reúne 7 tabelas. Período com início inclusivo e fim exclusivo.
 
@@ -1078,7 +934,7 @@ ORDER BY valor_total DESC;
 
 ---
 
-## 69. Relatórios 3, 4 e 5
+## 56. Relatórios 3, 4 e 5
 
 ```sql
 -- 3. Produtos e fornecedores, com o menor preço destacado (função de janela)
@@ -1100,7 +956,7 @@ WHERE status IN ('ABERTO', 'PENDENTE', 'PARCIAL');
 
 ---
 
-## 70. Como executar
+## 57. Como executar
 
 1. JDK 21 e PostgreSQL, com uma base **vazia** chamada `pince` (o Flyway cria as tabelas).
 2. Conexão em `application-local.properties` (ignorado pelo Git):
@@ -1126,7 +982,7 @@ Abra <http://localhost:8080>. Guia completo: [docs/guias/execucao.md](docs/guias
 
 ---
 
-## 71. Como executar: modo demonstração e testes
+## 58. Como executar: modo demonstração e testes
 
 Modo **sem login, com dados fictícios**. Use uma base **separada**: este perfil grava dados reais.
 
@@ -1147,7 +1003,7 @@ A carga cria `PINCE-DEMO-1` a `5`, fornecedores, lotes, setores e pedidos nos ci
 
 ---
 
-## 72. Documentação complementar
+## 59. Documentação complementar
 
 | Assunto | Documento |
 |---|---|
