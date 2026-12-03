@@ -4,7 +4,7 @@
 
 Ciência da Computação · UNOESC São Miguel do Oeste · 2026
 
-> Controle de almoxarifado: produtos, lotes, entradas, saídas e compras, com o responsável e o setor registrados em cada movimentação.
+Controle de almoxarifado: produtos, lotes, entradas, saídas e compras, com o responsável e o setor registrados em cada movimentação.
 
 Repositório: [miguel-veronezee/pince](https://github.com/miguel-veronezee/pince)
 
